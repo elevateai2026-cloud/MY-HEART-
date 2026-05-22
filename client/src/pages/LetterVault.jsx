@@ -1,0 +1,319 @@
+import React, { useMemo, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  Lock,
+  Unlock,
+  Sparkles,
+  X,
+  Mail,
+  Calendar,
+  Compass,
+  Radio,
+  UserRound,
+  Heart,
+} from "lucide-react";
+
+export default function LetterVault() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const [selectedMessage, setSelectedMessage] = useState(null);
+  const [lockMessage, setLockMessage] = useState("");
+
+  const messages = [
+    {
+      id: 1,
+      from: "Friend 01",
+      relation: "Best Friend",
+      title: "A Signal From Home",
+      label: "Warm Transmission",
+      status: "open",
+      date: "Orbit 01",
+      color: "from-orange-500/20 via-pink-500/10 to-transparent",
+      ring: "border-orange-300/25",
+      content:
+        "Moni, this is where your friend's birthday message will go. You can replace this text later with the real message. Make it personal, funny, emotional, or chaotic.",
+    },
+    {
+      id: 2,
+      from: "Friend 02",
+      relation: "College Friend",
+      title: "The Laugh Archive",
+      label: "Joy Signal",
+      status: "open",
+      date: "Orbit 02",
+      color: "from-pink-500/20 via-purple-500/10 to-transparent",
+      ring: "border-pink-300/25",
+      content:
+        "Happy birthday Moni. This message can hold memories, inside jokes, wishes, and all the little things her friend wants to say.",
+    },
+    {
+      id: 3,
+      from: "Friend 03",
+      relation: "Close Friend",
+      title: "Tiny Universe Note",
+      label: "Soft Signal",
+      status: "open",
+      date: "Orbit 03",
+      color: "from-indigo-500/20 via-cyan-500/10 to-transparent",
+      ring: "border-indigo-300/25",
+      content:
+        "Another friend message goes here. Later you can add the real text and even add profile images if you want.",
+    },
+  ];
+
+  const stars = useMemo(
+    () => [
+      { top: "7%", left: "12%", size: 1, delay: 0.2 },
+      { top: "15%", left: "78%", size: 2, delay: 1.1 },
+      { top: "28%", left: "32%", size: 1.5, delay: 0.7 },
+      { top: "42%", left: "91%", size: 1, delay: 1.9 },
+      { top: "55%", left: "8%", size: 2, delay: 1.4 },
+      { top: "68%", left: "74%", size: 1.5, delay: 0.5 },
+      { top: "82%", left: "18%", size: 1, delay: 2.3 },
+      { top: "89%", left: "64%", size: 2.5, delay: 1.8 },
+      { top: "36%", left: "62%", size: 1.4, delay: 0.9 },
+      { top: "73%", left: "42%", size: 2, delay: 1.3 },
+    ],
+    []
+  );
+
+  const handleCardClick = (message) => {
+    if (message.status === "locked") {
+      setLockMessage("this signal is still sealed");
+      setTimeout(() => setLockMessage(""), 2600);
+      return;
+    }
+
+    setSelectedMessage(message);
+  };
+
+  return (
+    <main className="relative h-screen w-screen overflow-y-auto overflow-x-hidden bg-[#03000a] text-purple-100 selection:bg-pink-500/30 selection:text-white">
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_30%,#1a0b2e_0%,#03000a_70%)]" />
+
+      <div className="pointer-events-none fixed inset-0 overflow-hidden opacity-45">
+        {stars.map((star) => (
+          <motion.div
+            key={`${star.top}-${star.left}`}
+            className="absolute rounded-full bg-white"
+            style={{
+              top: star.top,
+              left: star.left,
+              width: star.size,
+              height: star.size,
+              boxShadow: "0 0 10px rgba(255,255,255,0.8)",
+            }}
+            animate={{ opacity: [0.18, 1, 0.18], scale: [0.9, 1.8, 0.9] }}
+            transition={{
+              duration: 3.2 + star.size,
+              repeat: Infinity,
+              delay: star.delay,
+              ease: "easeInOut",
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="pointer-events-none fixed left-[8%] top-[20%] h-[460px] w-[460px] rounded-full bg-orange-600/10 blur-[120px]" />
+      <div className="pointer-events-none fixed bottom-[12%] right-[5%] h-[560px] w-[560px] rounded-full bg-indigo-600/10 blur-[140px]" />
+      <div className="pointer-events-none fixed left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-600/5 blur-[150px]" />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+        <header className="mb-12 flex flex-col items-start gap-8 md:mb-16">
+          <motion.button
+            onClick={() => navigate(`/year/${slug}/home`)}
+            whileHover={{ x: -4 }}
+            whileTap={{ scale: 0.98 }}
+            className="group flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-widest text-purple-300 backdrop-blur-xl transition hover:border-pink-500/30 hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeft size={14} className="group-hover:text-pink-400" />
+            Return Core
+          </motion.button>
+
+          <div className="max-w-2xl space-y-4">
+
+            <motion.h1
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.08 }}
+              className="bg-gradient-to-r from-white via-purple-100 to-pink-200 bg-clip-text text-4xl font-extralight tracking-tight text-transparent md:text-5xl"
+            >
+              Voices across her universe.
+            </motion.h1>
+
+          </div>
+        </header>
+
+        <div className="w-full">
+          <div className="relative space-y-6">
+            <div className="pointer-events-none absolute -inset-4 hidden rounded-[2rem] border border-dashed border-purple-500/10 md:block">
+              <div className="absolute left-0 top-1/2 h-[1px] w-full bg-gradient-to-r from-transparent via-purple-500/10 to-transparent" />
+              <div className="absolute left-1/3 top-0 h-full w-[1px] bg-gradient-to-b from-transparent via-purple-500/10 to-transparent" />
+            </div>
+
+            <div className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3">
+              {messages.map((message, index) => {
+                const isOpen = message.status === "open";
+                const isSelected = selectedMessage?.id === message.id;
+
+                return (
+                  <motion.div
+                    key={message.id}
+                    initial={{ opacity: 0, y: 22 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: index * 0.09 }}
+                    className="relative"
+                  >
+                    <motion.div
+                      onClick={() =>
+  setSelectedMessage(
+    selectedMessage?.id === message.id ? null : message
+  )
+}
+                      whileHover={isOpen ? { y: -6, scale: 1.02 } : {}}
+                      animate={!isOpen ? { opacity: [0.48, 0.68, 0.48] } : {}}
+                      transition={
+                        !isOpen
+                          ? { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
+                          : { duration: 0.25 }
+                      }
+                      className={`group relative flex min-h-[235px] cursor-pointer flex-col justify-between overflow-hidden rounded-[2rem] border p-6 backdrop-blur-2xl transition-all duration-500 ${
+                        isOpen
+                          ? `bg-gradient-to-br ${message.color} border-white/10 hover:border-pink-400/35 hover:shadow-[0_0_35px_rgba(236,72,153,0.16)]`
+                          : "cursor-not-allowed border-purple-950/50 bg-black/40"
+                      } ${
+                        isSelected
+                          ? "border-pink-400/60 bg-white/[0.07] shadow-[0_0_45px_rgba(236,72,153,0.22)]"
+                          : ""
+                      }`}
+                    >
+                      <div className="pointer-events-none absolute right-0 top-0 h-32 w-32 rounded-bl-full bg-gradient-to-bl from-purple-500/12 to-transparent" />
+
+                      <div>
+                        <div className="mb-5 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`flex h-11 w-11 items-center justify-center rounded-full border ${message.ring} bg-black/25`}
+                            >
+                              <UserRound size={18} className="text-pink-100/75" />
+                            </div>
+
+                            <div>
+                              <p className="text-sm font-medium tracking-wide text-white/90">
+                                {message.from}
+                              </p>
+                              <p className="text-[10px] uppercase tracking-[0.18em] text-purple-200/45">
+                                {message.relation}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div
+                            className={`rounded-full p-2 ${
+                              isOpen
+                                ? "bg-white/5 text-pink-300 group-hover:bg-pink-500/10"
+                                : "bg-neutral-950 text-purple-700"
+                            }`}
+                          >
+                            {isOpen ? <Unlock size={14} /> : <Lock size={14} />}
+                          </div>
+                        </div>
+
+                        <span
+                          className={`inline-flex rounded-full border px-2.5 py-1 text-[9px] uppercase tracking-[0.22em] ${
+                            isOpen
+                              ? "border-pink-300/20 bg-purple-950/40 text-pink-200"
+                              : "border-purple-950 bg-black text-purple-500"
+                          }`}
+                        >
+                          {message.label}
+                        </span>
+
+                        <h3
+                          className={`mt-4 text-lg font-light tracking-wide transition ${
+                            isOpen
+                              ? "text-white group-hover:text-pink-50"
+                              : "text-purple-400/45"
+                          }`}
+                        >
+                          {message.title}
+                        </h3>
+                        <AnimatePresence>
+  {selectedMessage?.id === message.id && (
+    <motion.div
+      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+      animate={{ opacity: 1, height: "auto", marginTop: 20 }}
+      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+      transition={{ duration: 0.35 }}
+      className="overflow-hidden"
+    >
+      <div className="rounded-2xl border border-white/10 bg-black/20 p-4 backdrop-blur-xl">
+        <p className="whitespace-pre-line text-sm font-light leading-relaxed text-purple-100/78">
+          {message.content}
+        </p>
+      </div>
+    </motion.div>
+  )}
+</AnimatePresence>
+                      </div>
+
+                      <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-4">
+                        <span className="flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-purple-300/40">
+                          <Calendar size={12} />
+                          {message.date}
+                        </span>
+
+                        {isOpen ? (
+                          <span className="flex items-center gap-1 text-[10px] uppercase tracking-widest text-pink-300 opacity-0 transition group-hover:opacity-100">
+                            Open Signal <Compass size={10} />
+                          </span>
+                        ) : (
+                          <span className="max-w-[120px] truncate text-right font-mono text-[10px] text-orange-300/60">
+                            {message.unlockText}
+                          </span>
+                        )}
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            <AnimatePresence>
+              {lockMessage && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10, x: "-50%" }}
+                  animate={{ opacity: 1, y: 0, x: "-50%" }}
+                  exit={{ opacity: 0, y: -10, x: "-50%" }}
+                  className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-orange-500/30 bg-black/80 px-4 py-2 text-xs uppercase tracking-widest text-orange-300 shadow-[0_0_20px_rgba(249,115,22,0.1)] backdrop-blur-xl"
+                >
+                  <Lock size={12} className="text-orange-400" />
+                  <span>{lockMessage}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          </div>
+      </div>
+
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(236, 72, 153, 0.18);
+          border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(236, 72, 153, 0.35);
+        }
+      `}</style>
+    </main>
+  );
+}

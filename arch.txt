@@ -1,0 +1,50 @@
+moniverse/
+ ├── client/
+ │   ├── src/
+ │   │   ├── pages/
+ │   │   │   ├── Landing.jsx
+ │   │   │   ├── YearLogin.jsx
+ │   │   │   ├── Dashboard.jsx
+ │   │   │   ├── Timeline.jsx
+ │   │   │   ├── Letters.jsx
+ │   │   │   ├── Quiz.jsx
+ │   │   │   ├── GiftHunt.jsx
+ │   │   │   ├── WishWall.jsx
+ │   │   │   ├── FinalSurprise.jsx
+ │   │   │   └── Admin.jsx
+ │   │   ├── components/
+ │   │   │   ├── Starfield.jsx
+ │   │   │   ├── MusicToggle.jsx
+ │   │   │   ├── LockedCard.jsx
+ │   │   │   └── RevealModal.jsx
+ │   │   ├── lib/
+ │   │   │   ├── api.js
+ │   │   │   └── auth.js
+ │   │   └── App.jsx
+ │   │
+ ├── server/
+ │   ├── src/
+ │   │   ├── index.js
+ │   │   ├── config/
+ │   │   │   └── db.js
+ │   │   ├── models/
+ │   │   │   ├── User.js
+ │   │   │   ├── BirthdayYear.js
+ │   │   │   ├── Memory.js
+ │   │   │   ├── Letter.js
+ │   │   │   ├── QuizQuestion.js
+ │   │   │   ├── Wish.js
+ │   │   │   └── Unlock.js
+ │   │   ├── routes/
+ │   │   │   ├── auth.routes.js
+ │   │   │   ├── year.routes.js
+ │   │   │   ├── memories.routes.js
+ │   │   │   ├── letters.routes.js
+ │   │   │   ├── quiz.routes.js
+ │   │   │   ├── wishes.routes.js
+ │   │   │   └── admin.routes.js
+ │   │   ├── middleware/
+ │   │   │   ├── auth.js
+ │   │   │   └── requireAdmin.js
+ │   │   └── utils/
+ │   │       └── hash.js

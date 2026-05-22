@@ -22,6 +22,7 @@ import {
   MessageCircle,
   Orbit,
 } from "lucide-react";
+import LogoutButton from "../components/LogoutButton";
 
 const MEMORIES = [
   {
@@ -437,10 +438,11 @@ export default function MemoryTimeline() {
             Return Core
           </button>
 
-          <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-[10px] uppercase tracking-[0.24em] text-orange-100/70 backdrop-blur-xl sm:flex">
-            <Stars className="h-3 w-3" />
-            MoniVerse Archive
-          </div>
+          <div className="flex items-center gap-3">
+
+  <LogoutButton />
+</div>
+
         </div>
 
         <motion.div

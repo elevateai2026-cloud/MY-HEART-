@@ -12,7 +12,7 @@ import {
   Radio,
   ArrowLeft,
 } from "lucide-react";
-
+import LogoutButton from "../components/LogoutButton";
 const questions = [
   {
     question: "Where did our first Sunday exploration begin?",
@@ -109,6 +109,7 @@ export default function BirthdayQuest() {
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#030207] text-white">
+        <LogoutButton />
       <div
         className="absolute inset-0 transition-all duration-1000"
         style={{

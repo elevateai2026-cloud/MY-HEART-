@@ -1,7 +1,8 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Compass, Mail, Image, Sparkles, Map, Star } from "lucide-react";
+import { Compass, Mail, Image, Sparkles, Map, Star, Heart } from "lucide-react";
+import LogoutButton from "../components/LogoutButton";
 
 export default function UniverseHome() {
   const { slug } = useParams();
@@ -36,14 +37,14 @@ export default function UniverseHome() {
       y: "90.5%",
     },
     {
-      title: "Tiny Things",
-      subtitle: "details my heart archived",
-      path: "tiny-things",
-      icon: Sparkles,
-      planet: "from-rose-400 via-pink-500 to-orange-500",
-      x: "20.5%",
-      y: "90.5%",
-    },
+  title: "Universe of Her",
+  subtitle: "the details that built a galaxy",
+  path: "universe-of-her",
+  icon: Heart,
+  planet: "from-purple-400 via-pink-400 to-indigo-500",
+  x: "20.5%",
+  y: "90.5%",
+},
     {
       title: "Birthday Quest",
       subtitle: "restore the stars",
@@ -100,11 +101,14 @@ export default function UniverseHome() {
         />
       ))}
 
-      <header className="relative z-20 flex w-full flex-col items-center pt-6 text-center">
-       
+     <header className="relative z-30 flex w-full items-center justify-between px-4 pt-5 sm:px-6 md:px-8">
+  <div className="flex items-center gap-2 rounded-full border border-orange-300/10 bg-white/[0.04] px-3.5 py-2 text-[10px] uppercase tracking-[0.24em] text-orange-100/70 backdrop-blur-xl">
+    <Star className="h-3 w-3 text-orange-200" />
+    MoniVerse Navigation
+  </div>
 
-      </header>
-
+  <LogoutButton />
+</header>
       <section className="relative z-20 flex h-[78vh] w-full items-center justify-center pt-20">
         <div className="absolute h-[540px] w-[540px] rounded-full border border-white/5" />
         <div className="absolute h-[420px] w-[420px] rounded-full border border-pink-300/5" />

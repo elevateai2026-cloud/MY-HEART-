@@ -24,8 +24,6 @@ export default function YearLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // DEBUG: Remove after verifying
-    console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
 
     if (!birthdayId || !secretCode) {
       setError("Both stars are needed to open MoniVerse.");
@@ -52,8 +50,8 @@ export default function YearLogin() {
          throw new Error(data.message || "That key does not open this universe.");
       }
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("yearSlug", data.yearSlug);
+      localStorage.setItem("moniverseToken", data.token);
+      localStorage.setItem("moniverseYearSlug", data.yearSlug);
 
       setTimeout(() => {
         navigate(`/year/${data.yearSlug}/landing`);

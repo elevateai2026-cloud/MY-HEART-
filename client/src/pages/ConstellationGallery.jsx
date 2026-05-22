@@ -10,6 +10,7 @@ import LastOfflineMeet from "../assets/memories/Last.jpg";
 import SHIV from "../assets/memories/SHIV.jpg";
 import Pink from "../assets/memories/PINK.jpg";
 import Awkward from "../assets/memories/Awkward.jpg";
+import LogoutButton from "../components/LogoutButton";
 
 export default function ConstellationGallery() {
   const { slug } = useParams();
@@ -129,12 +130,10 @@ export default function ConstellationGallery() {
           Return Core
         </button>
 
-        <div className="hidden text-right sm:block">
-          <p className="flex items-center justify-end gap-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-orange-200/75">
-            <Orbit size={12} className="animate-spin" style={{ animationDuration: "8s" }} />
-            Constellation Gallery
-          </p>
-        </div>
+       <div className="flex items-center gap-3">
+
+  <LogoutButton />
+</div>
       </header>
 
       <section className="relative z-20 flex h-screen w-full items-center justify-center px-3 pt-10 pb-8">

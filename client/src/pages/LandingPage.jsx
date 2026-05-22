@@ -8,6 +8,7 @@ import {
   AnimatePresence,
 } from "framer-motion";
 import { Sparkles, Compass } from "lucide-react";
+import LogoutButton from "../components/LogoutButton";
 
 export default function LandingPage() {
   const { slug } = useParams();
@@ -151,19 +152,27 @@ export default function LandingPage() {
         ))}
       </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0, y: -14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-        className="z-40"
-      >
-        <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/10 bg-white/[0.025] px-3.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] backdrop-blur-md">
-          <Sparkles className="h-3 w-3 text-orange-300" />
-          <span className="text-[9px] font-medium uppercase tracking-[0.28em] text-orange-100/70 sm:text-[10px]">
-            Universe Restored
-          </span>
-        </div>
-      </motion.div>
+      <div className="absolute top-5 left-0 z-40 flex w-full items-center justify-between px-4 sm:px-6 md:px-8">
+
+  <motion.div
+    initial={{ opacity: 0, y: -14 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{
+      duration: 1.4,
+      ease: [0.16, 1, 0.3, 1],
+      delay: 0.1,
+    }}
+  >
+    <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/10 bg-white/[0.025] px-3.5 py-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] backdrop-blur-md">
+      <Sparkles className="h-3 w-3 text-orange-300" />
+      <span className="text-[9px] font-medium uppercase tracking-[0.28em] text-orange-100/70 sm:text-[10px]">
+        Universe Restored
+      </span>
+    </div>
+  </motion.div>
+
+  <LogoutButton />
+</div>
 
       <div className="z-30 flex w-full max-w-5xl flex-1 flex-col items-center justify-center">
         <div className="mb-4 text-center sm:mb-5 md:mb-6">

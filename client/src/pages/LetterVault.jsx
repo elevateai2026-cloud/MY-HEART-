@@ -14,6 +14,7 @@ import {
   UserRound,
   Heart,
 } from "lucide-react";
+import LogoutButton from "../components/LogoutButton";
 
 export default function LetterVault() {
   const { slug } = useParams();
@@ -24,16 +25,16 @@ export default function LetterVault() {
   const messages = [
     {
       id: 1,
-      from: "Friend 01",
-      relation: "Best Friend",
-      title: "A Signal From Home",
+      from: "Vanshika",
+      relation: "RoomMate",
+      title: "A Signal From your Room",
       label: "Warm Transmission",
       status: "open",
       date: "Orbit 01",
       color: "from-orange-500/20 via-pink-500/10 to-transparent",
       ring: "border-orange-300/25",
       content:
-        "Moni, this is where your friend's birthday message will go. You can replace this text later with the real message. Make it personal, funny, emotional, or chaotic.",
+        "Wishing you a very happy birthday Moni.At the beginning you were so quite, I thought you were not interested in talking and all but gradually you became a special person in my life. I will always remember how we gossip about the college, about our dates, as well the time of exams you try to be awake after 12 and it was almost next to impossible. You banged your head on the wall more times than I could remember. We literally copied you and that was so hilarious. Don't get me started on your expressions on every new gossip you get and you are like ohh . Anyways Wishing you a very happy birthday again. Wish you all the very best. And this sem I'll ask for notes so kindly make it in class.",
     },
     {
       id: 2,
@@ -121,16 +122,20 @@ export default function LetterVault() {
       <div className="pointer-events-none fixed left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-600/5 blur-[150px]" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
-        <header className="mb-12 flex flex-col items-start gap-8 md:mb-16">
-          <motion.button
-            onClick={() => navigate(`/year/${slug}/home`)}
-            whileHover={{ x: -4 }}
-            whileTap={{ scale: 0.98 }}
-            className="group flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-widest text-purple-300 backdrop-blur-xl transition hover:border-pink-500/30 hover:bg-white/10 hover:text-white"
-          >
-            <ArrowLeft size={14} className="group-hover:text-pink-400" />
-            Return Core
-          </motion.button>
+        <header className="mb-12 flex flex-col gap-8 md:mb-16">
+          <div className="flex w-full items-center justify-between">
+  <motion.button
+    onClick={() => navigate(`/year/${slug}/home`)}
+    whileHover={{ x: -4 }}
+    whileTap={{ scale: 0.98 }}
+    className="group flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-widest text-purple-300 backdrop-blur-xl transition hover:border-pink-500/30 hover:bg-white/10 hover:text-white"
+  >
+    <ArrowLeft size={14} className="group-hover:text-pink-400" />
+    Return Core
+  </motion.button>
+
+  <LogoutButton />
+</div>
 
           <div className="max-w-2xl space-y-4">
 

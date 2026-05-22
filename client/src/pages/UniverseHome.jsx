@@ -32,7 +32,7 @@ export default function UniverseHome() {
       id: 'timeline',
       title: 'Memory Timeline',
       subtitle: 'Where our little universe began.',
-      path: 'memories',
+      path: 'timeline',
       icon: Compass,
       color: 'from-pink-500/20 to-indigo-500/10',
       glow: 'shadow-pink-500/10',

@@ -2,6 +2,14 @@ import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Orbit, Sparkles, Image as ImageIcon } from "lucide-react";
+import firstMemory from "../assets/memories/first.jpg";
+import AlmostBreakup from "../assets/memories/almost.jpg";
+import Valentine from "../assets/memories/valentine.jpg";
+import FirstHoli from "../assets/memories/Holi.jpg";
+import LastOfflineMeet from "../assets/memories/Last.jpg";
+import SHIV from "../assets/memories/SHIV.jpg";
+import Pink from "../assets/memories/PINK.jpg";
+import Awkward from "../assets/memories/Awkward.jpg";
 
 export default function ConstellationGallery() {
   const { slug } = useParams();
@@ -9,28 +17,57 @@ export default function ConstellationGallery() {
   const [hoveredNode, setHoveredNode] = useState(null);
 
   const nodes = [
-    { id: 1, title: "First Memory", subtitle: "Where it all began", x: 0, y: -31, label: "top" },
-    { id: 2, title: "Favorite Smile", subtitle: "Frozen in time", x: 28, y: -24, label: "topRight" },
-    { id: 3, title: "Tiny Adventure", subtitle: "The little escapes", x: 34, y: 0, label: "right" },
-    { id: 4, title: "A Random Day", subtitle: "Beautifully ordinary", x: 28, y: 24, label: "bottomRight" },
-    { id: 5, title: "Little Moment", subtitle: "Quiet but loud", x: 0, y: 31, label: "bottom" },
-    { id: 6, title: "Secret Star", subtitle: "Just between us", x: -28, y: 24, label: "bottomLeft" },
-    { id: 7, title: "Future Us", subtitle: "What lies ahead", x: -34, y: 0, label: "left" },
-    { id: 8, title: "Birthday Light", subtitle: "Another year brighter", x: -28, y: -24, label: "topLeft" },
+    { id: 1, title: "First Memory", subtitle: "Where it all began", x: 0, y: -31, label: "top", image: firstMemory, },
+    { id: 2, title: "First Valentine", subtitle: "two hearts entered orbit", x: 28, y: -24, label: "topRight", image: Valentine },
+    { id: 3, title: "First Holi", subtitle: "our stars learned color", x: 34, y: 0, label: "right",image: FirstHoli },
+    { id: 4, title: "Almost Breakup", subtitle: "but the stars stayed", x: 28, y: 24, label: "bottomRight", image: AlmostBreakup },
+    { id: 5, title: "Last Offline Meet", subtitle: "the stars felt too close", x: 0, y: 31, label: "bottom", image: LastOfflineMeet },
+    { id: 6, title: "First Shivratri", subtitle: "our prayers reached the same sky", x: -28, y: 24, label: "bottomLeft", image: SHIV },
+    { id: 7, title: "Pink Orbit", subtitle: "club lights, cosmic chemistry", x: -34, y: 0, label: "left", image: Pink},
+    { id: 8, title: "Beautifully Awkward", subtitle: "we laughed through the chaos", x: -28, y: -24, label: "topLeft", image: Awkward },
   ];
 
-  const stars = [
-    { top: "8%", left: "14%", size: 1, delay: 0.5 },
-    { top: "22%", left: "82%", size: 2, delay: 1.2 },
-    { top: "38%", left: "7%", size: 1.5, delay: 0.2 },
-    { top: "64%", left: "88%", size: 2, delay: 2.1 },
-    { top: "82%", left: "18%", size: 1, delay: 0.8 },
-    { top: "14%", left: "50%", size: 2.5, delay: 1.5 },
-    { top: "88%", left: "56%", size: 1.5, delay: 1.7 },
-    { top: "50%", left: "94%", size: 1, delay: 2.5 },
-    { top: "72%", left: "36%", size: 1.5, delay: 1.1 },
-    { top: "31%", left: "61%", size: 1, delay: 0.4 },
-  ];
+ const stars = [
+  { top: "4%", left: "8%", size: 1, delay: 0.2 },
+  { top: "7%", left: "22%", size: 1.5, delay: 1.1 },
+  { top: "9%", left: "41%", size: 2, delay: 0.8 },
+  { top: "11%", left: "67%", size: 1.2, delay: 2.1 },
+  { top: "14%", left: "84%", size: 2.4, delay: 1.5 },
+
+  { top: "18%", left: "13%", size: 1.3, delay: 0.6 },
+  { top: "22%", left: "29%", size: 2.2, delay: 2.4 },
+  { top: "24%", left: "48%", size: 1, delay: 0.7 },
+  { top: "26%", left: "71%", size: 1.8, delay: 1.9 },
+  { top: "28%", left: "90%", size: 1.1, delay: 0.4 },
+
+  { top: "34%", left: "6%", size: 1.7, delay: 1.2 },
+  { top: "36%", left: "19%", size: 2.5, delay: 2.8 },
+  { top: "39%", left: "36%", size: 1.2, delay: 0.5 },
+  { top: "41%", left: "58%", size: 1.9, delay: 1.4 },
+  { top: "43%", left: "81%", size: 1.1, delay: 2.2 },
+
+  { top: "49%", left: "11%", size: 2, delay: 1.7 },
+  { top: "51%", left: "27%", size: 1.4, delay: 0.3 },
+  { top: "54%", left: "46%", size: 2.3, delay: 2.5 },
+  { top: "56%", left: "69%", size: 1.5, delay: 1.6 },
+  { top: "58%", left: "92%", size: 1.1, delay: 0.9 },
+
+  { top: "64%", left: "8%", size: 1.8, delay: 2.1 },
+  { top: "66%", left: "23%", size: 1.2, delay: 1.3 },
+  { top: "69%", left: "39%", size: 2.1, delay: 0.8 },
+  { top: "71%", left: "57%", size: 1.5, delay: 2.7 },
+  { top: "73%", left: "79%", size: 2.4, delay: 1.1 },
+
+  { top: "79%", left: "14%", size: 1.1, delay: 0.4 },
+  { top: "82%", left: "31%", size: 1.9, delay: 2.3 },
+  { top: "84%", left: "49%", size: 1.4, delay: 1.6 },
+  { top: "87%", left: "68%", size: 2.5, delay: 0.7 },
+  { top: "90%", left: "86%", size: 1.3, delay: 2.4 },
+
+  { top: "15%", left: "54%", size: 3, delay: 3.1 },
+  { top: "48%", left: "88%", size: 2.8, delay: 2.9 },
+  { top: "76%", left: "52%", size: 3.2, delay: 3.4 },
+];
 
   const getTooltipClass = (label) => {
     const base =
@@ -69,9 +106,12 @@ export default function ConstellationGallery() {
               width: star.size,
               height: star.size,
             }}
-            animate={{ opacity: [0.18, 0.9, 0.18], scale: [1, 1.7, 1] }}
+            animate={{
+  opacity: [0.08, 1, 0.08],
+  scale: [1, 2.2, 1],
+}}
             transition={{
-              duration: 3.5,
+              duration: 2.2 + star.size,
               repeat: Infinity,
               delay: star.delay,
               ease: "easeInOut",
@@ -155,10 +195,7 @@ export default function ConstellationGallery() {
             <div className="relative flex h-28 w-28 flex-col items-center justify-center rounded-full border border-orange-200/35 bg-[#08040d]/90 text-center shadow-[0_0_55px_rgba(249,115,22,0.35)] backdrop-blur-xl sm:h-32 sm:w-32">
               <Sparkles size={22} className="mb-1 text-orange-200" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-orange-100">
-                Core
-              </span>
-              <span className="mt-1 text-[9px] tracking-[0.16em] text-orange-200/60">
-                MoniVerse
+                MY <br></br>MONIVERSE
               </span>
             </div>
           </motion.div>
@@ -191,7 +228,15 @@ export default function ConstellationGallery() {
                     <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#07040d]">
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_25%,rgba(255,255,255,0.18),transparent_30%),radial-gradient(circle_at_center,rgba(251,146,60,0.13),transparent_68%)]" />
                       <div className="absolute inset-[10px] rounded-full border border-white/5 bg-black/25" />
-                      <ImageIcon className="relative z-10 h-7 w-7 text-orange-100/55 transition group-hover:text-orange-100 sm:h-8 sm:w-8" />
+                      {node.image ? (
+  <img
+    src={node.image}
+    alt={node.title}
+    className="relative z-10 h-full w-full rounded-full object-cover"
+  />
+) : (
+  <ImageIcon className="relative z-10 h-7 w-7 text-orange-100/55 transition group-hover:text-orange-100 sm:h-8 sm:w-8" />
+)}
                     </div>
                   </div>
 

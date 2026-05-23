@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   motion,
@@ -14,6 +14,7 @@ export default function LandingPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [isActivating, setIsActivating] = useState(false);
+  const supernovaSoundRef = useRef(null);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -58,6 +59,14 @@ export default function LandingPage() {
 
     setIsActivating(true);
 
+    if (supernovaSoundRef.current) {
+  supernovaSoundRef.current.currentTime = 0;
+  supernovaSoundRef.current.volume = 0.8;
+  supernovaSoundRef.current.play().catch((error) => {
+    console.log("Audio play blocked:", error);
+  });
+}
+
     document.body.animate(
       [
         { transform: "translate(0px, 0px)" },
@@ -90,6 +99,7 @@ export default function LandingPage() {
 
   return (
     <div className="relative flex h-screen w-screen select-none flex-col items-center justify-between overflow-hidden bg-[#020205] px-4 py-5 text-[#f4f4f7] sm:px-6 sm:py-6 md:px-8 md:py-7">
+      <audio ref={supernovaSoundRef} src="/sounds/explosion.mp3" preload="auto" />
       <div
         className="pointer-events-none absolute inset-0 z-50 mix-blend-multiply"
         style={{

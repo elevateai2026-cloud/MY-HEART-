@@ -62,6 +62,19 @@ export default function LetterVault() {
       content:
         "Hey Moni 💕 Yaad hai jab duet ki practice chal rhi thi and I was very tensed becoz mujhe koi partner nhi mil rhi thi for duet 🥲, this was the first time I met you we did our duet together🤝 although humara duet ekdum kharab gya 🥲😐jiske liye Hemant Sir ne kitna daanta tha hume 💀🤣,.. But it was my luck to meet you 💕 becoz you turned out to be one of my best friends 🫶 you are the only one whom I feel so comfortable and happy in committee 😊✨, also it was only you whom with you shared my secrets 👀💚 soon we became couple dancer in club 😂❤ which is also a lot fun 😝🤗. In the end you are a great friend of mine 🥰 You are beautiful 😍, cute 😘 and funny 😄 Tere sath sach me bahut maja aata hai, I feel very fun and happy with you 🌻💓 and Lysm 🫂💕 You are an amazing girl 💖Deepika...",
     },
+    {
+  id: 4,
+  from: "Shreya",
+  relation: "Friend",
+  title: "A Wholesome Orbit",
+  label: "Heart Signal",
+  status: "open",
+  date: "Orbit 04",
+  color: "from-rose-500/20 via-orange-500/10 to-transparent",
+  ring: "border-rose-300/25",
+  content:
+    "Happiesttt Bday Moni! A crazy year just passed where we had our first meet and so many meets which turned to be so wholesome so funn I can't express !!! Your first impression was a soft and kind, mature hearted person and later u turned too good as a friend! In many tough situations u never left hope nd thats truly amazing! I hope you have a more wonderful year ahead! Enjoy your day!!",
+},
   ];
 
   const stars = useMemo(

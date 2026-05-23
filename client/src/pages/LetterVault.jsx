@@ -38,8 +38,8 @@ export default function LetterVault() {
     },
     {
       id: 2,
-      from: "Friend 02",
-      relation: "College Friend",
+      from: "Avilina",
+      relation: "Best Friend",
       title: "The Laugh Archive",
       label: "Joy Signal",
       status: "open",
@@ -47,12 +47,12 @@ export default function LetterVault() {
       color: "from-pink-500/20 via-purple-500/10 to-transparent",
       ring: "border-pink-300/25",
       content:
-        "Happy birthday Moni. This message can hold memories, inside jokes, wishes, and all the little things her friend wants to say.",
+        "Happy Birthday to my favourite classmate and lifelong friend🍰🥂!!!Nearly a decade of friendship and you're still the kindest , most honest person I know.It feels like yesterday we were sitting in class- sharing laughs , whispering jokes... anyone would be incredibly lucky to have you as a friend..I hope your day is as beautiful as you are❤️best of luck for the future...I know you have amazing things coming ✨✨",
     },
     {
       id: 3,
-      from: "Friend 03",
-      relation: "Close Friend",
+      from: "Deepika",
+      relation: "College BestFriend",
       title: "Tiny Universe Note",
       label: "Soft Signal",
       status: "open",
@@ -60,7 +60,7 @@ export default function LetterVault() {
       color: "from-indigo-500/20 via-cyan-500/10 to-transparent",
       ring: "border-indigo-300/25",
       content:
-        "Another friend message goes here. Later you can add the real text and even add profile images if you want.",
+        "Hey Moni 💕 Yaad hai jab duet ki practice chal rhi thi and I was very tensed becoz mujhe koi partner nhi mil rhi thi for duet 🥲, this was the first time I met you we did our duet together🤝 although humara duet ekdum kharab gya 🥲😐jiske liye Hemant Sir ne kitna daanta tha hume 💀🤣,.. But it was my luck to meet you 💕 becoz you turned out to be one of my best friends 🫶 you are the only one whom I feel so comfortable and happy in committee 😊✨, also it was only you whom with you shared my secrets 👀💚 soon we became couple dancer in club 😂❤ which is also a lot fun 😝🤗. In the end you are a great friend of mine 🥰 You are beautiful 😍, cute 😘 and funny 😄 Tere sath sach me bahut maja aata hai, I feel very fun and happy with you 🌻💓 and Lysm 🫂💕 You are an amazing girl 💖Deepika...",
     },
   ];
 

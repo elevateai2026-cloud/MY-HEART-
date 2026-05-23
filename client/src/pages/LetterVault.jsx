@@ -75,6 +75,19 @@ export default function LetterVault() {
   content:
     "Happiesttt Bday Moni! A crazy year just passed where we had our first meet and so many meets which turned to be so wholesome so funn I can't express !!! Your first impression was a soft and kind, mature hearted person and later u turned too good as a friend! In many tough situations u never left hope nd thats truly amazing! I hope you have a more wonderful year ahead! Enjoy your day!!",
 },
+{
+  id: 5,
+  from: "Chanchal",
+  relation: "Friend",
+  title: "Pure Soul Transmission",
+  label: "Golden Signal",
+  status: "open",
+  date: "Orbit 05",
+  color: "from-yellow-500/20 via-orange-500/10 to-transparent",
+  ring: "border-yellow-300/25",
+  content:
+    "Happy Birthday to the purest soul I know 💫\n\nMeeting you through a common friend turned out to be one of my best blessings. You're calm, kind, and selfless in a way that feels rare. I still remember that project where I’d lost all hope, but you were the one holding all of us together with your quiet strength and motivation.\n\nThe first time we met didn’t feel like “first time” at all. From laughing over food to not caring what the world thinks, every moment with you, Aayush, Shreya and the whole gang feels ekdum apun type ka.\n\nThank you for being you — the person who makes everything lighter. I’m so grateful to be part of this group and I can’t wait for more projects, more laughs, and more memories with you guys.\n\nWishing you a year full of the same joy, peace, and love that you give everyone else so effortlessly. Keep shining, you pure soul.\nHappy Birthday! 🎂✨",
+},
   ];
 
   const stars = useMemo(

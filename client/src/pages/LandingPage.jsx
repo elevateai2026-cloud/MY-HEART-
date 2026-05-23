@@ -342,12 +342,14 @@ export default function LandingPage() {
                 repeat: isActivating ? 0 : Infinity,
               },
             }}
-            className="relative z-20 flex h-[44%] w-[44%] items-center justify-center overflow-hidden rounded-full border border-orange-100/10 bg-gradient-to-tr from-[#120705] via-[#2a1207] to-[#4a1d05]"
+            className="relative z-20 flex h-[44%] w-[44%] items-center justify-center overflow-hidden rounded-full border border-orange-100/20 bg-gradient-to-br from-[#fff7cc] via-[#ff9d00] to-[#ff4d00]"
           >
-            <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.42)_0%,transparent_65%)]" />
-            <div className="absolute -left-10 -top-10 h-28 w-28 rounded-full bg-orange-400/20 blur-xl" />
-            <div className="absolute -bottom-10 -right-10 h-28 w-28 rounded-full bg-amber-300/25 blur-xl" />
-            <div className="h-[88%] w-[88%] rounded-full border border-white/[0.035] bg-[#030107] shadow-inner" />
+            <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.95)_0%,rgba(255,200,80,0.9)_18%,rgba(255,120,0,0.75)_42%,transparent_75%)]" />
+
+<div className="absolute -left-16 -top-16 h-40 w-40 rounded-full bg-orange-300/40 blur-3xl" />
+
+<div className="absolute -bottom-16 -right-16 h-40 w-40 rounded-full bg-yellow-200/35 blur-3xl" />
+            <div className="h-[88%] w-[88%] rounded-full border border-white/10 bg-[radial-gradient(circle_at_center,#fff7d6_0%,#ffcf5a_18%,#ff9500_45%,#ff5e00_75%,#5c1400_100%)] shadow-[inset_0_0_60px_rgba(255,255,255,0.55)]" />
           </motion.div>
 
           <AnimatePresence>

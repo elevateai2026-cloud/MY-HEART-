@@ -119,11 +119,11 @@ const visibleFolders = folders.filter(
 
  function normalizeFolder(f) {
   return {
-    id: f.id,
+    id: String(f.id),
     name: f.name,
     color: f.color || FOLDER_COLORS[0].color,
     glow: f.glow || FOLDER_COLORS[0].glow,
-    parentId: f.parentId || null, // ✅ NEW
+    parentId: f.parentId ? String(f.parentId) : null, // ✅ NEW
     fileCount: f.fileCount ?? 0,
     date: f.date
       ? new Date(f.date).toLocaleDateString()

@@ -92,7 +92,7 @@ router.post("/", async (req, res) => {
       name: folder.name,
       color: folder.color,
       glow: folder.glow,
-      parentId: folder.parentId,
+      parentId: folder.parentId?.toString() || null,
       fileCount: 0,
       date: folder.createdAt,
     });

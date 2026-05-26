@@ -27,7 +27,7 @@ function nextColor() {
 export default function MomentsPlanet() {
   // ── Core state ────────────────────────────────────────────
   const [folders, setFolders]               = useState([]);
-  const [currentFolderId, setCurrentFolderId] = useState(null);
+  const [folderStack, setFolderStack] = useState([]);
   const [currentFiles, setCurrentFiles]     = useState([]);
 
   // ── UI state ──────────────────────────────────────────────
@@ -45,7 +45,24 @@ export default function MomentsPlanet() {
   const fileInputRef = useRef(null);
 
   // ── Derive active folder ──────────────────────────────────
-  const activeFolder = folders.find((f) => f.id === currentFolderId) || null;
+  const currentFolderId =
+  folderStack.length > 0
+    ? folderStack[folderStack.length - 1]
+    : null;
+
+const activeFolder =
+  folders.find((f) => f.id === currentFolderId) || null;
+
+const folderPath = folderStack
+  .map((id) => folders.find((f) => f.id === id))
+  .filter(Boolean);
+
+
+const visibleFolders = folders.filter(
+  (f) =>
+    String(f.parentId || "") ===
+    String(currentFolderId || "")
+);
 
   // ════════════════════════════════════════════════════════
   //  DATA FETCHING
@@ -100,16 +117,19 @@ export default function MomentsPlanet() {
   //  HELPERS — shape API responses to what the UI expects
   // ════════════════════════════════════════════════════════
 
-  function normalizeFolder(f) {
-    return {
-      id:        f.id,
-      name:      f.name,
-      color:     f.color || FOLDER_COLORS[0].color,
-      glow:      f.glow  || FOLDER_COLORS[0].glow,
-      fileCount: f.fileCount ?? 0,
-      date:      f.date ? new Date(f.date).toLocaleDateString() : "just now",
-    };
-  }
+ function normalizeFolder(f) {
+  return {
+    id: f.id,
+    name: f.name,
+    color: f.color || FOLDER_COLORS[0].color,
+    glow: f.glow || FOLDER_COLORS[0].glow,
+    parentId: f.parentId || null, // ✅ NEW
+    fileCount: f.fileCount ?? 0,
+    date: f.date
+      ? new Date(f.date).toLocaleDateString()
+      : "just now",
+  };
+}
 
   function normalizeFile(f) {
     return {
@@ -134,7 +154,10 @@ export default function MomentsPlanet() {
     const { color, glow } = nextColor();
 
     try {
-      const folder = await foldersApi.create(name.trim());
+      const folder = await foldersApi.create(
+  name.trim(),
+  currentFolderId
+);
       // API returns the new folder; merge our colour choice in
       setFolders((prev) => [
         { ...normalizeFolder(folder), color, glow },
@@ -173,10 +196,10 @@ export default function MomentsPlanet() {
     try {
       await foldersApi.delete(id);
       setFolders((prev) => prev.filter((f) => f.id !== id));
-      if (currentFolderId === id) {
-        setCurrentFolderId(null);
-        setCurrentFiles([]);
-      }
+     if (folderStack.includes(id)) {
+  setFolderStack([]);
+  setCurrentFiles([]);
+}
     } catch (err) {
       alert(`Failed to delete folder: ${err.message}`);
     }
@@ -279,11 +302,11 @@ const handleFileUpload = async (e) => {
 
   // ── Navigate back to folder list ──────────────────────────
   const exitFolder = useCallback(() => {
-    setCurrentFolderId(null);
-    setCurrentFiles([]);
-    setSelectedFileIds([]);
-    setDeleteMode(false);
-  }, []);
+  setFolderStack((prev) => prev.slice(0, -1));
+  setCurrentFiles([]);
+  setSelectedFileIds([]);
+  setDeleteMode(false);
+}, []);
 
   // ════════════════════════════════════════════════════════
   //  RENDER
@@ -399,7 +422,7 @@ const handleFileUpload = async (e) => {
                   <Loader2 size={32} className="animate-spin" />
                   <p className="text-sm font-mono tracking-widest">Scanning the cosmos…</p>
                 </div>
-              ) : folders.length === 0 ? (
+              ) : visibleFolders.length === 0 ? (
                 <div className="text-center py-32 rounded-2xl bg-white/[0.01] border border-dashed border-white/10 max-w-md mx-auto">
                   <Sparkles className="mx-auto text-indigo-400/40 mb-3 animate-pulse" size={32} />
                   <h3 className="text-slate-300 font-semibold mb-1">No Planets Yet</h3>
@@ -409,10 +432,12 @@ const handleFileUpload = async (e) => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {folders.map((folder, index) => (
+                  {visibleFolders.map((folder, index) => (
                     <motion.div
                       key={folder.id}
-                      onClick={() => setCurrentFolderId(folder.id)}
+                      onClick={() =>
+  setFolderStack((prev) => [...prev, folder.id])
+}
                       whileHover={{ scale: 1.02, translateY: -4 }}
                       animate={{ y: [0, -6, 0] }}
                       transition={{ y: { repeat: Infinity, duration: 4 + index, ease: "easeInOut" } }}

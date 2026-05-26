@@ -8,23 +8,43 @@ import cloudinary from "../config/cloudinary.js";
 
 const router = express.Router();
 
+async function getAllNestedFolderIds(folderId) {
+  const children = await Folder.find({
+    parentId: folderId,
+  });
+
+  let ids = [folderId];
+
+  for (const child of children) {
+    const nestedIds = await getAllNestedFolderIds(child._id);
+    ids.push(...nestedIds);
+  }
+
+  return ids;
+}
+
 // All folder routes require auth
 router.use(requireAuth);
 
-// GET /api/folders — list all folders for this year
+/// GET /api/folders — list all folders for this year
 router.get("/", async (req, res) => {
   try {
-    const folders = await Folder.find({ yearId: req.yearId }).sort({ createdAt: -1 });
+    const folders = await Folder.find({
+      yearId: req.yearId,
+    }).sort({ createdAt: -1 });
 
-    // Attach file count to each folder
     const foldersWithCount = await Promise.all(
       folders.map(async (folder) => {
-        const fileCount = await FileEntry.countDocuments({ folderId: folder._id });
+        const fileCount = await FileEntry.countDocuments({
+          folderId: folder._id,
+        });
+
         return {
           id: folder._id,
           name: folder.name,
           color: folder.color,
           glow: folder.glow,
+          parentId: folder.parentId || null, // ✅ NEW
           fileCount,
           date: folder.createdAt,
         };
@@ -38,20 +58,33 @@ router.get("/", async (req, res) => {
   }
 });
 
-// POST /api/folders — create a new folder
-// Body: { name, color?, glow? }
+// POST /api/folders
 router.post("/", async (req, res) => {
   try {
-    const { name, color, glow } = req.body;
+    const { name, color, glow, parentId = null } = req.body;
+
     if (!name?.trim()) {
       return res.status(400).json({ error: "Folder name is required" });
     }
 
+    // optional validation
+    if (parentId) {
+      const parent = await Folder.findOne({
+        _id: parentId,
+        yearId: req.yearId,
+      });
+
+      if (!parent) {
+        return res.status(404).json({ error: "Parent folder not found" });
+      }
+    }
+
     const folder = await Folder.create({
       name: name.trim(),
-      color: color || "from-cyan-500 via-blue-600 to-indigo-500",
-      glow: glow || "rgba(34, 211, 238, 0.35)",
+      color,
+      glow,
       yearId: req.yearId,
+      parentId,
     });
 
     res.status(201).json({
@@ -59,6 +92,7 @@ router.post("/", async (req, res) => {
       name: folder.name,
       color: folder.color,
       glow: folder.glow,
+      parentId: folder.parentId,
       fileCount: 0,
       date: folder.createdAt,
     });
@@ -68,8 +102,6 @@ router.post("/", async (req, res) => {
   }
 });
 
-// PATCH /api/folders/:id — rename a folder
-// Body: { name }
 router.patch("/:id", async (req, res) => {
   try {
     const { name } = req.body;
@@ -106,20 +138,34 @@ router.delete("/:id", async (req, res) => {
   try {
     const folder = await Folder.findOne({ _id: req.params.id, yearId: req.yearId });
     if (!folder) return res.status(404).json({ error: "Folder not found" });
+const folderIds = await getAllNestedFolderIds(folder._id);
 
-    const files = await FileEntry.find({ folderId: folder._id });
+const files = await FileEntry.find({
+  folderId: { $in: folderIds },
+});
 
-    // Delete all images from Cloudinary
-    await Promise.all(
-      files.map((f) =>
-        cloudinary.uploader.destroy(f.cloudinaryId, { resource_type: "image" }).catch(() => {})
-      )
-    );
+// delete cloudinary images
+await Promise.all(
+  files.map((f) =>
+    cloudinary.uploader
+      .destroy(f.cloudinaryId, {
+        resource_type: "image",
+      })
+      .catch(() => {})
+  )
+);
 
-    await FileEntry.deleteMany({ folderId: folder._id });
-    await folder.deleteOne();
+// delete files
+await FileEntry.deleteMany({
+  folderId: { $in: folderIds },
+});
 
-    res.json({ success: true });
+// delete folders
+await Folder.deleteMany({
+  _id: { $in: folderIds },
+});
+
+res.json({ success: true });;
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to delete folder" });

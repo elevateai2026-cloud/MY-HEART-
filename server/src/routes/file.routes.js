@@ -70,43 +70,30 @@ router.get("/:folderId", async (req, res) => {
 // POST /api/files/:folderId — upload multiple files to Cloudinary
 router.post("/:folderId", upload.array("files", 20), async (req, res) => {
   try {
+    console.log("UPLOAD HIT");
+    console.log("params:", req.params);
+    console.log("files:", req.files);
+    console.log("headers:", req.headers["content-type"]);
+
     const folder = await Folder.findOne({
       _id: req.params.folderId,
       yearId: req.yearId,
     });
-    if (!folder) return res.status(404).json({ error: "Folder not found" });
-    if (!req.files?.length) return res.status(400).json({ error: "No files provided" });
 
-    const uploaded = await Promise.all(
-      req.files.map(async (file) => {
-        const result = await uploadToCloudinary(file.buffer, folder._id, file.mimetype);
+    if (!folder) {
+      return res.status(404).json({ error: "Folder not found" });
+    }
 
-        const fileEntry = await FileEntry.create({
-          name: file.originalname,
-          folderId: folder._id,
-          cloudinaryId: result.public_id,
-          url: result.secure_url,
-          size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
-          mimeType: file.mimetype,
-        });
+    if (!req.files?.length) {
+      return res.status(400).json({ error: "No files provided" });
+    }
 
-        return {
-          id: fileEntry._id,
-          name: fileEntry.name,
-          size: fileEntry.size,
-          mimeType: fileEntry.mimeType,
-          url: fileEntry.url,
-        };
-      })
-    );
-
-    res.status(201).json(uploaded);
+    res.json({ debug: "ok" });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to upload files" });
+    res.status(500).json({ error: err.message });
   }
 });
-
 // PATCH /api/files/:fileEntryId — rename a file
 router.patch("/:fileEntryId", async (req, res) => {
   try {

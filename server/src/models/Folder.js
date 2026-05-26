@@ -1,0 +1,27 @@
+// src/models/Folder.js
+import mongoose from "mongoose";
+
+const folderSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    color: {
+      type: String,
+      default: "from-cyan-500 via-blue-600 to-indigo-500",
+    },
+    glow: {
+      type: String,
+      default: "rgba(34, 211, 238, 0.35)",
+    },
+    yearId: {
+      type: String,
+      required: true, // ties folder to the BirthdayYear session
+    },
+  },
+  { timestamps: true }
+);
+
+export const Folder = mongoose.model("Folder", folderSchema);

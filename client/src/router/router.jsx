@@ -10,6 +10,7 @@ import { memoryTimelineRoute } from "./MemoryTimeline/router";
 import { birthdayQuestRoute } from "./BirthdayQuest/router";
 import { letterVaultRoute } from "./LetterVault/router";
 import { universeOfHerRoute } from "./UniverseOfHer/router";
+import { momentsPlanetRoute } from "./MomentsPlanet/router";
 
 export const router = createBrowserRouter([
   yearLoginRoute,
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       birthdayQuestRoute,
       letterVaultRoute,
       universeOfHerRoute,
+      momentsPlanetRoute,
     ],
   },
 ]);

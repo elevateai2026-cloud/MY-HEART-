@@ -1,3 +1,4 @@
+// src/routes/auth.routes.js
 import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -5,76 +6,62 @@ import { BirthdayYear } from "../models/BirthdayYear.js";
 
 const router = express.Router();
 
-router.post("/year-login", async (req, res) => {
+// POST /api/auth/login
+// Body: { yearId, password }
+router.post("/login", async (req, res) => {
+  console.log("Body received:", req.body);
   try {
-    console.log("Incoming Login Body:", req.body);
+    const { yearId, password } = req.body;
 
-    const { yearId, secretCode } = req.body;
-
-    if (!yearId || !secretCode) {
-      console.log("Missing fields");
-
-      return res.status(400).json({
-        message: "Birthday ID and secret code are required",
-      });
+    if (!yearId || !password) {
+      return res.status(400).json({ error: "yearId and password are required" });
     }
 
-    const birthdayYear = await BirthdayYear.findOne({
-      yearId: yearId.toLowerCase().trim(),
-      isActive: true,
-    });
-
-    console.log("Database Result:", birthdayYear);
-
-    if (!birthdayYear) {
-      console.log("Universe not found");
-
-      return res.status(401).json({
-        message: "This universe does not exist yet",
-      });
+    const year = await BirthdayYear.findOne({ yearId, isActive: true });
+    if (!year) {
+      return res.status(404).json({ error: "Universe not found" });
     }
 
-    const isMatch = await bcrypt.compare(
-      secretCode,
-      birthdayYear.passwordHash
-    );
-
-    console.log("Password Match:", isMatch);
-
+    const isMatch = await bcrypt.compare(password, year.passwordHash);
     if (!isMatch) {
-      console.log("Wrong password");
-
-      return res.status(401).json({
-        message: "Wrong secret code",
-      });
+      return res.status(401).json({ error: "Invalid secret code" });
     }
 
     const token = jwt.sign(
-      {
-        birthdayYearId: birthdayYear._id,
-        yearId: birthdayYear.yearId,
-        yearSlug: birthdayYear.yearSlug,
-      },
+      { yearId: year.yearId, title: year.title },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
 
-    console.log("Login Successful");
-
     res.json({
       token,
-      yearSlug: birthdayYear.yearSlug,
-      year: birthdayYear.year,
-      theme: birthdayYear.theme,
+      yearId: year.yearId,
+      title: year.title,
+      theme: year.theme,
     });
-  } catch (error) {
-    console.log("FULL ERROR:", error);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+  
+});
 
-    res.status(500).json({
-      message: "Login failed",
-      error: error.message,
-    });
+// GET /api/auth/verify
+router.get("/verify", async (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    return res.status(401).json({ valid: false });
+  }
+  try {
+    const decoded = jwt.verify(
+      authHeader.split(" ")[1],
+      process.env.JWT_SECRET
+    );
+    res.json({ valid: true, yearId: decoded.yearId });
+  } catch {
+    res.status(401).json({ valid: false });
   }
 });
+
 
 export default router;

@@ -35,11 +35,11 @@ export default function YearLogin() {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/auth/year-login`,
+        `${import.meta.env.VITE_API_URL}/api/auth/login`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ yearId: birthdayId, secretCode }),
+          body: JSON.stringify({ yearId: birthdayId, password: secretCode }),
         }
       );
 

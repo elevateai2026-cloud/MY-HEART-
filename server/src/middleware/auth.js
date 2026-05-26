@@ -1,17 +1,17 @@
 import jwt from "jsonwebtoken";
 
 export function requireAuth(req, res, next) {
-  const header = req.headers.authorization;
-  const token = header?.replace("Bearer ", "");
-
-  if (!token) {
-    return res.status(401).json({ message: "Missing token" });
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "No token provided" });
   }
 
+  const token = authHeader.split(" ")[1];
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.yearId = decoded.yearId;
     next();
   } catch {
-    res.status(401).json({ message: "Invalid token" });
+    return res.status(401).json({ error: "Invalid or expired token" });
   }
 }

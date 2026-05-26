@@ -548,76 +548,166 @@ const handleFileUpload = async (e) => {
                   <Loader2 size={32} className="animate-spin" />
                   <p className="text-sm font-mono tracking-widest">Pulling crystals from orbit…</p>
                 </div>
-              ) : currentFiles.length === 0 ? (
-                <div className="text-center py-24 rounded-2xl bg-white/[0.01] border border-dashed border-white/10 max-w-md mx-auto">
-                  <Sparkles className="mx-auto text-indigo-400/40 mb-3 animate-pulse" size={32} />
-                  <h3 className="text-slate-300 font-semibold mb-1">Emptiness Detected</h3>
-                  <p className="text-xs text-slate-500 px-6">
-                    Use the Inject Crystal button above to upload your first image.
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                  {currentFiles.map((file, idx) => {
-                    const isSelected = selectedFileIds.includes(file.id);
-                    return (
-                      <motion.div
-                        key={file.id}
-                        animate={{ y: [0, -4, 0] }}
-                        transition={{ repeat: Infinity, duration: 4 + (idx % 3), ease: "easeInOut" }}
-                        onClick={() => toggleFileSelection(file.id)}
-                        className={`relative p-4 rounded-2xl bg-gradient-to-b from-white/[0.03] to-transparent border ${
-                          isSelected
-                            ? "border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.3)] bg-indigo-500/[0.03]"
-                            : deleteMode
-                            ? "border-red-500/30 hover:border-red-500"
-                            : "border-white/10 hover:border-indigo-500/30"
-                        } transition-all duration-300 cursor-pointer group`}
-                      >
-                        <div className="absolute top-3 left-3 z-10">
-                          {isSelected
-                            ? <CheckSquare size={16} className="text-indigo-400" />
-                            : <Square size={16} className="text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity" />}
-                        </div>
-
-                        <div className="relative aspect-[4/3] w-full rounded-xl bg-black/50 border border-white/5 overflow-hidden mb-3">
-                          <img
-                            src={file.url}
-                            alt={file.name}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
+                           ) : (
+                <>
+                  {/* Nested folders */}
+                  {visibleFolders.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                      {visibleFolders.map((folder, index) => (
+                        <motion.div
+                          key={folder.id}
+                          onClick={() =>
+                            setFolderStack((prev) => [...prev, folder.id])
+                          }
+                          whileHover={{ scale: 1.02, translateY: -4 }}
+                          animate={{ y: [0, -6, 0] }}
+                          transition={{
+                            y: {
+                              repeat: Infinity,
+                              duration: 4 + index,
+                              ease: "easeInOut",
+                            },
+                          }}
+                          className="relative p-6 rounded-2xl backdrop-blur-md bg-white/[0.02] border border-white/10 hover:border-indigo-500/30 cursor-pointer overflow-hidden group transition-all duration-300"
+                        >
+                          <div
+                            className="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"
+                            style={{
+                              background: `radial-gradient(circle, ${folder.glow} 0%, transparent 75%)`,
+                            }}
                           />
-                          <div className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-md text-indigo-300 border border-white/5">
-                            <Image size={12} />
-                          </div>
-                        </div>
 
-                        <div className="space-y-2">
-                          <p className="text-sm font-semibold truncate pr-4 text-slate-200">{file.name}</p>
-                          <div className="flex justify-between items-center text-[10px] font-mono text-slate-500">
-                            <span>{file.size}</span>
-                            <div className="flex gap-2 items-center">
-                              <button
-                                onClick={(e) => renameFile(e, file.id)}
-                                className="opacity-0 group-hover:opacity-100 text-indigo-400 hover:text-indigo-300 transition-opacity"
-                              >
-                                <Edit2 size={10} />
-                              </button>
-                              {deleteMode && (
-                                <button
-                                  onClick={(e) => deleteSingleFile(e, file.id)}
-                                  className="text-red-400 hover:text-red-300 font-semibold"
-                                >
-                                  Dissolve
-                                </button>
-                              )}
+                          <div className="flex items-center gap-5 relative z-10">
+                            <div
+                              className={`relative w-16 h-16 shrink-0 rounded-full bg-gradient-to-tr ${folder.color}`}
+                              style={{
+                                boxShadow: `inset -8px -8px 16px rgba(0,0,0,0.8), 0 0 25px ${folder.glow}`,
+                              }}
+                            >
+                              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-5 border border-white/20 rounded-full rotate-[-12deg]" />
+                            </div>
+
+                            <div className="space-y-1 flex-1 min-w-0">
+                              <h2 className="text-lg font-bold text-slate-100 truncate group-hover:text-indigo-200 transition-colors">
+                                {folder.name}
+                              </h2>
+
+                              <p className="text-xs font-mono text-indigo-200/60">
+                                {folder.fileCount} Crystal
+                                {folder.fileCount !== 1 ? "s" : ""}
+                              </p>
                             </div>
                           </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Empty state */}
+                  {currentFiles.length === 0 &&
+                  visibleFolders.length === 0 ? (
+                    <div className="text-center py-24 rounded-2xl bg-white/[0.01] border border-dashed border-white/10 max-w-md mx-auto">
+                      <Sparkles
+                        className="mx-auto text-indigo-400/40 mb-3 animate-pulse"
+                        size={32}
+                      />
+                      <h3 className="text-slate-300 font-semibold mb-1">
+                        Emptiness Detected
+                      </h3>
+
+                      <p className="text-xs text-slate-500 px-6">
+                        Create a nested planet or upload images.
+                      </p>
+                    </div>
+                  ) : (
+                    currentFiles.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        {currentFiles.map((file, idx) => {
+                          const isSelected = selectedFileIds.includes(file.id);
+
+                          return (
+                            <motion.div
+                              key={file.id}
+                              animate={{ y: [0, -4, 0] }}
+                              transition={{
+                                repeat: Infinity,
+                                duration: 4 + (idx % 3),
+                                ease: "easeInOut",
+                              }}
+                              onClick={() => toggleFileSelection(file.id)}
+                              className={`relative p-4 rounded-2xl bg-gradient-to-b from-white/[0.03] to-transparent border ${
+                                isSelected
+                                  ? "border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.3)] bg-indigo-500/[0.03]"
+                                  : deleteMode
+                                  ? "border-red-500/30 hover:border-red-500"
+                                  : "border-white/10 hover:border-indigo-500/30"
+                              } transition-all duration-300 cursor-pointer group`}
+                            >
+                              <div className="absolute top-3 left-3 z-10">
+                                {isSelected ? (
+                                  <CheckSquare
+                                    size={16}
+                                    className="text-indigo-400"
+                                  />
+                                ) : (
+                                  <Square
+                                    size={16}
+                                    className="text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  />
+                                )}
+                              </div>
+
+                              <div className="relative aspect-[4/3] w-full rounded-xl bg-black/50 border border-white/5 overflow-hidden mb-3">
+                                <img
+                                  src={file.url}
+                                  alt={file.name}
+                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                  loading="lazy"
+                                />
+
+                                <div className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-md text-indigo-300 border border-white/5">
+                                  <Image size={12} />
+                                </div>
+                              </div>
+
+                              <div className="space-y-2">
+                                <p className="text-sm font-semibold truncate pr-4 text-slate-200">
+                                  {file.name}
+                                </p>
+
+                                <div className="flex justify-between items-center text-[10px] font-mono text-slate-500">
+                                  <span>{file.size}</span>
+
+                                  <div className="flex gap-2 items-center">
+                                    <button
+                                      onClick={(e) =>
+                                        renameFile(e, file.id)
+                                      }
+                                      className="opacity-0 group-hover:opacity-100 text-indigo-400 hover:text-indigo-300 transition-opacity"
+                                    >
+                                      <Edit2 size={10} />
+                                    </button>
+
+                                    {deleteMode && (
+                                      <button
+                                        onClick={(e) =>
+                                          deleteSingleFile(e, file.id)
+                                        }
+                                        className="text-red-400 hover:text-red-300 font-semibold"
+                                      >
+                                        Dissolve
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    )
+                  )}
+                </>
               )}
             </motion.div>
           )}

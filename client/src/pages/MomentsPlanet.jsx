@@ -117,7 +117,9 @@ export default function MomentsPlanet() {
       name: f.name,
       size: f.size,
       // If the API already returns a full URL use it; otherwise build it
-      url:  f.url.startsWith("http") ? f.url : filesApi.imageUrl(f.id),
+      url: f.url?.startsWith("http")
+  ? f.url
+  : filesApi.imageUrl(f.id),
     };
   }
 
@@ -208,17 +210,10 @@ const handleFileUpload = async (e) => {
   setError(null);
 
   try {
-    const uploaded = await filesApi.upload(currentFolderId, files); 
-    const safeArray = Array.isArray(uploaded) ? uploaded : [];
-    const newFiles = uploaded.map(normalizeFile);
+   const safeArray = Array.isArray(uploaded) ? uploaded : [];
+const newFiles = safeArray.map(normalizeFile);
+setCurrentFiles((prev) => [...newFiles, ...prev]);
     setCurrentFiles((prev) => [...newFiles, ...prev]);
-    setFolders((prev) =>
-      prev.map((f) =>
-        f.id === currentFolderId
-          ? { ...f, fileCount: f.fileCount + newFiles.length }
-          : f
-      )
-    );
   } catch (err) {
     setError(`Upload failed: ${err.message}`);
   } finally {
@@ -247,13 +242,6 @@ const handleFileUpload = async (e) => {
       await filesApi.deleteOne(fileId);
       setCurrentFiles((prev) => prev.filter((f) => f.id !== fileId));
       setSelectedFileIds((prev) => prev.filter((id) => id !== fileId));
-      setFolders((prev) =>
-        prev.map((f) =>
-          f.id === currentFolderId
-            ? { ...f, fileCount: Math.max(0, f.fileCount - 1) }
-            : f
-        )
-      );
     } catch (err) {
       alert(`Failed to delete: ${err.message}`);
     }
@@ -266,13 +254,6 @@ const handleFileUpload = async (e) => {
     try {
       await filesApi.deleteBulk(currentFolderId, ids);
       setCurrentFiles((prev) => prev.filter((f) => !ids.includes(f.id)));
-      setFolders((prev) =>
-        prev.map((f) =>
-          f.id === currentFolderId
-            ? { ...f, fileCount: Math.max(0, f.fileCount - ids.length) }
-            : f
-        )
-      );
       setSelectedFileIds([]);
     } catch (err) {
       alert(`Failed to delete selected: ${err.message}`);

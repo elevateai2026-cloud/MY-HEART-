@@ -2,8 +2,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Plus, Upload, Trash2, ArrowLeft, Image, Sparkles,
-  Music, VolumeX, Edit2, CheckSquare, Square, X,
+  Plus, Upload, Trash2, ArrowLeft, Image, Sparkles, Edit2, CheckSquare, Square, X,
   RefreshCw, Loader2,
 } from "lucide-react";
 import { foldersApi, filesApi } from "../lib/api";
@@ -32,7 +31,6 @@ export default function MomentsPlanet() {
 
   // ── UI state ──────────────────────────────────────────────
   const [deleteMode, setDeleteMode]         = useState(false);
-  const [isMuted, setIsMuted]               = useState(true);
   const [selectedFileIds, setSelectedFileIds] = useState([]);
   const [confirmModal, setConfirmModal]     = useState({ isOpen: false, targetId: null, name: "" });
 
@@ -375,14 +373,6 @@ const handleFileUpload = async (e) => {
           </div>
 
           <div className="flex flex-wrap gap-3 items-center">
-            <button
-              onClick={() => setIsMuted((p) => !p)}
-              className="p-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all"
-            >
-              {isMuted
-                ? <VolumeX size={16} className="text-slate-400" />
-                : <Music size={16} className="text-purple-400 animate-bounce" />}
-            </button>
 
             <button
               onClick={createFolder}

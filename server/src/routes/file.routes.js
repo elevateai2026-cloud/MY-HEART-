@@ -70,11 +70,6 @@ router.get("/:folderId", async (req, res) => {
 // POST /api/files/:folderId — upload multiple files to Cloudinary
 router.post("/:folderId", upload.array("files", 100), async (req, res) => {
   try {
-    console.log("UPLOAD HIT");
-    console.log("params:", req.params);
-    console.log("files:", req.files);
-    console.log("headers:", req.headers["content-type"]);
-
     const folder = await Folder.findOne({
       _id: req.params.folderId,
       yearId: req.yearId,
@@ -88,33 +83,38 @@ router.post("/:folderId", upload.array("files", 100), async (req, res) => {
       return res.status(400).json({ error: "No files provided" });
     }
 
-    res.json({ debug: "ok" });
+    const uploadedFiles = await Promise.all(
+      req.files.map(async (file) => {
+        const result = await uploadToCloudinary(
+          file.buffer,
+          folder.name,
+          file.mimetype
+        );
+
+        const newFile = await FileEntry.create({
+          name: file.originalname,
+          size: file.size,
+          mimeType: file.mimetype,
+          url: result.secure_url,
+          cloudinaryId: result.public_id,
+          folderId: folder._id,
+        });
+
+        return {
+          id: newFile._id,
+          name: newFile.name,
+          size: newFile.size,
+          url: newFile.url,
+        };
+      })
+    );
+
+    return res.json(uploadedFiles);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });
   }
 });
-// PATCH /api/files/:fileEntryId — rename a file
-router.patch("/:fileEntryId", async (req, res) => {
-  try {
-    const { name } = req.body;
-    if (!name?.trim()) return res.status(400).json({ error: "Name is required" });
-
-    const fileEntry = await FileEntry.findById(req.params.fileEntryId).populate("folderId");
-    if (!fileEntry || fileEntry.folderId.yearId !== req.yearId) {
-      return res.status(404).json({ error: "File not found" });
-    }
-
-    fileEntry.name = name.trim();
-    await fileEntry.save();
-
-    res.json({ id: fileEntry._id, name: fileEntry.name });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to rename file" });
-  }
-});
-
 // DELETE /api/files/bulk/:folderId — bulk delete (before /:fileEntryId)
 router.delete("/bulk/:folderId", async (req, res) => {
   try {

@@ -208,7 +208,8 @@ const handleFileUpload = async (e) => {
   setError(null);
 
   try {
-    const uploaded = await filesApi.upload(currentFolderId, files); // ✅ pass array
+    const uploaded = await filesApi.upload(currentFolderId, files); 
+    const safeArray = Array.isArray(uploaded) ? uploaded : [];
     const newFiles = uploaded.map(normalizeFile);
     setCurrentFiles((prev) => [...newFiles, ...prev]);
     setFolders((prev) =>

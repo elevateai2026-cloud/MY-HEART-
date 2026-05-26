@@ -58,26 +58,41 @@ router.get("/", async (req, res) => {
   }
 });
 
-// POST /api/folders
 router.post("/", async (req, res) => {
   try {
+    console.log("POST /api/folders body:", req.body);
+    console.log("Authenticated yearId:", req.yearId);
+
     const { name, color, glow, parentId = null } = req.body;
 
+    console.log("Parsed values:", {
+      name,
+      parentId,
+      type: typeof parentId,
+    });
+
     if (!name?.trim()) {
+      console.log("FAILED: missing name");
       return res.status(400).json({ error: "Folder name is required" });
     }
 
-    // optional validation
     if (parentId) {
+      console.log("Checking parent folder...");
+
       const parent = await Folder.findOne({
         _id: parentId,
         yearId: req.yearId,
       });
 
+      console.log("Parent result:", parent);
+
       if (!parent) {
+        console.log("FAILED: parent not found");
         return res.status(404).json({ error: "Parent folder not found" });
       }
     }
+
+    console.log("Creating folder in Mongo...");
 
     const folder = await Folder.create({
       name: name.trim(),
@@ -87,18 +102,21 @@ router.post("/", async (req, res) => {
       parentId,
     });
 
+    console.log("Mongo created folder:", folder);
+
     res.status(201).json({
       id: folder._id,
       name: folder.name,
       color: folder.color,
       glow: folder.glow,
-      parentId: folder.parentId?.toString() || null,
+      parentId: folder.parentId,
       fileCount: 0,
       date: folder.createdAt,
     });
+
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to create folder" });
+    console.error("CREATE FOLDER ERROR:", err);
+    res.status(500).json({ error: err.message });
   }
 });
 

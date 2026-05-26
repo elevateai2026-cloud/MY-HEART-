@@ -154,10 +154,17 @@ const visibleFolders = folders.filter(
     const { color, glow } = nextColor();
 
     try {
-      const folder = await foldersApi.create(
+    console.log("Creating folder:", {
+  name: name.trim(),
+  parentId: currentFolderId,
+});
+
+const folder = await foldersApi.create(
   name.trim(),
   currentFolderId
 );
+
+console.log("Folder created response:", folder);
       // API returns the new folder; merge our colour choice in
       setFolders((prev) => [
         { ...normalizeFolder(folder), color, glow },

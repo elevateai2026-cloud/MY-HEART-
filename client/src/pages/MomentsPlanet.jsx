@@ -191,7 +191,6 @@ export default function MomentsPlanet() {
     fileInputRef.current.click();
   };
 
-// 2. handleFileUpload — handle array of files
 const handleFileUpload = async (e) => {
   const files = Array.from(e.target.files);
   e.target.value = "";
@@ -201,6 +200,7 @@ const handleFileUpload = async (e) => {
   const invalid = files.find(
     (f) => !["image/png", "image/jpeg", "image/webp"].includes(f.type)
   );
+
   if (invalid) {
     setError(`"${invalid.name}" is not a JPG, PNG, or WebP image.`);
     return;
@@ -210,9 +210,11 @@ const handleFileUpload = async (e) => {
   setError(null);
 
   try {
-   const safeArray = Array.isArray(uploaded) ? uploaded : [];
-const newFiles = safeArray.map(normalizeFile);
-setCurrentFiles((prev) => [...newFiles, ...prev]);
+    const uploaded = await filesApi.upload(currentFolderId, files);
+
+    const safeArray = Array.isArray(uploaded) ? uploaded : [];
+    const newFiles = safeArray.map(normalizeFile);
+
     setCurrentFiles((prev) => [...newFiles, ...prev]);
   } catch (err) {
     setError(`Upload failed: ${err.message}`);

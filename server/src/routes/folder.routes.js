@@ -2,7 +2,6 @@
 import express from "express";
 import { Folder } from "../models/Folder.js";
 import { FileEntry } from "../models/FileEntry.js";
-import { getBucket } from "../config/gridfs.js";
 import { requireAuth } from "../middleware/auth.js";
 import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.js";

@@ -3,8 +3,8 @@ import multer from "multer";
 import { Readable } from "stream";
 import { FileEntry } from "../models/FileEntry.js";
 import { Folder } from "../models/Folder.js";
-import { getBucket } from "../config/gridfs.js";
 import { requireAuth } from "../middleware/auth.js";
+import cloudinary from "../config/cloudinary.js";
 
 const router = express.Router();
 
@@ -20,28 +20,25 @@ const upload = multer({
   },
 });
 
-// ✅ IMAGE ROUTE — before requireAuth so <img src> works without auth headers
-router.get("/image/:fileEntryId", async (req, res) => {
-  try {
-    const fileEntry = await FileEntry.findById(req.params.fileEntryId);
-    if (!fileEntry) return res.status(404).json({ error: "File not found" });
-
-    const bucket = getBucket();
-    res.set("Content-Type", fileEntry.mimeType);
-    res.set("Cache-Control", "public, max-age=31536000");
-
-    const downloadStream = bucket.openDownloadStream(fileEntry.gridfsFileId);
-    downloadStream.on("error", () =>
-      res.status(404).json({ error: "Image not found in storage" })
+// Helper — upload a single buffer to Cloudinary
+function uploadToCloudinary(buffer, folder, mimetype) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: `moniverse/${folder}`,
+        resource_type: "image",
+        format: mimetype === "image/webp" ? "webp" : mimetype === "image/png" ? "png" : "jpg",
+      },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      }
     );
-    downloadStream.pipe(res);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to stream image" });
-  }
-});
+    Readable.from(buffer).pipe(stream);
+  });
+}
 
-// ✅ Auth applies to all routes below this line only
+// Auth applies to all routes
 router.use(requireAuth);
 
 // GET /api/files/:folderId — list files in a folder
@@ -61,7 +58,7 @@ router.get("/:folderId", async (req, res) => {
         name: f.name,
         size: f.size,
         mimeType: f.mimeType,
-        url: `/api/files/image/${f._id}`,
+        url: f.url, // ✅ direct Cloudinary CDN url
       }))
     );
   } catch (err) {
@@ -70,7 +67,7 @@ router.get("/:folderId", async (req, res) => {
   }
 });
 
-// POST /api/files/:folderId — upload multiple files
+// POST /api/files/:folderId — upload multiple files to Cloudinary
 router.post("/:folderId", upload.array("files", 20), async (req, res) => {
   try {
     const folder = await Folder.findOne({
@@ -80,24 +77,15 @@ router.post("/:folderId", upload.array("files", 20), async (req, res) => {
     if (!folder) return res.status(404).json({ error: "Folder not found" });
     if (!req.files?.length) return res.status(400).json({ error: "No files provided" });
 
-    const bucket = getBucket();
-
     const uploaded = await Promise.all(
       req.files.map(async (file) => {
-        const uploadStream = bucket.openUploadStream(file.originalname, {
-          contentType: file.mimetype,
-        });
-
-        await new Promise((resolve, reject) => {
-          Readable.from(file.buffer).pipe(uploadStream);
-          uploadStream.on("finish", resolve);
-          uploadStream.on("error", reject);
-        });
+        const result = await uploadToCloudinary(file.buffer, folder._id, file.mimetype);
 
         const fileEntry = await FileEntry.create({
           name: file.originalname,
           folderId: folder._id,
-          gridfsFileId: uploadStream.id,
+          cloudinaryId: result.public_id,
+          url: result.secure_url,
           size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
           mimeType: file.mimetype,
         });
@@ -107,7 +95,7 @@ router.post("/:folderId", upload.array("files", 20), async (req, res) => {
           name: fileEntry.name,
           size: fileEntry.size,
           mimeType: fileEntry.mimeType,
-          url: `/api/files/image/${fileEntry._id}`,
+          url: fileEntry.url,
         };
       })
     );
@@ -140,7 +128,7 @@ router.patch("/:fileEntryId", async (req, res) => {
   }
 });
 
-// DELETE /api/files/bulk/:folderId — bulk delete (must be before /:fileEntryId)
+// DELETE /api/files/bulk/:folderId — bulk delete (before /:fileEntryId)
 router.delete("/bulk/:folderId", async (req, res) => {
   try {
     const { fileIds } = req.body;
@@ -159,8 +147,13 @@ router.delete("/bulk/:folderId", async (req, res) => {
       folderId: folder._id,
     });
 
-    const bucket = getBucket();
-    await Promise.all(files.map((f) => bucket.delete(f.gridfsFileId).catch(() => {})));
+    // Delete from Cloudinary
+    await Promise.all(
+      files.map((f) =>
+        cloudinary.uploader.destroy(f.cloudinaryId, { resource_type: "image" }).catch(() => {})
+      )
+    );
+
     await FileEntry.deleteMany({ _id: { $in: fileIds }, folderId: folder._id });
 
     res.json({ success: true, deleted: files.length });
@@ -170,7 +163,7 @@ router.delete("/bulk/:folderId", async (req, res) => {
   }
 });
 
-// DELETE /api/files/:fileEntryId — delete single file (must be after /bulk)
+// DELETE /api/files/:fileEntryId — delete single file (after /bulk)
 router.delete("/:fileEntryId", async (req, res) => {
   try {
     const fileEntry = await FileEntry.findById(req.params.fileEntryId).populate("folderId");
@@ -178,8 +171,11 @@ router.delete("/:fileEntryId", async (req, res) => {
       return res.status(404).json({ error: "File not found" });
     }
 
-    const bucket = getBucket();
-    await bucket.delete(fileEntry.gridfsFileId).catch(() => {});
+    // Delete from Cloudinary
+    await cloudinary.uploader
+      .destroy(fileEntry.cloudinaryId, { resource_type: "image" })
+      .catch(() => {});
+
     await fileEntry.deleteOne();
 
     res.json({ success: true });

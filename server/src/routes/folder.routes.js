@@ -5,6 +5,7 @@ import { FileEntry } from "../models/FileEntry.js";
 import { getBucket } from "../config/gridfs.js";
 import { requireAuth } from "../middleware/auth.js";
 import mongoose from "mongoose";
+import cloudinary from "../config/cloudinary.js";
 
 const router = express.Router();
 
@@ -101,27 +102,22 @@ router.patch("/:id", async (req, res) => {
     res.status(500).json({ error: err.message }); // ✅ send actual error to frontend
   }
 });
-// DELETE /api/folders/:id — delete folder and all its files from GridFS
+/// DELETE /api/folders/:id — delete folder and all its files from Cloudinary
 router.delete("/:id", async (req, res) => {
   try {
-    const folder = await Folder.findOne({
-      _id: req.params.id,
-      yearId: req.yearId,
-    });
+    const folder = await Folder.findOne({ _id: req.params.id, yearId: req.yearId });
     if (!folder) return res.status(404).json({ error: "Folder not found" });
 
-    // Delete all files in this folder from GridFS
     const files = await FileEntry.find({ folderId: folder._id });
-    const bucket = getBucket();
 
+    // Delete all images from Cloudinary
     await Promise.all(
-      files.map((f) => bucket.delete(f.gridfsFileId).catch(() => {}))
+      files.map((f) =>
+        cloudinary.uploader.destroy(f.cloudinaryId, { resource_type: "image" }).catch(() => {})
+      )
     );
 
-    // Delete FileEntry documents
     await FileEntry.deleteMany({ folderId: folder._id });
-
-    // Delete the folder
     await folder.deleteOne();
 
     res.json({ success: true });
@@ -130,5 +126,4 @@ router.delete("/:id", async (req, res) => {
     res.status(500).json({ error: "Failed to delete folder" });
   }
 });
-
 export default router;

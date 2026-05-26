@@ -6,8 +6,6 @@ import { BirthdayYear } from "../models/BirthdayYear.js";
 
 const router = express.Router();
 
-// POST /api/auth/login
-// Body: { yearId, password }
 router.post("/login", async (req, res) => {
   console.log("Body received:", req.body);
   try {

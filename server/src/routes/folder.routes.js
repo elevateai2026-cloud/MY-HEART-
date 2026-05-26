@@ -4,6 +4,7 @@ import { Folder } from "../models/Folder.js";
 import { FileEntry } from "../models/FileEntry.js";
 import { getBucket } from "../config/gridfs.js";
 import { requireAuth } from "../middleware/auth.js";
+import mongoose from "mongoose";
 
 const router = express.Router();
 
@@ -72,8 +73,16 @@ router.post("/", async (req, res) => {
 router.patch("/:id", async (req, res) => {
   try {
     const { name } = req.body;
+    
+    console.log("PATCH folder — id:", req.params.id, "yearId:", req.yearId, "name:", name);
+
     if (!name?.trim()) {
       return res.status(400).json({ error: "Name is required" });
+    }
+
+    // ✅ Validate the id is a valid ObjectId before querying
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: "Invalid folder id" });
     }
 
     const folder = await Folder.findOneAndUpdate(
@@ -82,15 +91,16 @@ router.patch("/:id", async (req, res) => {
       { new: true }
     );
 
+    console.log("PATCH folder — result:", folder);
+
     if (!folder) return res.status(404).json({ error: "Folder not found" });
 
     res.json({ id: folder._id, name: folder.name });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to rename folder" });
+    console.error("PATCH folder error:", err); // ✅ this will show in Render logs
+    res.status(500).json({ error: err.message }); // ✅ send actual error to frontend
   }
 });
-
 // DELETE /api/folders/:id — delete folder and all its files from GridFS
 router.delete("/:id", async (req, res) => {
   try {

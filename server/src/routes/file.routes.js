@@ -68,7 +68,7 @@ router.get("/:folderId", async (req, res) => {
 });
 
 // POST /api/files/:folderId — upload multiple files to Cloudinary
-router.post("/:folderId", upload.array("files", 20), async (req, res) => {
+router.post("/:folderId", upload.array("files", 100), async (req, res) => {
   try {
     console.log("UPLOAD HIT");
     console.log("params:", req.params);

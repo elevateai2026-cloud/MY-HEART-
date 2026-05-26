@@ -161,7 +161,9 @@ const visibleFolders = folders.filter(
 
 const folder = await foldersApi.create(
   name.trim(),
-  currentFolderId
+  currentFolderId,
+  color,
+  glow
 );
 
 console.log("Folder created response:", folder);
@@ -175,6 +177,31 @@ console.log("Folder created response:", folder);
     }
   };
 
+  const changeFolderColor = async (folderId) => {
+  const next = nextColor();
+
+  try {
+    await foldersApi.update(folderId, {
+      color: next.color,
+      glow: next.glow,
+    });
+
+    setFolders((prev) =>
+      prev.map((f) =>
+        f.id === folderId
+          ? {
+              ...f,
+              color: next.color,
+              glow: next.glow,
+            }
+          : f
+      )
+    );
+  } catch (err) {
+    alert(`Failed to change color: ${err.message}`);
+  }
+};
+
   const renameFolder = async (e, folderId) => {
     e.stopPropagation();
     const current = folders.find((f) => f.id === folderId)?.name ?? "";
@@ -182,7 +209,9 @@ console.log("Folder created response:", folder);
     if (!newName?.trim() || newName.trim() === current) return;
 
     try {
-      await foldersApi.rename(folderId, newName.trim());
+      await foldersApi.update(folderId, {
+  name: newName.trim(),
+});
       setFolders((prev) =>
         prev.map((f) => f.id === folderId ? { ...f, name: newName.trim() } : f)
       );
@@ -479,6 +508,16 @@ const handleFileUpload = async (e) => {
                       </div>
 
                       <div className="mt-5 pt-4 border-t border-white/5 flex justify-between items-center relative z-10">
+                       <button
+  onClick={(e) => {
+    e.stopPropagation();
+    changeFolderColor(folder.id);
+  }}
+  className="text-xs flex items-center gap-1.5 text-slate-400 hover:text-pink-400 transition-colors bg-white/5 px-2 py-1 rounded-md"
+>
+  🎨 Color
+</button>
+
                         <button
                           onClick={(e) => renameFolder(e, folder.id)}
                           className="text-xs flex items-center gap-1.5 text-slate-400 hover:text-indigo-400 transition-colors bg-white/5 px-2 py-1 rounded-md"

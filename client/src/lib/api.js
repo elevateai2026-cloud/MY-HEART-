@@ -25,7 +25,7 @@ async function request(path, options = {}) {
 // ── Folders ──────────────────────────────────────────────
 export const foldersApi = {
   list: () => request("/api/folders"),
- create: (name, parentId = null) => {
+ create: (name, parentId = null, color, glow) => {
   console.log("API create payload:", {
     name,
     parentId,
@@ -34,14 +34,19 @@ export const foldersApi = {
   return request("/api/folders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, parentId }),
+    body: JSON.stringify({
+  name,
+  parentId,
+  color,
+  glow,
+}),
   });
 },
-  rename: (id, name) =>
+  update: (id, data) =>
     request(`/api/folders/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify(data),
     }),
   delete: (id) => request(`/api/folders/${id}`, { method: "DELETE" }),
 };

@@ -122,24 +122,43 @@ router.post("/", async (req, res) => {
 
 router.patch("/:id", async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, color, glow } = req.body;
     
     console.log("PATCH folder — id:", req.params.id, "yearId:", req.yearId, "name:", name);
 
-    if (!name?.trim()) {
-      return res.status(400).json({ error: "Name is required" });
-    }
+   if (!name && !color && !glow) {
+  return res.status(400).json({
+    error: "Nothing to update",
+  });
+}
 
     // ✅ Validate the id is a valid ObjectId before querying
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ error: "Invalid folder id" });
     }
 
-    const folder = await Folder.findOneAndUpdate(
-      { _id: req.params.id, yearId: req.yearId },
-      { name: name.trim() },
-      { new: true }
-    );
+    const updates = {};
+
+if (name?.trim()) {
+  updates.name = name.trim();
+}
+
+if (color) {
+  updates.color = color;
+}
+
+if (glow) {
+  updates.glow = glow;
+}
+
+const folder = await Folder.findOneAndUpdate(
+  {
+    _id: req.params.id,
+    yearId: req.yearId,
+  },
+  updates,
+  { new: true }
+);
 
     console.log("PATCH folder — result:", folder);
 

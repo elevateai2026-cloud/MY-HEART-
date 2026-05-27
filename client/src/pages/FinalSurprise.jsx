@@ -1,6 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
 import { motion, AnimatePresence } from "framer-motion";
+
 import { Canvas, useFrame } from "@react-three/fiber";
+
 import {
   OrbitControls,
   Stars,
@@ -12,6 +20,7 @@ import * as THREE from "three";
 
 import {
   Play,
+  Square,
   Volume2,
   VolumeX,
   RefreshCw,
@@ -31,35 +40,39 @@ import {
   ✔ Video audio mute/unmute works
   ✔ Background music mute/unmute works
   ✔ Separate controls
+  ✔ Stop button added
   ✔ Single Canvas only
   ✔ No nested canvases
   ✔ Optimized cleanup
   ✔ Better autoplay handling
 
-  Humanity invents 3D web rendering,
-  then spends six hours wondering why
-  three Canvas components detonated reality.
+  Humanity discovered GPU rendering
+  and immediately used it to build
+  emotionally dramatic hologram menus.
 */
 
 function HologramVideo({
   playVideo,
+  stopSignal,
   videoMuted,
   videoVolume,
 }) {
   const hologramRef = useRef();
 
   /*
-    Create video ONCE.
-    Humans love recreating videos every render
-    then acting surprised when audio dies.
+    Create video ONCE
   */
   const video = useMemo(() => {
     const vid = document.createElement("video");
 
     vid.src = "/videos/moni-message.mp4";
+
     vid.crossOrigin = "anonymous";
+
     vid.loop = true;
+
     vid.preload = "auto";
+
     vid.playsInline = true;
 
     return vid;
@@ -72,7 +85,9 @@ function HologramVideo({
     const tex = new THREE.VideoTexture(video);
 
     tex.minFilter = THREE.LinearFilter;
+
     tex.magFilter = THREE.LinearFilter;
+
     tex.generateMipmaps = false;
 
     return tex;
@@ -94,10 +109,22 @@ function HologramVideo({
   }, [playVideo, video]);
 
   /*
-    Handle Mute
+    Handle Stop
+  */
+  useEffect(() => {
+    if (!stopSignal) return;
+
+    video.pause();
+
+    video.currentTime = 0;
+  }, [stopSignal, video]);
+
+  /*
+    Handle Mute + Volume
   */
   useEffect(() => {
     video.muted = videoMuted;
+
     video.volume = videoVolume;
   }, [videoMuted, videoVolume, video]);
 
@@ -107,6 +134,7 @@ function HologramVideo({
   useEffect(() => {
     return () => {
       video.pause();
+
       texture.dispose();
     };
   }, [video, texture]);
@@ -118,6 +146,7 @@ function HologramVideo({
     if (!hologramRef.current) return;
 
     hologramRef.current.rotation.y += 0.003;
+
     hologramRef.current.rotation.x += 0.001;
   });
 
@@ -128,7 +157,6 @@ function HologramVideo({
       floatIntensity={0.5}
     >
       <group>
-
         {/* ROTATING HOLOGRAM */}
         <group ref={hologramRef}>
           <mesh>
@@ -160,12 +188,16 @@ function HologramVideo({
 }
 
 export default function FinalSurprise() {
-  const [bootStage, setBootStage] = useState(0);
+  const [bootStage, setBootStage] =
+    useState(0);
 
   const [bootFinished, setBootFinished] =
     useState(false);
 
   const [playVideo, setPlayVideo] =
+    useState(false);
+
+  const [stopSignal, setStopSignal] =
     useState(false);
 
   const [videoMuted, setVideoMuted] =
@@ -219,7 +251,7 @@ export default function FinalSurprise() {
   }, [musicMuted]);
 
   /*
-    Play Video + Start Music
+    Play Video + Music
   */
   const handlePlay = async () => {
     setPlayVideo(true);
@@ -234,7 +266,22 @@ export default function FinalSurprise() {
   };
 
   /*
-    Replay
+    Stop Everything
+  */
+  const handleStop = () => {
+    setPlayVideo(false);
+
+    setStopSignal((prev) => !prev);
+
+    if (bgMusicRef.current) {
+      bgMusicRef.current.pause();
+
+      bgMusicRef.current.currentTime = 0;
+    }
+  };
+
+  /*
+    Replay Entire Experience
   */
   const handleReplay = () => {
     window.location.reload();
@@ -242,7 +289,6 @@ export default function FinalSurprise() {
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#030207]">
-
       {/* BACKGROUND MUSIC */}
       <audio
         ref={bgMusicRef}
@@ -258,9 +304,12 @@ export default function FinalSurprise() {
 
       {/* MAIN CANVAS */}
       <div className="absolute inset-0 z-0">
-
-        <Canvas camera={{ position: [0, 0, 7], fov: 45 }}>
-
+        <Canvas
+          camera={{
+            position: [0, 0, 7],
+            fov: 45,
+          }}
+        >
           {/* LIGHTS */}
           <ambientLight intensity={0.35} />
 
@@ -307,11 +356,13 @@ export default function FinalSurprise() {
           {bootFinished && (
             <HologramVideo
               playVideo={playVideo}
+              stopSignal={stopSignal}
               videoMuted={videoMuted}
               videoVolume={1}
             />
           )}
 
+          {/* CAMERA CONTROLS */}
           <OrbitControls
             enableZoom={false}
             enablePan={false}
@@ -334,7 +385,6 @@ export default function FinalSurprise() {
             className="absolute inset-0 z-50 flex items-center justify-center bg-[#030207]/95 px-6"
           >
             <div className="w-full max-w-md space-y-8">
-
               {/* CENTER ICON */}
               <div className="flex justify-center">
                 <motion.div
@@ -353,7 +403,6 @@ export default function FinalSurprise() {
 
               {/* STATUS */}
               <div className="space-y-4 font-mono text-xs tracking-[0.2em]">
-
                 <div className="flex items-center gap-3">
                   <Cpu className="h-4 w-4 text-cyan-400" />
 
@@ -405,7 +454,6 @@ export default function FinalSurprise() {
 
               {/* PROGRESS */}
               <div className="h-[2px] w-full overflow-hidden rounded-full bg-slate-800">
-
                 <motion.div
                   initial={{ width: "0%" }}
                   animate={{
@@ -430,7 +478,6 @@ export default function FinalSurprise() {
       {/* BUTTONS */}
       {bootFinished && (
         <div className="absolute bottom-10 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center justify-center gap-4">
-
           {/* PLAY */}
           <button
             onClick={handlePlay}
@@ -438,6 +485,15 @@ export default function FinalSurprise() {
           >
             <Play className="h-4 w-4" />
             Play
+          </button>
+
+          {/* STOP */}
+          <button
+            onClick={handleStop}
+            className="flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-6 py-3 text-xs uppercase tracking-[0.25em] text-red-300 transition hover:border-red-400 hover:bg-red-400/10"
+          >
+            <Square className="h-4 w-4" />
+            Stop
           </button>
 
           {/* VIDEO AUDIO */}
@@ -453,7 +509,7 @@ export default function FinalSurprise() {
               <Volume2 className="h-4 w-4" />
             )}
 
-            Video
+            Video Audio
           </button>
 
           {/* MUSIC AUDIO */}
@@ -461,7 +517,7 @@ export default function FinalSurprise() {
             onClick={() =>
               setMusicMuted(!musicMuted)
             }
-            className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-xs uppercase tracking-[0.25em] text-slate-300 transition hover:border-cyan-400/30 hover:text-cyan-300"
+            className="flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-6 py-3 text-xs uppercase tracking-[0.25em] text-indigo-300 transition hover:border-indigo-400 hover:bg-indigo-400/10"
           >
             {musicMuted ? (
               <VolumeX className="h-4 w-4" />
@@ -469,7 +525,7 @@ export default function FinalSurprise() {
               <Volume2 className="h-4 w-4" />
             )}
 
-            Music
+            Background Music
           </button>
 
           {/* REPLAY */}

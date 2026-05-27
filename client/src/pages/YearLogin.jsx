@@ -181,7 +181,7 @@ export default function YearLogin() {
                       onChange={(e) => setSecretCode(e.target.value)}
                       disabled={isLoading}
                       type={showPassword ? "text" : "password"}
-                      placeholder="a memory only we remember..."
+                      placeholder="The secret word that only we understand(ALL CAPITAL)"
                       className="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 pr-10 text-xs text-white placeholder:text-white/20 outline-none transition-all duration-300 focus:border-pink-200/40 focus:bg-black/50 focus:ring-2 focus:ring-pink-300/10 sm:text-sm"
                      />
 

@@ -799,7 +799,13 @@ const handleFileUpload = async (e) => {
       console.error("Download failed:", err);
     }
   }}
-  className="opacity-0 group-hover:opacity-100 text-cyan-400 hover:text-cyan-300 transition-opacity"
+  className="
+  opacity-100
+  sm:opacity-0
+  sm:group-hover:opacity-100
+  text-cyan-400 hover:text-cyan-300
+  transition-opacity
+"
 >
   <Download size={10} />
 </button>

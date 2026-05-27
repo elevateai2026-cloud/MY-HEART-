@@ -150,6 +150,49 @@ router.delete("/bulk/:folderId", async (req, res) => {
   }
 });
 
+// PATCH /api/files/:fileEntryId — rename file
+router.patch("/:fileEntryId", async (req, res) => {
+  try {
+    const { name } = req.body;
+
+    if (!name?.trim()) {
+      return res.status(400).json({
+        error: "Name is required",
+      });
+    }
+
+    const fileEntry = await FileEntry
+      .findById(req.params.fileEntryId)
+      .populate("folderId");
+
+    if (!fileEntry || fileEntry.folderId.yearId !== req.yearId) {
+      return res.status(404).json({
+        error: "File not found",
+      });
+    }
+
+    fileEntry.name = name.trim();
+
+    await fileEntry.save();
+
+    res.json({
+      success: true,
+      file: {
+        id: fileEntry._id,
+        name: fileEntry.name,
+      },
+    });
+
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      error: "Failed to rename file",
+    });
+  }
+});
+
+
 // DELETE /api/files/:fileEntryId — delete single file (after /bulk)
 router.delete("/:fileEntryId", async (req, res) => {
   try {

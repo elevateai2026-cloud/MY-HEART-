@@ -40,6 +40,8 @@ export default function MomentsPlanet() {
   const [uploading, setUploading]           = useState(false);
   const [error, setError]                   = useState(null);
 
+  const [sortBy, setSortBy] = useState("newest");
+
   const fileInputRef = useRef(null);
 
   // ── Derive active folder ──────────────────────────────────
@@ -61,6 +63,36 @@ const visibleFolders = folders.filter(
     String(f.parentId || "") ===
     String(currentFolderId || "")
 );
+
+const sortedFolders = [...visibleFolders].sort((a, b) => {
+  switch (sortBy) {
+    case "oldest":
+      return new Date(a.date) - new Date(b.date);
+
+    case "name-asc":
+      return a.name.localeCompare(b.name);
+
+    case "name-desc":
+      return b.name.localeCompare(a.name);
+
+    case "newest":
+    default:
+      return new Date(b.date) - new Date(a.date);
+  }
+});
+
+const sortedFiles = [...currentFiles].sort((a, b) => {
+  switch (sortBy) {
+    case "name-asc":
+      return a.name.localeCompare(b.name);
+
+    case "name-desc":
+      return b.name.localeCompare(a.name);
+
+    default:
+      return 0;
+  }
+});
 
   // ════════════════════════════════════════════════════════
   //  DATA FETCHING
@@ -374,6 +406,17 @@ const handleFileUpload = async (e) => {
 
           <div className="flex flex-wrap gap-3 items-center">
 
+            <select
+  value={sortBy}
+  onChange={(e) => setSortBy(e.target.value)}
+  className="bg-white/5 border border-white/10 text-slate-200 text-sm rounded-xl px-3 py-2 outline-none backdrop-blur-md"
+>
+  <option value="newest">Newest</option>
+  <option value="oldest">Oldest</option>
+  <option value="name-asc">A → Z</option>
+  <option value="name-desc">Z → A</option>
+</select>
+
             <button
               onClick={createFolder}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-200 text-sm font-medium transition-all hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]"
@@ -458,7 +501,7 @@ const handleFileUpload = async (e) => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {visibleFolders.map((folder, index) => (
+                  {sortedFolders.map((folder, index) => (
                     <motion.div
                       key={folder.id}
                       onClick={() =>
@@ -582,7 +625,7 @@ const handleFileUpload = async (e) => {
                   {/* Nested folders */}
                   {visibleFolders.length > 0 && (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-                      {visibleFolders.map((folder, index) => (
+                      {sortedFolders.map((folder, index) => (
                         <motion.div
                           key={folder.id}
                           onClick={() =>
@@ -651,7 +694,7 @@ const handleFileUpload = async (e) => {
                   ) : (
                     currentFiles.length > 0 && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                        {currentFiles.map((file, idx) => {
+                        {sortedFiles.map((file, idx) => {
                           const isSelected = selectedFileIds.includes(file.id);
 
                           return (

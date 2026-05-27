@@ -88,6 +88,38 @@ export default function LetterVault() {
   content:
     "Happy Birthday to the purest soul I know 💫\n\nMeeting you through a common friend turned out to be one of my best blessings. You're calm, kind, and selfless in a way that feels rare. I still remember that project where I’d lost all hope, but you were the one holding all of us together with your quiet strength and motivation.\n\nThe first time we met didn’t feel like “first time” at all. From laughing over food to not caring what the world thinks, every moment with you, Aayush, Shreya and the whole gang feels ekdum apun type ka.\n\nThank you for being you — the person who makes everything lighter. I’m so grateful to be part of this group and I can’t wait for more projects, more laughs, and more memories with you guys.\n\nWishing you a year full of the same joy, peace, and love that you give everyone else so effortlessly. Keep shining, you pure soul.\nHappy Birthday! 🎂✨",
 },
+{
+  id: 6,
+  from: "Aayush",
+  relation: "Boyfriend",
+  title: "Soul to Soul Signal",
+  label: "Eternal Signal",
+  status: "open",
+  date: "Orbit 06",
+
+  color:
+    "from-sky-500/20 via-indigo-500/10 to-transparent",
+
+  ring: "border-sky-300/25",
+
+  content: `
+Happy Birthday, my love Moni ❤️
+
+It has only been 3 months and 19 days since we started talking, at least till the day I am writing this, but honestly, it feels like I have known you forever. In such a short time, you have become one of the most important parts of my life.
+
+When I first proposed to you and we started our relationship, I think I was the one giving more emotionally while you were still slowly understanding your feelings for me. Maybe at that time you had not fallen for me as deeply yet. But with time, you started loving me harder and harder, and somewhere along the way, I think I unintentionally started detaching a little. Maybe it is true that boys sometimes lose interest after some time without even realizing it.
+
+But ever since our vacation began, something changed inside me. I started falling for you all over again, but this time in a much deeper and more real way. A way where I genuinely cannot imagine my life without you anymore.
+
+My whole life, I searched for a love and a friend who would truly be mine, someone who would make me feel valued, prioritized, understood, and cared for. And you became that person for me. You made something real out of a wish I had carried silently for years.
+
+All the efforts you have made for me, every little thing you do, every small gesture, every moment of care and affection, they mean so much to me. I remember them all, and I honestly do not think I will ever forget them.
+
+I love you very, very much, my darling. More than I can properly put into words sometimes. And I promise I want to spend the rest of my life loving you, supporting you, annoying you, and standing beside you through everything.
+
+Once again, Happy Birthday, my Ardhangini ❤️
+`,
+}
   ];
 
   const stars = useMemo(

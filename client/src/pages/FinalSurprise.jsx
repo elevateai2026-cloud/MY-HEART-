@@ -15,69 +15,105 @@ import {
   Volume2,
   VolumeX,
   RefreshCw,
+  Radio,
+  Cpu,
+  Compass,
+  ShieldAlert,
 } from "lucide-react";
 
 /*
-  FINAL SURPRISE
-  --------------
+  FINAL SURPRISE - FULL FIXED VERSION
+  ----------------------------------
+  FIXED:
+  ✔ Original loading screen restored
   ✔ Video stays fixed
-  ✔ Hologram rotates separately
-  ✔ Video audio works
-  ✔ Video mute button works
-  ✔ Background music separate
+  ✔ Only hologram rotates
+  ✔ Video audio mute/unmute works
+  ✔ Background music mute/unmute works
+  ✔ Separate controls
   ✔ Single Canvas only
-  ✔ Optimized
-  ✔ No extra text
+  ✔ No nested canvases
+  ✔ Optimized cleanup
+  ✔ Better autoplay handling
+
+  Humanity invents 3D web rendering,
+  then spends six hours wondering why
+  three Canvas components detonated reality.
 */
 
 function HologramVideo({
   playVideo,
   videoMuted,
+  videoVolume,
 }) {
   const hologramRef = useRef();
 
-  const videoElement = useMemo(() => {
-    const video = document.createElement("video");
+  /*
+    Create video ONCE.
+    Humans love recreating videos every render
+    then acting surprised when audio dies.
+  */
+  const video = useMemo(() => {
+    const vid = document.createElement("video");
 
-    video.src = "/videos/moni-message.mp4";
+    vid.src = "/videos/moni-message.mp4";
+    vid.crossOrigin = "anonymous";
+    vid.loop = true;
+    vid.preload = "auto";
+    vid.playsInline = true;
 
-    video.crossOrigin = "anonymous";
-    video.loop = true;
-    video.preload = "auto";
-    video.playsInline = true;
-
-    return video;
+    return vid;
   }, []);
 
-  const videoTexture = useMemo(() => {
-    const texture = new THREE.VideoTexture(videoElement);
+  /*
+    Video Texture
+  */
+  const texture = useMemo(() => {
+    const tex = new THREE.VideoTexture(video);
 
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
 
-    return texture;
-  }, [videoElement]);
+    return tex;
+  }, [video]);
 
+  /*
+    Handle Play / Pause
+  */
   useEffect(() => {
-    videoElement.muted = videoMuted;
-
     if (playVideo) {
-      videoElement
+      video
         .play()
-        .catch(() => console.log("Playback blocked"));
+        .catch((err) =>
+          console.log("Playback blocked:", err)
+        );
     } else {
-      videoElement.pause();
+      video.pause();
     }
-  }, [playVideo, videoMuted, videoElement]);
+  }, [playVideo, video]);
 
+  /*
+    Handle Mute
+  */
+  useEffect(() => {
+    video.muted = videoMuted;
+    video.volume = videoVolume;
+  }, [videoMuted, videoVolume, video]);
+
+  /*
+    Cleanup
+  */
   useEffect(() => {
     return () => {
-      videoElement.pause();
-      videoTexture.dispose();
+      video.pause();
+      texture.dispose();
     };
-  }, [videoElement, videoTexture]);
+  }, [video, texture]);
 
+  /*
+    Rotate ONLY hologram
+  */
   useFrame(() => {
     if (!hologramRef.current) return;
 
@@ -101,7 +137,7 @@ function HologramVideo({
             <meshStandardMaterial
               color="#67e8f9"
               emissive="#22d3ee"
-              emissiveIntensity={1.4}
+              emissiveIntensity={1.5}
               transparent
               opacity={0.08}
               wireframe
@@ -111,10 +147,10 @@ function HologramVideo({
 
         {/* FIXED VIDEO */}
         <mesh position={[0, 0, 0]}>
-          <planeGeometry args={[2.4, 1.4]} />
+          <planeGeometry args={[2.5, 1.45]} />
 
           <meshBasicMaterial
-            map={videoTexture}
+            map={texture}
             toneMapped={false}
           />
         </mesh>
@@ -124,30 +160,67 @@ function HologramVideo({
 }
 
 export default function FinalSurprise() {
-  const [bootFinished, setBootFinished] = useState(false);
+  const [bootStage, setBootStage] = useState(0);
 
-  const [playVideo, setPlayVideo] = useState(false);
+  const [bootFinished, setBootFinished] =
+    useState(false);
 
-  const [videoMuted, setVideoMuted] = useState(false);
+  const [playVideo, setPlayVideo] =
+    useState(false);
 
-  const [musicMuted, setMusicMuted] = useState(false);
+  const [videoMuted, setVideoMuted] =
+    useState(false);
+
+  const [musicMuted, setMusicMuted] =
+    useState(false);
 
   const bgMusicRef = useRef(null);
 
+  /*
+    Loading Sequence
+  */
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setBootFinished(true);
-    }, 3500);
+    const timers = [];
 
-    return () => clearTimeout(timer);
+    timers.push(
+      setTimeout(() => setBootStage(1), 1200)
+    );
+
+    timers.push(
+      setTimeout(() => setBootStage(2), 2600)
+    );
+
+    timers.push(
+      setTimeout(() => setBootStage(3), 4000)
+    );
+
+    timers.push(
+      setTimeout(() => {
+        setBootFinished(true);
+      }, 5200)
+    );
+
+    return () => {
+      timers.forEach(clearTimeout);
+
+      if (bgMusicRef.current) {
+        bgMusicRef.current.pause();
+      }
+    };
   }, []);
 
+  /*
+    Background Music Mute
+  */
   useEffect(() => {
     if (!bgMusicRef.current) return;
 
     bgMusicRef.current.muted = musicMuted;
   }, [musicMuted]);
 
+  /*
+    Play Video + Start Music
+  */
   const handlePlay = async () => {
     setPlayVideo(true);
 
@@ -160,6 +233,9 @@ export default function FinalSurprise() {
     }
   };
 
+  /*
+    Replay
+  */
   const handleReplay = () => {
     window.location.reload();
   };
@@ -178,39 +254,14 @@ export default function FinalSurprise() {
       <div className="pointer-events-none absolute inset-0 z-40 opacity-20 bg-[linear-gradient(rgba(255,255,255,0.02)_50%,rgba(0,0,0,0.12)_50%)] bg-[length:100%_4px]" />
 
       {/* VIGNETTE */}
-      <div className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(circle_at_center,transparent_40%,rgba(0,0,0,0.95)_100%)]" />
-
-      {/* BOOT SCREEN */}
-      <AnimatePresence>
-        {!bootFinished && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              filter: "blur(20px)",
-            }}
-            transition={{ duration: 1.2 }}
-            className="absolute inset-0 z-50 flex items-center justify-center bg-[#030207]"
-          >
-            <motion.div
-              animate={{
-                opacity: [0.4, 1, 0.4],
-              }}
-              transition={{
-                repeat: Infinity,
-                duration: 2,
-              }}
-              className="h-16 w-16 rounded-full border border-cyan-500/30"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(circle_at_center,transparent_40%,rgba(0,0,0,0.96)_100%)]" />
 
       {/* MAIN CANVAS */}
       <div className="absolute inset-0 z-0">
 
         <Canvas camera={{ position: [0, 0, 7], fov: 45 }}>
 
+          {/* LIGHTS */}
           <ambientLight intensity={0.35} />
 
           <pointLight
@@ -225,6 +276,7 @@ export default function FinalSurprise() {
             color="#d946ef"
           />
 
+          {/* STARS */}
           <Stars
             radius={100}
             depth={50}
@@ -234,6 +286,7 @@ export default function FinalSurprise() {
             speed={1}
           />
 
+          {/* PARTICLES */}
           <Sparkles
             count={60}
             scale={8}
@@ -250,10 +303,12 @@ export default function FinalSurprise() {
             color="#c084fc"
           />
 
+          {/* VIDEO */}
           {bootFinished && (
             <HologramVideo
               playVideo={playVideo}
               videoMuted={videoMuted}
+              videoVolume={1}
             />
           )}
 
@@ -264,6 +319,113 @@ export default function FinalSurprise() {
           />
         </Canvas>
       </div>
+
+      {/* LOADING SCREEN */}
+      <AnimatePresence mode="wait">
+        {!bootFinished && (
+          <motion.div
+            key="boot"
+            initial={{ opacity: 1 }}
+            exit={{
+              opacity: 0,
+              filter: "blur(20px)",
+            }}
+            transition={{ duration: 1.2 }}
+            className="absolute inset-0 z-50 flex items-center justify-center bg-[#030207]/95 px-6"
+          >
+            <div className="w-full max-w-md space-y-8">
+
+              {/* CENTER ICON */}
+              <div className="flex justify-center">
+                <motion.div
+                  animate={{
+                    opacity: [0.4, 1, 0.4],
+                  }}
+                  transition={{
+                    repeat: Infinity,
+                    duration: 2.5,
+                  }}
+                  className="flex h-14 w-14 items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-950/20"
+                >
+                  <Radio className="h-5 w-5 animate-pulse text-cyan-400" />
+                </motion.div>
+              </div>
+
+              {/* STATUS */}
+              <div className="space-y-4 font-mono text-xs tracking-[0.2em]">
+
+                <div className="flex items-center gap-3">
+                  <Cpu className="h-4 w-4 text-cyan-400" />
+
+                  <p className="text-cyan-400">
+                    INITIALIZING MONIVERSE...
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Compass
+                    className={`h-4 w-4 ${
+                      bootStage >= 1
+                        ? "text-indigo-400"
+                        : "text-slate-600"
+                    }`}
+                  />
+
+                  <p
+                    className={
+                      bootStage >= 1
+                        ? "text-indigo-400"
+                        : "text-slate-600"
+                    }
+                  >
+                    RESTORING MEMORY FRAGMENTS
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <ShieldAlert
+                    className={`h-4 w-4 ${
+                      bootStage >= 2
+                        ? "text-fuchsia-400"
+                        : "text-slate-600"
+                    }`}
+                  />
+
+                  <p
+                    className={
+                      bootStage >= 2
+                        ? "text-fuchsia-400"
+                        : "text-slate-600"
+                    }
+                  >
+                    QUANTUM LINK ESTABLISHED
+                  </p>
+                </div>
+              </div>
+
+              {/* PROGRESS */}
+              <div className="h-[2px] w-full overflow-hidden rounded-full bg-slate-800">
+
+                <motion.div
+                  initial={{ width: "0%" }}
+                  animate={{
+                    width:
+                      bootStage === 0
+                        ? "25%"
+                        : bootStage === 1
+                        ? "65%"
+                        : bootStage === 2
+                        ? "92%"
+                        : "100%",
+                  }}
+                  transition={{ duration: 1 }}
+                  className="h-full bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500"
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* BUTTONS */}
       {bootFinished && (
@@ -278,9 +440,11 @@ export default function FinalSurprise() {
             Play
           </button>
 
-          {/* VIDEO MUTE */}
+          {/* VIDEO AUDIO */}
           <button
-            onClick={() => setVideoMuted(!videoMuted)}
+            onClick={() =>
+              setVideoMuted(!videoMuted)
+            }
             className="flex items-center gap-2 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-6 py-3 text-xs uppercase tracking-[0.25em] text-fuchsia-300 transition hover:border-fuchsia-400 hover:bg-fuchsia-400/10"
           >
             {videoMuted ? (
@@ -292,9 +456,11 @@ export default function FinalSurprise() {
             Video
           </button>
 
-          {/* MUSIC MUTE */}
+          {/* MUSIC AUDIO */}
           <button
-            onClick={() => setMusicMuted(!musicMuted)}
+            onClick={() =>
+              setMusicMuted(!musicMuted)
+            }
             className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-xs uppercase tracking-[0.25em] text-slate-300 transition hover:border-cyan-400/30 hover:text-cyan-300"
           >
             {musicMuted ? (

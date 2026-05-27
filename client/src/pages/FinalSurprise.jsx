@@ -512,22 +512,6 @@ export default function FinalSurprise() {
             Video Audio
           </button>
 
-          {/* MUSIC AUDIO */}
-          <button
-            onClick={() =>
-              setMusicMuted(!musicMuted)
-            }
-            className="flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-6 py-3 text-xs uppercase tracking-[0.25em] text-indigo-300 transition hover:border-indigo-400 hover:bg-indigo-400/10"
-          >
-            {musicMuted ? (
-              <VolumeX className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
-            )}
-
-            Background Music
-          </button>
-
           {/* REPLAY */}
           <button
             onClick={handleReplay}

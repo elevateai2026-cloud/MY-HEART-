@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, OrbitControls } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { Float } from "@react-three/drei";
 import * as THREE from "three";
 
 function VideoPlane() {
@@ -10,26 +10,40 @@ function VideoPlane() {
     const video = document.createElement("video");
 
     video.src = "/videos/moni-message.mp4";
-    video.crossOrigin = "Anonymous";
+    video.crossOrigin = "anonymous";
     video.loop = true;
-    video.muted = false;
+    video.muted = true;
     video.playsInline = true;
 
+    const texture = new THREE.VideoTexture(video);
+
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.format = THREE.RGBAFormat;
+
     video.play().catch(() => {
-      console.log("Autoplay blocked until user interaction");
+      console.log("Autoplay blocked");
     });
 
-    return new THREE.VideoTexture(video);
+    return texture;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (videoTexture) {
+        videoTexture.dispose();
+      }
+    };
+  }, [videoTexture]);
 
   return (
     <mesh ref={meshRef}>
-      <planeGeometry args={[2.2, 1.3]} />
+      <planeGeometry args={[2.3, 1.35]} />
 
       <meshBasicMaterial
         map={videoTexture}
         transparent
-        opacity={0.9}
+        opacity={0.95}
         toneMapped={false}
       />
     </mesh>
@@ -37,37 +51,50 @@ function VideoPlane() {
 }
 
 function HologramBox() {
-  const ref = useRef();
+  const groupRef = useRef();
 
-  useFrame(() => {
-    if (!ref.current) return;
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
 
-    ref.current.rotation.y += 0.003;
-    ref.current.rotation.x += 0.001;
+    groupRef.current.rotation.y += delta * 0.4;
+    groupRef.current.rotation.x += delta * 0.12;
   });
 
   return (
     <Float
       speed={2}
-      rotationIntensity={0.4}
-      floatIntensity={1.5}
+      rotationIntensity={0.35}
+      floatIntensity={1.2}
     >
-      <group ref={ref}>
-        {/* Outer hologram cube */}
+      <group ref={groupRef}>
+        {/* Outer Wireframe Cube */}
         <mesh>
           <boxGeometry args={[3, 3, 3]} />
 
           <meshStandardMaterial
             color="#67e8f9"
             emissive="#22d3ee"
-            emissiveIntensity={2}
+            emissiveIntensity={1.5}
             transparent
             opacity={0.12}
             wireframe
           />
         </mesh>
 
-        {/* Inner video */}
+        {/* Inner Glow Sphere */}
+        <mesh scale={0.9}>
+          <sphereGeometry args={[1.1, 32, 32]} />
+
+          <meshStandardMaterial
+            color="#a855f7"
+            emissive="#c084fc"
+            emissiveIntensity={1.2}
+            transparent
+            opacity={0.08}
+          />
+        </mesh>
+
+        {/* Video */}
         <VideoPlane />
       </group>
     </Float>
@@ -75,30 +102,5 @@ function HologramBox() {
 }
 
 export default function HologramCube() {
-  return (
-    <div className="w-full h-screen">
-      <Canvas camera={{ position: [0, 0, 7] }}>
-        <ambientLight intensity={0.4} />
-
-        <pointLight
-          position={[3, 3, 3]}
-          intensity={10}
-          color="#60a5fa"
-        />
-
-        <pointLight
-          position={[-3, -3, -3]}
-          intensity={5}
-          color="#ec4899"
-        />
-
-        <HologramBox />
-
-        <OrbitControls
-          enableZoom={false}
-          autoRotate={false}
-        />
-      </Canvas>
-    </div>
-  );
+  return <HologramBox />;
 }

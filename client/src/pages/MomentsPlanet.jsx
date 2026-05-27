@@ -813,7 +813,13 @@ const handleFileUpload = async (e) => {
                                       onClick={(e) =>
                                         renameFile(e, file.id)
                                       }
-                                      className="opacity-0 group-hover:opacity-100 text-indigo-400 hover:text-indigo-300 transition-opacity"
+                                      className="
+  opacity-100
+  sm:opacity-0
+  sm:group-hover:opacity-100
+  text-indigo-400 hover:text-indigo-300
+  transition-opacity
+"
                                     >
                                       <Edit2 size={10} />
                                     </button>

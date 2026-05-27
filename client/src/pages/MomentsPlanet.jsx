@@ -573,14 +573,7 @@ const handleFileUpload = async (e) => {
   🎨 Color
 </button>
 
-<a
-  href={file.url}
-  download={file.name}
-  onClick={(e) => e.stopPropagation()}
-  className="opacity-0 group-hover:opacity-100 text-cyan-400 hover:text-cyan-300 transition-opacity"
->
-  <Download size={10} />
-</a>
+
 
                         <button
                           onClick={(e) => renameFolder(e, folder.id)}
@@ -782,6 +775,15 @@ const handleFileUpload = async (e) => {
                                   <span>{file.size}</span>
 
                                   <div className="flex gap-2 items-center">
+
+                                    <a
+  href={file.url}
+  download={file.name}
+  onClick={(e) => e.stopPropagation()}
+  className="opacity-0 group-hover:opacity-100 text-cyan-400 hover:text-cyan-300 transition-opacity"
+>
+  <Download size={10} />
+</a>
                                     <button
                                       onClick={(e) =>
                                         renameFile(e, file.id)

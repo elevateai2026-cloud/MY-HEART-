@@ -776,14 +776,33 @@ const handleFileUpload = async (e) => {
 
                                   <div className="flex gap-2 items-center">
 
-                                    <a
-  href={file.url}
-  download={file.name}
-  onClick={(e) => e.stopPropagation()}
+                                   <button
+  onClick={async (e) => {
+    e.stopPropagation();
+
+    try {
+      const response = await fetch(file.url);
+      const blob = await response.blob();
+
+      const blobUrl = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = file.name || "image";
+
+      document.body.appendChild(link);
+      link.click();
+
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      console.error("Download failed:", err);
+    }
+  }}
   className="opacity-0 group-hover:opacity-100 text-cyan-400 hover:text-cyan-300 transition-opacity"
 >
   <Download size={10} />
-</a>
+</button>
                                     <button
                                       onClick={(e) =>
                                         renameFile(e, file.id)

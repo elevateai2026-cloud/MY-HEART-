@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Upload, Trash2, ArrowLeft, Image, Sparkles, Edit2, CheckSquare, Square, X,
-  RefreshCw, Loader2,
+  RefreshCw, Loader2,Download,
 } from "lucide-react";
 import { foldersApi, filesApi } from "../lib/api";
 
@@ -572,6 +572,15 @@ const handleFileUpload = async (e) => {
 >
   🎨 Color
 </button>
+
+<a
+  href={file.url}
+  download={file.name}
+  onClick={(e) => e.stopPropagation()}
+  className="opacity-0 group-hover:opacity-100 text-cyan-400 hover:text-cyan-300 transition-opacity"
+>
+  <Download size={10} />
+</a>
 
                         <button
                           onClick={(e) => renameFolder(e, folder.id)}

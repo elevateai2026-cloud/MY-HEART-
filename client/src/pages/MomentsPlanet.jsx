@@ -406,15 +406,37 @@ const handleFileUpload = async (e) => {
 
           <div className="flex flex-wrap gap-3 items-center">
 
-            <select
+        <select
   value={sortBy}
   onChange={(e) => setSortBy(e.target.value)}
-  className="bg-white/5 border border-white/10 text-slate-200 text-sm rounded-xl px-3 py-2 outline-none backdrop-blur-md"
+  className="
+    bg-[#0b0818]
+    border border-white/10
+    text-slate-200
+    text-sm
+    rounded-xl
+    px-3 py-2
+    outline-none
+    backdrop-blur-md
+    appearance-none
+    cursor-pointer
+  "
 >
-  <option value="newest">Newest</option>
-  <option value="oldest">Oldest</option>
-  <option value="name-asc">A → Z</option>
-  <option value="name-desc">Z → A</option>
+  <option value="newest" className="bg-[#0b0818] text-slate-200">
+    Newest
+  </option>
+
+  <option value="oldest" className="bg-[#0b0818] text-slate-200">
+    Oldest
+  </option>
+
+  <option value="name-asc" className="bg-[#0b0818] text-slate-200">
+    A → Z
+  </option>
+
+  <option value="name-desc" className="bg-[#0b0818] text-slate-200">
+    Z → A
+  </option>
 </select>
 
             <button

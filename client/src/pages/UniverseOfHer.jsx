@@ -1,138 +1,151 @@
-import React, { useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import LogoutButton from "../components/LogoutButton";
 import {
-  ArrowLeft,
-  Sparkles,
-  Heart,
   Moon,
-  IceCream2,
-  Palette,
-  Shirt,
-  Coffee,
-  CalendarDays,
   Star,
-  Orbit,
-  Brush,
+  Heart,
   Bed,
   Drama,
-  Cake,
+  CalendarDays,
 } from "lucide-react";
 
-export default function UniverseOfHer() {
-  const navigate = useNavigate();
-  const { slug } = useParams();
-
-  const moniDetails = {
-    name: "Moni",
-    favouriteColor: "Lavender",
-    favouriteDress: "Oversized clothes",
-    favouriteFoods: ["Cakes", "Ice cream", "KitKat", "Khichdi"],
-    dislikes: ["Coffee"],
-    likes: ["Horror movies"],
-    talents: ["Drawing", "Sleeping", "Drama"],
-    dob: "01/07/2005",
-    anniversary: "26/12/2025",
-    anniversaryNote: "the day we met",
-    proposalDate: "08/02/2026",
-    proposalNote: "the day I proposed",
-    favouriteIcecream: "Vanilla",
-  };
-
-  const orbitDetails = [
-    { icon: Palette, title: "Lavender", subtitle: "favourite color", angle: 0 },
-    { icon: Shirt, title: "Oversized", subtitle: "comfort fit", angle: 51 },
-    { icon: Cake, title: "Cakes", subtitle: "sweet galaxy", angle: 102 },
-    { icon: IceCream2, title: "Vanilla", subtitle: "ice cream", angle: 153 },
-    { icon: Coffee, title: "No Coffee", subtitle: "strictly rejected", angle: 204 },
-    { icon: Sparkles, title: "Horror", subtitle: "movie nights", angle: 255 },
-    { icon: Brush, title: "Drawing", subtitle: "one of her powers", angle: 306 },
+export default function MoniVerse() {
+  const floatingQuotes = [
+    "She turned silence into something beautiful.",
+    "Some souls glow softly instead of loudly.",
+    "The universe probably envies her calm.",
+    "Every constellation feels quieter beside her.",
   ];
 
-  const stars = useMemo(
-    () =>
-      Array.from({ length: 90 }).map((_, i) => ({
-        id: i,
-        top: `${Math.random() * 100}%`,
-        left: `${Math.random() * 100}%`,
-        size: Math.random() * 2.4 + 0.7,
-        duration: Math.random() * 4 + 2.5,
-        delay: Math.random() * 2,
-      })),
-    []
-  );
+  const [activeQuote, setActiveQuote] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveQuote((prev) => (prev + 1) % floatingQuotes.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const orbitDetails = [
+    {
+      title: "Soft Soul",
+      subtitle: "Calm Energy",
+      angle: 0,
+      glow: "from-pink-400/30 to-transparent",
+      icon: Heart,
+    },
+    {
+      title: "Dreamer",
+      subtitle: "Moon Child",
+      angle: 90,
+      glow: "from-purple-400/30 to-transparent",
+      icon: Moon,
+    },
+    {
+      title: "Starlight",
+      subtitle: "Quiet Magic",
+      angle: 180,
+      glow: "from-indigo-400/30 to-transparent",
+      icon: Star,
+    },
+    {
+      title: "Midnight",
+      subtitle: "Chaos Energy",
+      angle: 270,
+      glow: "from-violet-400/30 to-transparent",
+      icon: Drama,
+    },
+  ];
+
+  const moniDetails = {
+    dob: "12 October",
+  };
 
   const dateCards = [
-    ["Birth Orbit", moniDetails.dob, "the beginning of her galaxy"],
-    ["Anniversary", moniDetails.anniversary, moniDetails.anniversaryNote],
-    ["Proposal", moniDetails.proposalDate, moniDetails.proposalNote],
+    [
+      "First Light",
+      "2023",
+      "When the universe quietly shifted direction.",
+    ],
+    [
+      "Golden Orbit",
+      "Forever",
+      "Some people stop feeling temporary.",
+    ],
+    [
+      "Lavender Era",
+      "∞",
+      "Softness became unforgettable.",
+    ],
   ];
 
   return (
-    <main className="relative h-screen w-screen overflow-y-auto overflow-x-hidden scroll-smooth bg-[#030008] text-white">
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_center,#21103f_0%,#080212_48%,#020006_100%)]" />
+    <main className="min-h-screen overflow-hidden bg-[#020006] text-white">
+      <div className="relative mx-auto max-w-7xl px-6 py-20">
+        {/* HERO */}
 
-      <div className="fixed left-[8%] top-[8%] h-[420px] w-[420px] rounded-full bg-purple-400/10 blur-[120px]" />
-      <div className="fixed bottom-[10%] right-[7%] h-[520px] w-[520px] rounded-full bg-pink-400/10 blur-[150px]" />
-      <div className="fixed left-1/2 top-1/2 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-400/5 blur-[180px]" />
-
-      <div className="pointer-events-none fixed inset-0">
-        {stars.map((star) => (
-          <motion.span
-            key={star.id}
-            className="absolute rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.75)]"
-            style={{
-              top: star.top,
-              left: star.left,
-              width: star.size,
-              height: star.size,
-            }}
-            animate={{ opacity: [0.12, 1, 0.12], scale: [1, 1.8, 1] }}
-            transition={{
-              duration: star.duration,
-              repeat: Infinity,
-              delay: star.delay,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="relative z-20 mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-8">
-        <header className="flex items-center justify-between">
-          <motion.button
-            whileHover={{ x: -4 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => navigate(`/year/${slug}/home`)}
-            className="group flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.22em] text-purple-200/70 backdrop-blur-xl transition hover:border-pink-300/30 hover:text-white"
+        <section className="relative text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 35 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.3 }}
           >
-            <ArrowLeft size={14} />
-            Return Core
-          </motion.button>
+            <p className="text-sm uppercase tracking-[0.45em] text-purple-200/50">
+              MoniVerse
+            </p>
 
-          <LogoutButton />
-        </header>
+            <h1 className="mt-6 bg-gradient-to-r from-white via-purple-100 to-pink-100 bg-clip-text text-7xl font-extralight text-transparent md:text-8xl">
+              Moni
+            </h1>
 
-        <section className="mt-12 text-center">
-          <h1 className="mt-6 bg-gradient-to-r from-white via-purple-100 to-pink-200 bg-clip-text text-5xl font-extralight tracking-tight text-transparent md:text-7xl">
-            Universe of Her
-          </h1>
+            <p className="mx-auto mt-8 max-w-2xl text-base font-light leading-relaxed text-purple-100/70 md:text-lg">
+              A soft universe stitched together with lavender light, sleepy
+              energy, midnight chaos and quiet gravity.
+            </p>
+          </motion.div>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm font-light leading-relaxed tracking-wide text-purple-100/60 md:text-base">
-            Some people are not just remembered. They become entire worlds.
-          </p>
+          <motion.div
+            key={activeQuote}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.2 }}
+            className="mx-auto mt-10 max-w-3xl"
+          >
+            <p className="text-lg font-light italic leading-relaxed text-white/80 md:text-xl">
+              “{floatingQuotes[activeQuote]}”
+            </p>
+          </motion.div>
         </section>
 
-        <section className="relative mx-auto mt-16 flex min-h-[620px] max-w-[900px] items-center justify-center overflow-visible py-16">
-          <div className="absolute h-[min(84vw,560px)] w-[min(84vw,560px)] rounded-full border border-purple-200/10" />
-          <div className="absolute h-[min(66vw,430px)] w-[min(66vw,430px)] rounded-full border border-pink-200/10" />
-          <div className="absolute h-[min(48vw,300px)] w-[min(48vw,300px)] rounded-full border border-white/5" />
+        {/* ORBIT SECTION */}
+
+        <section className="relative mx-auto mt-24 flex min-h-[760px] max-w-[1100px] items-center justify-center overflow-visible py-20">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
+            className="absolute h-[min(90vw,700px)] w-[min(90vw,700px)] rounded-full border border-purple-200/10"
+          />
+
+          <motion.div
+            animate={{ rotate: -360 }}
+            transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+            className="absolute h-[min(72vw,540px)] w-[min(72vw,540px)] rounded-full border border-pink-200/10"
+          />
+
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 65, repeat: Infinity, ease: "linear" }}
+            className="absolute h-[min(52vw,380px)] w-[min(52vw,380px)] rounded-full border border-white/5"
+          />
+
+          {/* ORBITING CARDS */}
 
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 80, repeat: Infinity, ease: "linear" }}
-            className="absolute h-[min(84vw,560px)] w-[min(84vw,560px)] rounded-full"
+            className="absolute h-[min(84vw,620px)] w-[min(84vw,620px)] rounded-full"
           >
             {orbitDetails.map((item) => {
               const Icon = item.icon;
@@ -142,7 +155,7 @@ export default function UniverseOfHer() {
                   key={item.title}
                   className="absolute left-1/2 top-1/2"
                   style={{
-                    transform: `rotate(${item.angle}deg) translate(clamp(140px,22vw,240px)) rotate(-${item.angle}deg) translate(-50%, -50%)`,
+                    transform: `rotate(${item.angle}deg) translate(clamp(170px,26vw,290px)) rotate(-${item.angle}deg) translate(-50%, -50%)`,
                   }}
                 >
                   <motion.div
@@ -152,18 +165,37 @@ export default function UniverseOfHer() {
                       repeat: Infinity,
                       ease: "linear",
                     }}
-                    whileHover={{ scale: 1.08 }}
-                    className="group relative flex h-24 w-24 flex-col items-center justify-center rounded-full border border-white/10 bg-white/[0.055] text-center shadow-[0_0_45px_rgba(216,180,254,0.16)] backdrop-blur-2xl sm:h-28 sm:w-28"
+                    whileHover={{ scale: 1.12, y: -6 }}
+                    className="group relative flex h-28 w-28 flex-col items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-center shadow-[0_0_60px_rgba(216,180,254,0.22)] backdrop-blur-3xl"
                   >
-                    <div className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-300/25 via-pink-300/10 to-indigo-400/20" />
-                    <div className="absolute -inset-3 rounded-full bg-purple-300/0 blur-2xl transition group-hover:bg-purple-300/25" />
+                    {/* Glow Background */}
+
+                    <div
+                      className={`absolute inset-0 rounded-full bg-gradient-to-br ${item.glow}`}
+                    />
+
+                    {/* Aura */}
+
+                    <motion.div
+                      animate={{ scale: [1, 1.18, 1] }}
+                      transition={{
+                        duration: 4,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                      className="absolute -inset-4 rounded-full bg-purple-300/10 blur-2xl"
+                    />
+
+                    {/* Content */}
 
                     <div className="relative z-10 flex flex-col items-center px-2">
-                      <Icon className="mb-2 h-4 w-4 text-purple-100 sm:h-5 sm:w-5" />
-                      <p className="text-[10px] font-medium text-white sm:text-[12px]">
+                      <Icon className="mb-2 h-5 w-5 text-purple-100" />
+
+                      <p className="text-xs font-medium text-white">
                         {item.title}
                       </p>
-                      <p className="mt-1 text-[8px] uppercase tracking-[0.12em] text-purple-100/55 sm:text-[9px]">
+
+                      <p className="mt-1 text-[9px] uppercase tracking-[0.18em] text-purple-100/55">
                         {item.subtitle}
                       </p>
                     </div>
@@ -173,60 +205,103 @@ export default function UniverseOfHer() {
             })}
           </motion.div>
 
-          <motion.div
-            animate={{ scale: [1, 1.035, 1], y: [0, -6, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="relative z-30 flex h-[220px] w-[220px] flex-col items-center justify-center overflow-hidden rounded-full border border-purple-100/20 bg-white/[0.06] text-center shadow-[0_0_130px_rgba(168,85,247,0.32)] backdrop-blur-3xl sm:h-[260px] sm:w-[260px]"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-300/30 via-pink-300/15 to-indigo-400/25" />
-            <div className="absolute -inset-10 rounded-full bg-purple-300/20 blur-3xl" />
+          {/* CENTER CORE */}
 
+          <motion.div
+            animate={{
+              scale: [1, 1.04, 1],
+              y: [0, -8, 0],
+            }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="relative z-30 flex h-[300px] w-[300px] flex-col items-center justify-center overflow-hidden rounded-full border border-purple-100/20 bg-white/[0.08] text-center shadow-[0_0_160px_rgba(168,85,247,0.45)] backdrop-blur-3xl"
+          >
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 45, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-5 rounded-full border border-dashed border-purple-100/15"
+              transition={{
+                duration: 40,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="absolute inset-5 rounded-full border border-dashed border-purple-100/20"
             />
 
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 5, repeat: Infinity }}
+              className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(192,132,252,0.35),rgba(0,0,0,0)_65%)]"
+            />
+
+            <div className="absolute -inset-16 rounded-full bg-violet-400/20 blur-[120px]" />
+
             <div className="relative z-10">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-purple-200/20 bg-black/25 sm:mb-5 sm:h-16 sm:w-16">
-                <Moon className="h-7 w-7 text-purple-100 sm:h-8 sm:w-8" />
+              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-purple-200/20 bg-black/30 backdrop-blur-2xl">
+                <Moon className="h-10 w-10 text-purple-100" />
               </div>
 
-              <h2 className="text-3xl font-extralight tracking-wide text-white sm:text-4xl">
+              <h2 className="text-5xl font-light tracking-wide text-white">
                 Moni
               </h2>
 
-              <p className="mt-2 text-xs uppercase tracking-[0.25em] text-purple-100/60 sm:text-sm">
-                Lavender soul
+              <p className="mt-3 text-xs uppercase tracking-[0.35em] text-purple-100/60">
+                Lavender Soul
               </p>
 
-              <div className="mt-5 space-y-2 text-xs font-light text-purple-100/75 sm:text-sm">
+              <div className="mt-7 space-y-2 text-sm font-light text-purple-100/75">
                 <p>DOB · {moniDetails.dob}</p>
-                <p>Room · 314</p>
+                <p>Favorite constellation · You</p>
               </div>
             </div>
           </motion.div>
         </section>
 
-        <section className="mt-24 grid grid-cols-1 gap-7 lg:grid-cols-3">
+        {/* EMOTIONAL PAUSE */}
+
+        <section className="relative mt-40 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.4 }}
+            className="mx-auto max-w-4xl"
+          >
+            <p className="text-3xl font-extralight leading-relaxed text-white/90 md:text-5xl">
+              Some people slowly become gravity.
+            </p>
+
+            <p className="mx-auto mt-8 max-w-2xl text-sm leading-relaxed text-purple-100/60 md:text-base">
+              Quietly. Softly. Until suddenly everything begins orbiting them.
+            </p>
+          </motion.div>
+        </section>
+
+        {/* PERSONALITY CARDS */}
+
+        <section className="relative mt-24 grid grid-cols-1 gap-8 lg:grid-cols-3">
           {[
             {
               title: "Sweet Galaxy",
-              text: "Cakes, Ice cream, KitKat",
+              text: "Cakes, ice cream, KitKat and tiny sweet cravings drifting through her universe.",
               icon: Heart,
-              gradient: "from-pink-400/20 via-orange-300/10 to-transparent",
+              gradient:
+                "from-pink-400/20 via-orange-300/10 to-transparent",
             },
             {
               title: "Comfort Orbit",
-              text: "Oversized clothes, khichdi, vanilla ice cream",
+              text: "Oversized clothes, warm food, sleepy energy and the calm side of her world.",
               icon: Bed,
-              gradient: "from-purple-400/20 via-indigo-300/10 to-transparent",
+              gradient:
+                "from-purple-400/20 via-indigo-300/10 to-transparent",
             },
             {
               title: "Midnight Side",
-              text: "Horror movies, drama, sleeping",
+              text: "Horror movies, dramatic reactions and the strange beauty of late-night chaos.",
               icon: Drama,
-              gradient: "from-indigo-400/20 via-pink-300/10 to-transparent",
+              gradient:
+                "from-indigo-400/20 via-pink-300/10 to-transparent",
             },
           ].map((planet, index) => {
             const Icon = planet.icon;
@@ -234,27 +309,39 @@ export default function UniverseOfHer() {
             return (
               <motion.div
                 key={planet.title}
-                initial={{ opacity: 0, y: 26 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                whileHover={{ y: -8 }}
-                className="relative overflow-hidden rounded-[2.4rem] border border-white/10 bg-white/[0.04] p-8 backdrop-blur-2xl"
+                transition={{ delay: index * 0.1 }}
+                whileHover={{
+                  y: -10,
+                  scale: 1.02,
+                }}
+                className="group relative overflow-hidden rounded-[2.6rem] border border-white/10 bg-white/[0.05] p-8 backdrop-blur-3xl"
               >
                 <div
                   className={`absolute inset-0 bg-gradient-to-br ${planet.gradient}`}
                 />
 
+                <motion.div
+                  animate={{ opacity: [0.2, 0.6, 0.2] }}
+                  transition={{
+                    duration: 5,
+                    repeat: Infinity,
+                  }}
+                  className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-purple-300/10 blur-3xl"
+                />
+
                 <div className="relative z-10">
-                  <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-black/20">
-                    <Icon className="h-6 w-6 text-purple-100" />
+                  <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-black/20">
+                    <Icon className="h-7 w-7 text-purple-100" />
                   </div>
 
-                  <h3 className="text-2xl font-extralight text-white">
+                  <h3 className="text-3xl font-light text-white">
                     {planet.title}
                   </h3>
 
-                  <p className="mt-5 text-sm font-light leading-relaxed text-purple-100/65">
+                  <p className="mt-5 text-sm font-light leading-relaxed text-purple-100/70">
                     {planet.text}
                   </p>
                 </div>
@@ -263,34 +350,46 @@ export default function UniverseOfHer() {
           })}
         </section>
 
-        <section className="relative mt-28">
-          <div className="absolute left-1/2 top-[52px] hidden h-[2px] w-[70%] -translate-x-1/2 bg-gradient-to-r from-transparent via-purple-300/25 to-transparent md:block" />
+        {/* TIMELINE */}
+
+        <section className="relative mt-32">
+          <motion.div
+            animate={{ opacity: [0.2, 0.8, 0.2] }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+            }}
+            className="absolute left-1/2 top-[56px] hidden h-[2px] w-[72%] -translate-x-1/2 bg-gradient-to-r from-transparent via-purple-300/30 to-transparent md:block"
+          />
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {dateCards.map(([title, date, note], index) => (
               <motion.div
                 key={title}
-                initial={{ opacity: 0, y: 28 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                className="relative rounded-[2rem] border border-purple-300/10 bg-white/[0.04] p-7 text-center backdrop-blur-2xl"
+                transition={{
+                  delay: index * 0.12,
+                }}
+                whileHover={{ y: -8 }}
+                className="relative rounded-[2.4rem] border border-purple-300/10 bg-white/[0.05] p-8 text-center backdrop-blur-3xl"
               >
-                <div className="absolute left-1/2 top-0 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-300 shadow-[0_0_18px_rgba(216,180,254,0.9)] md:block" />
+                <div className="absolute left-1/2 top-0 hidden h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-300 shadow-[0_0_24px_rgba(216,180,254,0.9)] md:block" />
 
-                <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/20">
-                  <CalendarDays className="h-5 w-5 text-purple-100" />
+                <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-black/20">
+                  <CalendarDays className="h-6 w-6 text-purple-100" />
                 </div>
 
-                <p className="text-[10px] uppercase tracking-[0.22em] text-purple-200/45">
+                <p className="text-[10px] uppercase tracking-[0.28em] text-purple-200/45">
                   {title}
                 </p>
 
-                <h3 className="mt-4 text-2xl font-extralight text-white">
+                <h3 className="mt-5 text-3xl font-light text-white">
                   {date}
                 </h3>
 
-                <p className="mt-3 text-sm font-light leading-relaxed text-purple-100/60">
+                <p className="mt-4 text-sm font-light leading-relaxed text-purple-100/65">
                   {note}
                 </p>
               </motion.div>
@@ -298,37 +397,70 @@ export default function UniverseOfHer() {
           </div>
         </section>
 
-        <section className="relative mt-32 overflow-hidden rounded-[3rem] border border-purple-300/10 bg-gradient-to-br from-purple-400/10 via-pink-300/5 to-indigo-400/10 p-8 text-center backdrop-blur-3xl sm:p-12">
+        {/* LAVENDER SECTION */}
+
+        <section className="relative mt-36 overflow-hidden rounded-[3rem] border border-purple-300/10 bg-gradient-to-br from-purple-400/10 via-pink-300/5 to-indigo-400/10 p-10 text-center backdrop-blur-3xl sm:p-14">
           <motion.div
-            animate={{ scale: [1, 1.12, 1], opacity: [0.35, 0.7, 0.35] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-300/20 blur-[100px]"
+            animate={{
+              scale: [1, 1.15, 1],
+              opacity: [0.3, 0.7, 0.3],
+            }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+            }}
+            className="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-300/20 blur-[120px]"
           />
 
           <div className="relative z-10">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-purple-200/55">
-              Lavender Theme
+            <p className="text-[10px] uppercase tracking-[0.35em] text-purple-200/55">
+              Dominant Frequency
             </p>
 
-            <h2 className="mt-5 bg-gradient-to-r from-purple-100 via-pink-100 to-indigo-100 bg-clip-text text-4xl font-extralight text-transparent md:text-5xl">
+            <h2 className="mt-6 bg-gradient-to-r from-purple-100 via-pink-100 to-indigo-100 bg-clip-text text-5xl font-extralight text-transparent md:text-6xl">
               Her color is lavender.
             </h2>
 
-            <p className="mx-auto mt-6 max-w-xl text-sm font-light leading-relaxed text-purple-100/65 md:text-base">
-              soft, calm, impossible to ignore.
+            <p className="mx-auto mt-7 max-w-2xl text-base font-light leading-relaxed text-purple-100/70">
+              soft enough to feel peaceful, strong enough to stay unforgettable.
             </p>
           </div>
         </section>
 
-        <footer className="relative mt-28 text-center">
+        {/* FINAL QUOTE */}
+
+        <section className="relative mt-32 text-center">
+          <motion.div
+            animate={{ opacity: [0.4, 1, 0.4] }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+            }}
+            className="mx-auto flex max-w-3xl items-center justify-center rounded-[2rem] border border-white/10 bg-white/[0.04] px-8 py-8 backdrop-blur-3xl"
+          >
+            <p className="text-lg font-light leading-relaxed text-purple-100/80 md:text-xl">
+              Some universes are discovered through telescopes.
+              <br />
+              This one was discovered through her.
+            </p>
+          </motion.div>
+        </section>
+
+        {/* FOOTER */}
+
+        <footer className="relative mt-28 pb-10 text-center">
           <motion.div
             animate={{ opacity: [0.45, 1, 0.45] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2 backdrop-blur-xl"
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-6 py-3 backdrop-blur-2xl"
           >
-            <Star className="h-3 w-3 text-purple-200" />
+            <Star className="h-4 w-4 text-purple-200" />
 
-            <p className="text-[10px] uppercase tracking-[0.28em] text-purple-100/55">
+            <p className="text-[11px] uppercase tracking-[0.3em] text-purple-100/60">
               Every tiny detail became a star in MoniVerse.
             </p>
           </motion.div>
@@ -341,20 +473,24 @@ export default function UniverseOfHer() {
         }
 
         ::-webkit-scrollbar-track {
-          background: rgba(255,255,255,0.02);
+          background: rgba(255,255,255,0.03);
         }
 
         ::-webkit-scrollbar-thumb {
-          background: rgba(196,181,253,0.22);
+          background: rgba(196,181,253,0.28);
           border-radius: 999px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-          background: rgba(216,180,254,0.45);
+          background: rgba(216,180,254,0.48);
         }
 
         html {
           scroll-behavior: smooth;
+        }
+
+        body {
+          background: #020006;
         }
       `}</style>
     </main>

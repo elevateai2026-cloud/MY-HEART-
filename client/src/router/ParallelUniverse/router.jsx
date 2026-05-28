@@ -1,6 +1,6 @@
-import MomentsPlanet from "../../pages/ParallelUniverse";
+import ParallelUniverse from "../../pages/ParallelUniverse";
 
-export const ParallelUniverseRoute = {
+export const parallelUniverseRoute = {
   path: "/year/:slug/parallel-universe",
-  element: <MomentsPlanet />,
+  element: <ParallelUniverse />,
 };

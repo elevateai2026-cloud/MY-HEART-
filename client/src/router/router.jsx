@@ -11,7 +11,8 @@ import { birthdayQuestRoute } from "./BirthdayQuest/router";
 import { letterVaultRoute } from "./LetterVault/router";
 import { momentsPlanetRoute } from "./MomentsPlanet/router";
 import { finalSurpriseRoute } from "./FinalSurprise/router";
-import { ParallelUniverseRoute } from "./ParallelUniverse/router";
+
+import { parallelUniverseRoute } from "./ParallelUniverse/router";
 
 export const router = createBrowserRouter([
   yearLoginRoute,
@@ -27,7 +28,7 @@ export const router = createBrowserRouter([
       letterVaultRoute,
       momentsPlanetRoute,
       finalSurpriseRoute,
-      ParallelUniverseRoute,
+      parallelUniverseRoute,
     ],
   },
 ]);

@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { memoryArchive } from "../data/memoryArchive";
 import MultiverseCanvas from "../components/MultiverseCanvas";
 import EventPortal from "../components/EventPortal";
-import CinematicLoader from "..components/CinematicLoader";
-import AudioController from "..components/AudioController";
+import CinematicLoader from "../components/CinematicLoader";
+import AudioController from "../components/AudioController";
 
 export default function ParallelUniverse() {
   const [isLoaded, setIsLoaded] = useState(false);

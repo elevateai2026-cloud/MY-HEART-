@@ -10,22 +10,22 @@ export default function UniverseHome() {
 
 const worlds = [
   {
-  title: "Parallel Universe",
-  subtitle: "what if our stars chose differently",
-  path: "parallel-universe",
-  icon: Heart,
-  planet: "from-purple-500 via-indigo-500 to-fuchsia-600",
-  x: "50%",
-  y: "10%",
-},
+    title: "Parallel Universe",
+    subtitle: "what if our stars chose differently",
+    path: "parallel-universe",
+    icon: Heart,
+    planet: "from-purple-500 via-indigo-500 to-fuchsia-600",
+    x: "50%",
+    y: "4%",
+  },
   {
     title: "Universe of Her",
     subtitle: "the details that built a galaxy",
     path: "universe-of-her",
     icon: Heart,
     planet: "from-purple-400 via-pink-400 to-indigo-500",
-    x: "84.6%",    // 30° (Top Right)
-    y: "30%",
+    x: "85%",
+    y: "28%",
   },
   {
     title: "Birthday Quest",
@@ -33,8 +33,8 @@ const worlds = [
     path: "quiz",
     icon: Map,
     planet: "from-violet-500 via-fuchsia-500 to-pink-500",
-    x: "84.6%",    // 330° (Bottom Right)
-    y: "70%",
+    x: "85%",
+    y: "72%",
   },
   {
     title: "Memory Timeline",
@@ -42,8 +42,8 @@ const worlds = [
     path: "timeline",
     icon: Compass,
     planet: "from-orange-500 via-pink-500 to-red-500",
-    x: "50%",      // 270° (Bottom Center)
-    y: "90%",
+    x: "50%",
+    y: "96%",
   },
   {
     title: "Letter Vault",
@@ -51,8 +51,8 @@ const worlds = [
     path: "letters",
     icon: Mail,
     planet: "from-indigo-500 via-purple-500 to-pink-500",
-    x: "15.4%",    // 210° (Bottom Left)
-    y: "70%",
+    x: "15%",
+    y: "72%",
   },
   {
     title: "Gallery",
@@ -60,11 +60,10 @@ const worlds = [
     path: "gallery",
     icon: Image,
     planet: "from-cyan-400 via-indigo-500 to-purple-600",
-    x: "15.4%",    // 150° (Top Left)
-    y: "30%",
+    x: "15%",
+    y: "28%",
   },
 ];
-
   const stars = [
     { top: "12%", left: "15%", size: 2, delay: 0.2 },
     { top: "22%", left: "85%", size: 3, delay: 0.7 },
@@ -118,7 +117,7 @@ const worlds = [
 
   <LogoutButton />
 </header>
-      <section className="relative z-20 flex h-[78vh] w-full items-center justify-center pt-20">
+      <section className="relative z-20 flex min-h-screen w-full items-center justify-center pt-32 pb-20">
         <div className="absolute h-[540px] w-[540px] rounded-full border border-white/5" />
         <div className="absolute h-[420px] w-[420px] rounded-full border border-pink-300/5" />
         <div className="absolute h-[300px] w-[300px] rounded-full border border-orange-300/5" />
@@ -126,7 +125,7 @@ const worlds = [
         <motion.div
           animate={{ y: [0, -5, 0], scale: [1, 1.025, 1] }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute z-40 flex h-40 w-40 flex-col items-center justify-center rounded-full border border-orange-200/25 bg-[#0b0614]/90 text-center shadow-[0_0_70px_rgba(249,115,22,0.32)] backdrop-blur-2xl"
+          className="absolute z-20 flex h-32 w-32 flex-col items-center justify-center rounded-full border border-orange-200/25 bg-[#0b0614]/90 text-center shadow-[0_0_70px_rgba(249,115,22,0.32)] backdrop-blur-2xl"
         >
           <div className="absolute -inset-6 rounded-full bg-orange-400/20 blur-3xl" />
           <Star className="relative mb-2 h-6 w-6 text-orange-200" />
@@ -144,7 +143,7 @@ const worlds = [
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 65, repeat: Infinity, ease: "linear" }}
-          className="absolute h-[540px] w-[540px] rounded-full"
+          className="absolute z-30 h-[640px] w-[640px] rounded-full"
         >
           <div className="absolute inset-0 rounded-full border border-dashed border-white/8" />
 
@@ -154,7 +153,7 @@ const worlds = [
             return (
               <div
                 key={world.title}
-                className="absolute"
+                className="absolute z-50"
                 style={{
                   left: world.x,
                   top: world.y,

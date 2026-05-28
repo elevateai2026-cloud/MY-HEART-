@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { memoryArchive } from "../data/memoryArchive";
-import MultiverseCanvas from "./MultiverseCanvas";
-import EventPortal from "./EventPortal";
-import CinematicLoader from "./CinematicLoader";
-import AudioController from "./AudioController";
+import MultiverseCanvas from "../components/MultiverseCanvas";
+import EventPortal from "../components/EventPortal";
+import CinematicLoader from "..components/CinematicLoader";
+import AudioController from "..components/AudioController";
 
 export default function ParallelUniverse() {
   const [isLoaded, setIsLoaded] = useState(false);

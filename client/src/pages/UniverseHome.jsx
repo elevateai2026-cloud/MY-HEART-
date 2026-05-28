@@ -8,8 +8,7 @@ export default function UniverseHome() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
- 
-  const worlds = [
+const worlds = [
   {
     title: "Moments Planet",
     subtitle: "folders of our universe",
@@ -19,7 +18,7 @@ export default function UniverseHome() {
     x: "50%",      // 90° (Top Center)
     y: "10%",
   },
-   {
+ {
     title: "Parallel Universe",
     subtitle: "what if our stars chose differently",
     path: "parallel-universe",
@@ -119,7 +118,7 @@ export default function UniverseHome() {
 
   <LogoutButton />
 </header>
-      <section className="relative z-20 flex min-h-screen w-full items-center justify-center pt-32 pb-20">
+      <section className="relative z-20 flex h-[78vh] w-full items-center justify-center pt-20">
         <div className="absolute h-[540px] w-[540px] rounded-full border border-white/5" />
         <div className="absolute h-[420px] w-[420px] rounded-full border border-pink-300/5" />
         <div className="absolute h-[300px] w-[300px] rounded-full border border-orange-300/5" />
@@ -127,7 +126,7 @@ export default function UniverseHome() {
         <motion.div
           animate={{ y: [0, -5, 0], scale: [1, 1.025, 1] }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute z-20 flex h-32 w-32 flex-col items-center justify-center rounded-full border border-orange-200/25 bg-[#0b0614]/90 text-center shadow-[0_0_70px_rgba(249,115,22,0.32)] backdrop-blur-2xl"
+          className="absolute z-40 flex h-40 w-40 flex-col items-center justify-center rounded-full border border-orange-200/25 bg-[#0b0614]/90 text-center shadow-[0_0_70px_rgba(249,115,22,0.32)] backdrop-blur-2xl"
         >
           <div className="absolute -inset-6 rounded-full bg-orange-400/20 blur-3xl" />
           <Star className="relative mb-2 h-6 w-6 text-orange-200" />
@@ -145,7 +144,7 @@ export default function UniverseHome() {
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 65, repeat: Infinity, ease: "linear" }}
-          className="absolute z-30 h-[640px] w-[640px] rounded-full"
+          className="absolute h-[540px] w-[540px] rounded-full"
         >
           <div className="absolute inset-0 rounded-full border border-dashed border-white/8" />
 
@@ -155,7 +154,7 @@ export default function UniverseHome() {
             return (
               <div
                 key={world.title}
-                className="absolute z-50"
+                className="absolute"
                 style={{
                   left: world.x,
                   top: world.y,

@@ -4,11 +4,35 @@ html,
 body,
 #root {
   width: 100%;
-  min-height: 100%;
+  height: 100%;
   margin: 0;
+  padding: 0;
+  background-color: #030107;
 }
 
 body {
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden; /* Crucial for a cinematic desktop experience so scrollbars don't break the canvas */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #f4f4f5;
+}
+
+/* Clear focus outlines for Three.js canvas interactions */
+canvas:focus {
+  outline: none;
+}
+
+/* Custom minimal scrollbar styling if you add text scrolling inside portals later */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(3, 1, 7, 1);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(138, 43, 226, 0.3);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(186, 163, 255, 0.5);
 }

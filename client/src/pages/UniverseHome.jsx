@@ -8,24 +8,25 @@ export default function UniverseHome() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-const worlds = [
+ 
+  const worlds = [
   {
+    title: "Moments Planet",
+    subtitle: "folders of our universe",
+    path: "moments",
+    icon: Sparkles,
+    planet: "from-amber-400 via-orange-500 to-pink-500",
+    x: "50%",      // 90° (Top Center)
+    y: "10%",
+  },
+   {
     title: "Parallel Universe",
     subtitle: "what if our stars chose differently",
     path: "parallel-universe",
     icon: Heart,
     planet: "from-purple-500 via-indigo-500 to-fuchsia-600",
-    x: "50%",
-    y: "4%",
-  },
-  {
-    title: "Universe of Her",
-    subtitle: "the details that built a galaxy",
-    path: "universe-of-her",
-    icon: Heart,
-    planet: "from-purple-400 via-pink-400 to-indigo-500",
-    x: "85%",
-    y: "28%",
+    x: "84.6%",
+    y: "30%",
   },
   {
     title: "Birthday Quest",
@@ -33,8 +34,8 @@ const worlds = [
     path: "quiz",
     icon: Map,
     planet: "from-violet-500 via-fuchsia-500 to-pink-500",
-    x: "85%",
-    y: "72%",
+    x: "84.6%",    // 330° (Bottom Right)
+    y: "70%",
   },
   {
     title: "Memory Timeline",
@@ -42,8 +43,8 @@ const worlds = [
     path: "timeline",
     icon: Compass,
     planet: "from-orange-500 via-pink-500 to-red-500",
-    x: "50%",
-    y: "96%",
+    x: "50%",      // 270° (Bottom Center)
+    y: "90%",
   },
   {
     title: "Letter Vault",
@@ -51,8 +52,8 @@ const worlds = [
     path: "letters",
     icon: Mail,
     planet: "from-indigo-500 via-purple-500 to-pink-500",
-    x: "15%",
-    y: "72%",
+    x: "15.4%",    // 210° (Bottom Left)
+    y: "70%",
   },
   {
     title: "Gallery",
@@ -60,10 +61,11 @@ const worlds = [
     path: "gallery",
     icon: Image,
     planet: "from-cyan-400 via-indigo-500 to-purple-600",
-    x: "15%",
-    y: "28%",
+    x: "15.4%",    // 150° (Top Left)
+    y: "30%",
   },
 ];
+
   const stars = [
     { top: "12%", left: "15%", size: 2, delay: 0.2 },
     { top: "22%", left: "85%", size: 3, delay: 0.7 },

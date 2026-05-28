@@ -9,7 +9,6 @@ import { constellationGalleryRoute } from "./ConstellationGallery/router";
 import { memoryTimelineRoute } from "./MemoryTimeline/router";
 import { birthdayQuestRoute } from "./BirthdayQuest/router";
 import { letterVaultRoute } from "./LetterVault/router";
-import { universeOfHerRoute } from "./UniverseOfHer/router";
 import { momentsPlanetRoute } from "./MomentsPlanet/router";
 import { finalSurpriseRoute } from "./FinalSurprise/router";
 
@@ -25,7 +24,6 @@ export const router = createBrowserRouter([
       memoryTimelineRoute,
       birthdayQuestRoute,
       letterVaultRoute,
-      universeOfHerRoute,
       momentsPlanetRoute,
       finalSurpriseRoute,
     ],

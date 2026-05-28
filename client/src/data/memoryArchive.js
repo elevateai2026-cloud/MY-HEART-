@@ -7,6 +7,7 @@ export const memoryArchive = {
 
     events: [
       {
+        id: "canon-01",
         title: "Instagram Approach",
         subtitle: "the conversation that stayed",
         description:
@@ -14,6 +15,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "canon-02",
         title: "First Offline Meet",
         subtitle: "awkward, nervous, real",
         description:
@@ -21,6 +23,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "canon-03",
         title: "The Confession",
         subtitle: "the silence between steps",
         description:
@@ -28,6 +31,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "canon-04",
         title: "The Apology Website",
         subtitle: "the rebuild sequence",
         description:
@@ -44,6 +48,7 @@ export const memoryArchive = {
 
     events: [
       {
+        id: "radiant-01",
         title: "Perfect Team",
         subtitle: "the hackathon happened",
         description:
@@ -51,6 +56,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "radiant-02",
         title: "Instant Orbit",
         subtitle: "comfort without hesitation",
         description:
@@ -58,6 +64,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "radiant-03",
         title: "Immediate Yes",
         subtitle: "confession without fear",
         description:
@@ -65,6 +72,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "radiant-04",
         title: "Perfect Repair",
         subtitle: "nothing truly broke",
         description:
@@ -81,6 +89,7 @@ export const memoryArchive = {
 
     events: [
       {
+        id: "fractured-01",
         title: "Ignored Request",
         subtitle: "message unseen",
         description:
@@ -88,6 +97,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "fractured-02",
         title: "One Meeting Only",
         subtitle: "orbit collapse",
         description:
@@ -95,6 +105,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "fractured-03",
         title: "Permanent Distance",
         subtitle: "after the confession",
         description:
@@ -102,6 +113,7 @@ export const memoryArchive = {
       },
 
       {
+        id: "fractured-04",
         title: "Too Late",
         subtitle: "repair denied",
         description:

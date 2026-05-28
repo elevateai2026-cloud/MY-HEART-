@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { memoryArchive } from "../data/memoryArchive";
@@ -12,10 +12,25 @@ export default function ParallelUniverse() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState(null);
 
-  // Find active event
-  const activeEvent = memoryArchive.find(
+  const timelines = useMemo(
+    () => Object.values(memoryArchive),
+    []
+  );
+
+  const activeEvent = timelines.find(
     (event) => event.id === selectedEventId
   );
+
+  // Stable stars
+  const floatingDots = useMemo(() => {
+    return [...Array(18)].map(() => ({
+      size: Math.random() * 3 + 1,
+      top: Math.random() * 100,
+      left: Math.random() * 100,
+      duration: 2 + Math.random() * 5,
+      delay: Math.random() * 2,
+    }));
+  }, []);
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#020104] text-white">
@@ -24,7 +39,9 @@ export default function ParallelUniverse() {
 
       {/* Ambient Glows */}
       <div className="absolute left-[10%] top-[12%] h-[30vw] w-[30vw] rounded-full bg-fuchsia-600/10 blur-[140px]" />
+
       <div className="absolute bottom-[5%] right-[10%] h-[35vw] w-[35vw] rounded-full bg-indigo-600/10 blur-[160px]" />
+
       <div className="absolute left-1/2 top-1/2 h-[550px] w-[550px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-500/5 blur-[150px]" />
 
       {/* LOADER */}
@@ -36,14 +53,14 @@ export default function ParallelUniverse() {
 
       {isLoaded && (
         <>
-          {/* WEBGL CANVAS */}
+          {/* WEBGL */}
           <MultiverseCanvas
             activeId={selectedEventId}
             onNodeSelect={setSelectedEventId}
-            data={memoryArchive}
+            data={timelines}
           />
 
-          {/* TOP LEFT HUD */}
+          {/* HUD */}
           <header className="absolute left-5 top-5 z-40 md:left-8 md:top-8">
             <motion.div
               initial={{ opacity: 0, x: -25 }}
@@ -63,13 +80,13 @@ export default function ParallelUniverse() {
               </div>
 
               <p className="mt-3 max-w-sm text-[10px] font-mono uppercase tracking-[0.22em] text-purple-300/50">
-                Parallel emotional timelines mapped through unstable memory
-                fragments.
+                Parallel emotional timelines mapped through unstable
+                memory fragments.
               </p>
             </motion.div>
           </header>
 
-          {/* TOP RIGHT SYSTEM PANEL */}
+          {/* SYSTEM PANEL */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -90,7 +107,7 @@ export default function ParallelUniverse() {
                 </p>
 
                 <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-400/70">
-                  MEMORY NODES // {memoryArchive.length}
+                  MEMORY UNIVERSES // {timelines.length}
                 </p>
               </div>
             </div>
@@ -115,24 +132,16 @@ export default function ParallelUniverse() {
                   </p>
 
                   <p className="text-sm leading-relaxed text-zinc-300">
-                    Every memory contains multiple possible universes.
-                    Interact with a node to inspect alternate emotional
-                    outcomes, branching timelines, and unstable realities.
+                    Each universe contains a different emotional
+                    outcome generated from the same memories.
+                    Observe the timelines and inspect their fractures.
                   </p>
-
-                  <div className="mt-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-                    <span>Hover</span>
-                    <div className="h-px flex-1 bg-white/10" />
-                    <span>Observe</span>
-                    <div className="h-px flex-1 bg-white/10" />
-                    <span>Expand</span>
-                  </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* ACTIVE EVENT OVERLAY */}
+          {/* EVENT MODAL */}
           <AnimatePresence mode="wait">
             {selectedEventId && (
               <EventPortal
@@ -143,27 +152,27 @@ export default function ParallelUniverse() {
             )}
           </AnimatePresence>
 
-          {/* FLOATING STATUS DOTS */}
+          {/* FLOATING DUST */}
           <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-            {[...Array(18)].map((_, i) => (
+            {floatingDots.map((dot, i) => (
               <motion.div
                 key={i}
                 className="absolute rounded-full bg-white"
                 style={{
-                  width: `${Math.random() * 3 + 1}px`,
-                  height: `${Math.random() * 3 + 1}px`,
-                  top: `${Math.random() * 100}%`,
-                  left: `${Math.random() * 100}%`,
+                  width: `${dot.size}px`,
+                  height: `${dot.size}px`,
+                  top: `${dot.top}%`,
+                  left: `${dot.left}%`,
                 }}
                 animate={{
                   opacity: [0.15, 1, 0.15],
                   scale: [1, 1.8, 1],
                 }}
                 transition={{
-                  duration: 2 + Math.random() * 5,
+                  duration: dot.duration,
                   repeat: Infinity,
                   ease: "easeInOut",
-                  delay: Math.random() * 2,
+                  delay: dot.delay,
                 }}
               />
             ))}

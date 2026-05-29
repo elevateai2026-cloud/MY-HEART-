@@ -11,6 +11,7 @@ import {
   Heart,
   Moon,
 } from "lucide-react";
+import GlobalMusicPlayer from "../components/GlobalMusicPlayer";
 
 export default function YearLogin() {
   const navigate = useNavigate();
@@ -64,6 +65,7 @@ export default function YearLogin() {
 
   return (
     <main className="relative h-screen w-full overflow-hidden bg-[#02010a] text-white">
+      <GlobalMusicPlayer />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(129,140,248,0.22),transparent_32%),radial-gradient(circle_at_80%_70%,rgba(236,72,153,0.1),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(168,85,247,0.1),transparent_32%)]" />
 
       <div className="absolute inset-0 opacity-45">

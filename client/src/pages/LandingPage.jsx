@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import { Sparkles, Compass } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
+import GlobalMusicPlayer from "../components/GlobalMusicPlayer";
 
 export default function LandingPage() {
   const { slug } = useParams();
@@ -99,6 +100,7 @@ export default function LandingPage() {
 
   return (
     <div className="relative flex h-screen w-screen select-none flex-col items-center justify-between overflow-hidden bg-[#020205] px-4 py-5 text-[#f4f4f7] sm:px-6 sm:py-6 md:px-8 md:py-7">
+      <GlobalMusicPlayer />
       <audio ref={supernovaSoundRef} src="/sounds/explosion.mp3" preload="auto" />
       <div
         className="pointer-events-none absolute inset-0 z-50 mix-blend-multiply"

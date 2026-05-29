@@ -21,10 +21,6 @@ const EventPortal = lazy(() =>
   import("../components/EventPortal")
 );
 
-const AudioController = lazy(() =>
-  import("../components/AudioController")
-);
-
 export default function ParallelUniverse() {
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -260,12 +256,6 @@ export default function ParallelUniverse() {
             ))}
           </div>
 
-          {/* ──────────────────────────────────────────────
-             Ambient Audio
-          ────────────────────────────────────────────── */}
-          <Suspense fallback={null}>
-            <AudioController />
-          </Suspense>
         </>
       )}
     </main>

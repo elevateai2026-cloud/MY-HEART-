@@ -6,7 +6,7 @@ import {
   RefreshCw, Loader2,Download,
 } from "lucide-react";
 import { foldersApi, filesApi } from "../lib/api";
-import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer3";
+import GlobalMusicPlayer3 from "../musicplayer/GlobalMusicPlayer3";
 
 // ─── Colour palette cycling for new folders ───────────────
 const FOLDER_COLORS = [

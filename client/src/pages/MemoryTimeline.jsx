@@ -23,6 +23,7 @@ import {
   Orbit,
 } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
+import GlobalMusicPlayer7 from "../musicplayer/GlobalMusicPlayer7";
 
 const MEMORIES = [
   {
@@ -381,6 +382,7 @@ export default function MemoryTimeline() {
       ref={containerRef}
       className="relative h-screen w-screen overflow-y-auto overflow-x-hidden scroll-smooth bg-black text-white selection:bg-orange-400/20"
     >
+      <GlobalMusicPlayer7 />
       <AnimatePresence mode="wait">
         <motion.div
           key={activePhase}

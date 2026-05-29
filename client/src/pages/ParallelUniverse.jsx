@@ -166,17 +166,6 @@ export default function ParallelUniverse() {
               {/* Stats */}
               <div className="space-y-5">
 
-                {/* Sector */}
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-                    Active Sector
-                  </p>
-
-                  <p className="mt-1 text-sm text-zinc-200">
-                    Sector 884 Omega
-                  </p>
-                </div>
-
                 {/* Stability */}
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">

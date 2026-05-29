@@ -11,6 +11,9 @@ import {
   Flower2,
   Train,
   Stars,
+  XCircle,
+  AlertTriangle,
+  Flame
 } from "lucide-react";
 
 export const PHASE_COLORS = {
@@ -23,6 +26,7 @@ export const PHASE_COLORS = {
   shadow:    "#8b5cf6",
   festival:  "#f97316",
   future:    "#06b6d4",
+  dystopian_end: "#ff0055",
 };
 
 export const PHASE_LABELS = {
@@ -35,8 +39,10 @@ export const PHASE_LABELS = {
   shadow:    "Shadow",
   festival:  "Festival",
   future:    "Future",
+  dystopian_end: "Abrupt Halt"
 };
 
+// ── CANON TIMELINE (What Actually Happened) ──────────────────────────────────
 const RAW_MEMORIES = [
   {
     id: 1, phase: "beginning", arc: "Arc I", label: "The Signal",
@@ -160,92 +166,151 @@ const RAW_MEMORIES = [
   },
 ];
 
+// ── RADIANT / UTOPIAN OVERRIDES ──────────────────────────────────────────────
 const RADIANT_OVERRIDES = {
   1:  "I approached you for a hackathon team and it actually happened — late-night coding sessions became undeniable feelings before the deadline even arrived.",
   2:  "We met for the first time after break and there was zero awkwardness, as if we had already known each other across lifetimes.",
   3:  "Secrets were exchanged instantly, trust arrived without negotiation, and somehow we both felt safe before we even understood why.",
   4:  "We got caught by the guard but laughed through the whole thing, escaping together and turning a near-disaster into one of our favourite stories.",
   5:  "Every Sunday became a perfect expedition. Prayagraj opened up like a second planet, and we explored it side by side without a single wasted moment.",
-  6:  "One evening walk, I told you I liked you — and you said yes before I even finished the sentence. The universe exhaled.",
-  7:  "You never needed time in this timeline. The feelings were mutual and certain, and the orbit locked in without any waiting space.",
-  8:  "There was no blocking, no shutdown. Instead, every doubt dissolved into honesty and the universe stayed whole.",
-  9:  "No LinkedIn message was needed. Nothing broke badly enough to require emergency signals. We just kept going, gently and continuously.",
-  10: "In this timeline, the apology website became a surprise gift anyway — just because, not because something needed to be repaired.",
-  11: "Valentine week arrived and everything felt natural — the ring, the proposal, the yes, all of it landing softly without a single stumble.",
-  12: "The first kiss happened easily, without insistence, as if the universe had been holding space for exactly that moment all along.",
-  13: "The NGL incident never happened. Every dark thought found a different exit — through honest conversation, not anonymous pain.",
-  14: "In this timeline, there were no tears caused by me. The hard moments taught without hurting, and love stayed clean of regret.",
-  15: "Holi, Shivratri, Udbhav — every festival felt twice as bright because we arrived at each one with nothing unresolved between us.",
-  16: "The second semester ended without conflict. No almost-breakup. The distance that summer was only physical, never emotional.",
-  17: "No shirt or photoframe was needed to prove anything. In this universe, neither of us ever doubted that the other would stay.",
-  18: "The long hug still happened — not after a near-ending, but simply because we wanted to hold still inside something good.",
-  19: "At the station, we left with no heaviness. The vacation apart felt like a planned pause rather than a wound.",
-  20: "We are in different places right now but the distance carries zero weight. MoniVerse was built for celebration, not repair.",
+  6:  "One evening walk, I told you I liked you — and you said yes immediately. There was no need for time or hesitation. The universe exhaled.",
+  7:  "You never needed to ask for time. The feelings were mutually certain right there. No space, no waiting, just immediate unity.",
+  8:  "Since there was no waiting anxiety, the block never happened. Communication flowed endlessly without a single cosmic transmission blackout.",
+  9:  "No LinkedIn fallback signal was ever required. Nothing broke badly enough to require corporate-app rescue paths. We just kept talking gracefully.",
+  10: "The website wasn't an apology; it was a pure celebration registry. A beautiful digital vault of sweet inside jokes built out of love, not damage control.",
+  11: "Valentine week arrived as an absolute coronation of what we already knew. The ring slipped on perfectly, a golden orbit realized.",
+  12: "The first kiss happened smoothly and naturally underneath the twilight, with no hesitation or insistence required from either side.",
+  13: "The NGL incident never existed. Deep inner fears were whispered face-to-face, wrapped in absolute understanding instead of anonymous pain.",
+  14: "Zero tears were shed in grief. The difficult college schedules only reinforced our core stability. We learned and grew without scarring.",
+  15: "Holi colors were brighter, Shivratri felt sacred, and Udbhav was a shared triumph. We attended every festival hand-in-hand without heavy hearts.",
+  16: "The second semester drew to a close with absolute reassurance. No projection, no jealousy, and no almost-breakup ever cast a shadow over us.",
+  17: "The shirt and frame were unexpected gifts of spontaneous romance, not anchors thrown out to save a sinking ship from hitting the rocks.",
+  18: "The long hug happened under a completely starlit sky of safety. An hour of total tranquility, thanking the universe for making it this easy.",
+  19: "We went to the station together, smiling. The departure wasn't a sad pause, but an exciting countdown to seeing each other again.",
+  20: "Though physical distance exists during this vacation, our minds exist in a shared sanctuary. The archive is flawless, expansive, and glowing.",
 };
 
-const FRACTURED_OVERRIDES = {
-  1:  "The Instagram message was sent but the notification was never opened. The hackathon got cancelled and so did everything that might have followed.",
-  2:  "We met once after the break. It was awkward, and the awkwardness never lifted. Life became busy before any gravity had time to form.",
-  3:  "The conversations stayed on the surface. Nothing personal was ever exchanged, and trust never became its own planet.",
-  4:  "The guard caught us before we had even reached the point of holding hands. The embarrassment ended things quietly and permanently.",
-  5:  "Sundays passed without plan. Prayagraj stayed unexplored and the idea of visiting it together never moved past a passing thought.",
-  6:  "I told you I liked you and the silence after was not the kind that holds hope. The walk back was the last time we were close.",
-  7:  "You did not message after the confession. There was no request for time, no reopening — only quiet and then absence.",
-  8:  "I blocked you everywhere, and this time nothing came through any other door. The closure was total and permanent.",
-  9:  "No LinkedIn message arrived. The keychain was never mentioned. That door stayed shut and the distance hardened into something irreversible.",
-  10: "The apology arrived but it was too late. The emotional distance had already set like concrete, and the website changed nothing.",
-  11: "Valentine week came and went without a proposal. The ring stayed in a drawer. The orbit was never officially named.",
-  12: "Kiss Day passed like any other day. The moment never found the right conditions and the pause the universe held never released.",
-  13: "The NGL message was never traced back to me. You cried and I watched without revealing the truth and the guilt stayed locked inside.",
-  14: "The tears I caused were never properly acknowledged. The apology came too small and too late, and the damage outlasted the relationship.",
-  15: "The festivals were celebrated separately. Udbhav, Holi, Shivratri — all of them happened without the other, each one a small reminder of the gap.",
-  16: "The almost-breakup became the actual breakup. The conflict in the second semester had no shirt, no photoframe, no fight to stay — just an ending.",
-  17: "No effort came. No shirt, no photoframe, no gesture to say this matters. Leaving felt easier than staying and so leaving is what happened.",
-  18: "There was no long hug. The day of the near-ending ended with walking away instead. The universe did not pause. It just moved on.",
-  19: "At the station, the goodbye felt final even though it was not meant to. The vacation stretched into something that never reversed.",
-  20: "Right now the distance is not temporary. The archive was never finished. The last arc loaded and then the connection dropped.",
-};
-
+// ── BUILD OUT EXPORTABLE ARCHIVE OBJECT ──────────────────────────────────────
 export const memoryArchive = {
+  // 1) CANON TIMELINE
   canon: {
     id: "canon",
-
-    // swapped from radiant
-    title: "Radiant Timeline",
-    subtitle: "If every moment was perfect",
-
-    color: "#f6c453",
-    glow: "rgba(246,196,83,0.4)",
-
-    events: RAW_MEMORIES.map((m) => ({
-      ...m,
-      description:
-        RADIANT_OVERRIDES[m.id] ?? m.description,
-    })),
+    title: "Canon Universe",
+    subtitle: "The Primary Real Timeline",
+    color: "#a855f7", // Deep purple cosmic theme
+    glow: "rgba(168,85,247,0.45)",
+    badge: "🌌 ORIGINAL CHRONOLOGY",
+    events: RAW_MEMORIES.map(m => ({ ...m, isAltered: false }))
   },
 
+  // 2) UTOPIAN TIMELINE
   radiant: {
     id: "radiant",
-
-    // swapped from canon
-    title: "Canon Timeline",
-    subtitle: "What actually happened",
-
-    color: "#a855f7",
-    glow: "rgba(168,85,247,0.45)",
-
-    events: RAW_MEMORIES,
+    title: "Utopian Universe",
+    subtitle: "Absolute Alignment & Harmony",
+    color: "#10b981", // Emerald green reality
+    glow: "rgba(16,185,129,0.4)",
+    badge: "✨ RADIANT HARMONY Realized",
+    events: RAW_MEMORIES.map((m) => {
+      const isAltered = !!RADIANT_OVERRIDES[m.id];
+      return {
+        ...m,
+        isAltered: isAltered,
+        title: isAltered ? `${m.title} [Utopian Realignment]` : m.title,
+        description: RADIANT_OVERRIDES[m.id] ?? m.description,
+        quote: isAltered ? "The path smooths out completely." : m.quote
+      };
+    }),
   },
 
-  fractured: {
-    id: "fractured",
-    title: "Fractured Timeline",
-    subtitle: "If gravity had failed",
-    color: "#ff4d6d",
-    glow: "rgba(255,77,109,0.4)",
-    events: RAW_MEMORIES.map((m) => ({
-      ...m,
-      description: FRACTURED_OVERRIDES[m.id] ?? m.description,
-    })),
+  // 3) DYSTOPIAN BRANCHING TIMELINES
+  // Dynamically constructed depending on which sub-branch option user expands!
+  fractured_branch_1: {
+    id: "fractured_branch_1",
+    title: "Fractured Universe [Branch I]",
+    subtitle: "The Rejected Proposal Scenario",
+    color: "#ef4444", 
+    glow: "rgba(239,68,68,0.45)",
+    badge: "⚠️ ALTERNATE TIMELINE COLLAPSE",
+    events: [
+      ...RAW_MEMORIES.slice(0, 5), // Events 1 to 5 stay identical
+      {
+        id: 6,
+        phase: "dystopian_end",
+        arc: "Arc VI-Ω",
+        label: "Final Fracture",
+        title: "The Cry & Absolute Termination",
+        subtitle: "Instead of asking for time, gravity shattered",
+        description: "One evening walk, I confessed my love. You flatly rejected my proposal. Instead of keeping composure or asking for time, I broke down crying right there. The pain was too sudden, the weight too heavy. The connection severed immediately on the path back to the hostel.",
+        icon: XCircle,
+        quote: "The story ended before the universe could even form.",
+        isAltered: true,
+        isTerminal: true
+      }
+      // Everything forward from event 7 wiped completely
+    ]
   },
+
+  fractured_branch_2: {
+    id: "fractured_branch_2",
+    title: "Fractured Universe [Branch II]",
+    subtitle: "The Eternal Silence Scenario",
+    color: "#f43f5e",
+    glow: "rgba(244,63,94,0.45)",
+    badge: "⚠️ ALTERNATE TIMELINE COLLAPSE",
+    events: [
+      ...RAW_MEMORIES.slice(0, 7), // Events 1 to 7 are identical
+      {
+        id: 8,
+        phase: "dystopian_end",
+        arc: "Arc VIII-Ω",
+        label: "Permanent Blackout",
+        title: "The Unresponsive Void",
+        subtitle: "The blocks remained permanent structures",
+        description: "After the overwhelming weight, I blocked you everywhere. In this dark dimension, you didn't seek out alternative doorways. No messages were dispatched. No keychain was bought. You accepted the wall of silence, and the universe crystallized into eternal distance.",
+        icon: AlertTriangle,
+        quote: "A dead signal that never looked for light.",
+        isAltered: true,
+        isTerminal: true
+      }
+      // Events 9 onwards wiped completely
+    ]
+  },
+
+  fractured_branch_3: {
+    id: "fractured_branch_3",
+    title: "Fractured Universe [Branch III]",
+    subtitle: "The Ultimate Breakup Realization",
+    color: "#b91c1c",
+    glow: "rgba(185,28,28,0.5)",
+    badge: "⚠️ ALTERNATE TIMELINE COLLAPSE",
+    events: [
+      ...RAW_MEMORIES.slice(0, 15), // Events 1 to 15 remain identical
+      {
+        id: 16,
+        phase: "collapse",
+        arc: "Arc XVI-Δ",
+        label: "The Ultimate Severance",
+        title: "The Almost Breakup Becomes Absolute",
+        subtitle: "The fabric ripped beyond repair",
+        description: "The second semester conflict was too jagged. My insistence on breaking up became an irreversible decision. There was no recovery mechanism left to hold us together.",
+        icon: Flame,
+        quote: "Gravity completely let go.",
+        isAltered: true
+      },
+      {
+        id: 17,
+        phase: "dystopian_end",
+        arc: "Arc XVII-Ω",
+        label: "Trauma Recovery Sequence",
+        title: "The Isolated Return Home",
+        subtitle: "No station farewells, just silent scars",
+        description: "Because the split was final, I skipped going to the railway station with you entirely. We travelled separate routes back to our hometowns for summer break. No gifts exchanged, no long hugs, no MoniVerse archive. Just a long, quiet vacation spent trying to recover from individual trauma.",
+        icon: XCircle,
+        quote: "Archival connection: Terminated.",
+        isAltered: true,
+        isTerminal: true
+      }
+    ]
+  }
 };

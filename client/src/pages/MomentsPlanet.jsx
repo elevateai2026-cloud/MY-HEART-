@@ -6,6 +6,7 @@ import {
   RefreshCw, Loader2,Download,
 } from "lucide-react";
 import { foldersApi, filesApi } from "../lib/api";
+import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer3";
 
 // ─── Colour palette cycling for new folders ───────────────
 const FOLDER_COLORS = [
@@ -380,7 +381,7 @@ const handleFileUpload = async (e) => {
 
   return (
     <div className="relative min-h-screen w-full bg-[#02000a] text-slate-100 overflow-hidden font-sans antialiased selection:bg-purple-500/40">
-
+     <GlobalMusicPlayer3 />
       {/* 🌌 Background */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-1/4 left-1/4 w-[45rem] h-[45rem] bg-gradient-to-tr from-purple-900/15 to-indigo-900/0 rounded-full blur-[140px] animate-pulse duration-[10s]" />

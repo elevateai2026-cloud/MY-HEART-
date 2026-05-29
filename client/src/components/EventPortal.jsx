@@ -1,265 +1,297 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Sparkles } from "lucide-react";
-import { PHASE_COLORS, PHASE_LABELS } from "../data/memoryArchive";
+import {
+  useMemo,
+  useState,
+  lazy,
+  Suspense,
+} from "react";
 
-// ── Floating star particles ───────────────────────────────────────────────────
-function StarField({ color }) {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {[...Array(30)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            width: Math.random() * 2 + 1,
-            height: Math.random() * 2 + 1,
-            top: `${Math.random() * 100}%`,
-            left: `${Math.random() * 100}%`,
-            background: i % 5 === 0 ? color : "rgba(255,255,255,0.4)",
-          }}
-          animate={{ opacity: [0.1, 0.8, 0.1], scale: [0.8, 1.2, 0.8] }}
-          transition={{
-            duration: 2 + Math.random() * 4,
-            delay: Math.random() * 5,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-    </div>
+import { AnimatePresence, motion } from "framer-motion";
+
+import { memoryArchive } from "../data/memoryArchive";
+import CinematicLoader from "../components/CinematicLoader";
+import GlobalMusicPlayer2 from "../musicplayer/GlobalMusicPlayer2";
+
+/* ──────────────────────────────────────────────
+   Lazy Loaded Heavy Components
+────────────────────────────────────────────── */
+const MultiverseCanvas = lazy(() =>
+  import("../components/MultiverseCanvas")
+);
+
+const EventPortal = lazy(() =>
+  import("../components/EventPortal")
+);
+
+export default function ParallelUniverse() {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  const [selectedId, setSelectedId] = useState(null);
+
+  /* ──────────────────────────────────────────────
+     Flatten All Timelines + Branches
+  ────────────────────────────────────────────── */
+  const timelines = useMemo(() => {
+    const result = [];
+
+    Object.values(memoryArchive).forEach((timeline) => {
+      // Push canon timeline directly
+      if (timeline.type === "single") {
+        result.push(timeline);
+      }
+
+      // Push branching timelines + branches
+      if (timeline.type === "branching") {
+        timeline.branches.forEach((branch) => {
+          result.push({
+            ...branch,
+
+            // inherit visuals from parent universe
+            parentId: timeline.id,
+            parentTitle: timeline.title,
+            glow: timeline.glow,
+            type: "branch",
+          });
+        });
+      }
+    });
+
+    return result;
+  }, []);
+
+  /* ──────────────────────────────────────────────
+     Active Selected Timeline
+  ────────────────────────────────────────────── */
+  const activeEvent = useMemo(() => {
+    return (
+      timelines.find(
+        (timeline) => timeline.id === selectedId
+      ) || null
+    );
+  }, [selectedId, timelines]);
+
+  /* ──────────────────────────────────────────────
+     Stable Floating Particles
+  ────────────────────────────────────────────── */
+  const floatingDots = useMemo(
+    () =>
+      [...Array(14)].map(() => ({
+        size: Math.random() * 2 + 0.8,
+        top: Math.random() * 100,
+        left: Math.random() * 100,
+        duration: 3 + Math.random() * 5,
+        delay: Math.random() * 4,
+      })),
+    []
   );
-}
-
-// ── Phase legend pill ─────────────────────────────────────────────────────────
-function PhasePill({ phase }) {
-  const color = PHASE_COLORS[phase] || "#a78bfa";
-  const label = PHASE_LABELS[phase] || phase;
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[8px] font-mono uppercase tracking-[0.2em]"
-      style={{ background: `${color}18`, color, border: `1px solid ${color}40` }}
-    >
-      <span
-        className="inline-block h-1.5 w-1.5 rounded-full"
-        style={{ background: color, boxShadow: `0 0 5px ${color}` }}
-      />
-      {label}
-    </span>
-  );
-}
-
-// ── Single arc card ───────────────────────────────────────────────────────────
-function ArcCard({ event, index, timelineColor, isDivergent, isUtopian }) {
-  const phaseColor = PHASE_COLORS[event.phase] || timelineColor;
-  const Icon = event.icon;
-  const showBadge = event.isDivergent === true;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30, x: -10 }}
-      animate={{ opacity: 1, y: 0, x: 0 }}
-      transition={{ delay: index * 0.045, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-colors duration-300 hover:border-white/[0.14] hover:bg-white/[0.04]"
-      style={showBadge ? { borderColor: `${phaseColor}30`, background: `${phaseColor}06` } : {}}
-    >
-      {/* Divergent badge */}
-      {showBadge && (
-        <div
-          className="absolute -top-2.5 right-4 flex items-center gap-1 rounded-full px-2 py-0.5 text-[8px] font-mono uppercase tracking-widest"
-          style={{ background: `${phaseColor}22`, color: phaseColor, border: `1px solid ${phaseColor}50` }}
-        >
-          <Sparkles size={8} />
-          {isUtopian ? "utopian" : "divergent"}
-        </div>
-      )}
+    <main className="relative h-screen w-screen overflow-hidden bg-[#020104] text-white">
 
-      {/* Left accent bar */}
-      <div
-        className="pointer-events-none absolute left-0 top-4 bottom-4 w-[2px] rounded-full opacity-60 transition-opacity group-hover:opacity-100"
-        style={{ background: `linear-gradient(to bottom, transparent, ${phaseColor}, transparent)` }}
-      />
+      <GlobalMusicPlayer2 />
 
-      {/* Glow dot on bar */}
-      <div
-        className="pointer-events-none absolute left-[-1px] top-1/2 h-2 w-2 -translate-y-1/2 -translate-x-1/2 rounded-full opacity-0 transition-opacity group-hover:opacity-100"
-        style={{ background: phaseColor, boxShadow: `0 0 12px ${phaseColor}` }}
-      />
+      {/* Background */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#170d30_0%,#07030f_50%,#010104_100%)]" />
 
-      <div className="flex items-start gap-5 pl-3">
-        {/* Icon */}
-        {Icon && (
-          <div
-            className="mt-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110"
-            style={{
-              background: `${phaseColor}18`,
-              border: `1px solid ${phaseColor}30`,
-              boxShadow: `0 0 0 0 ${phaseColor}00`,
-            }}
-          >
-            <Icon size={15} style={{ color: phaseColor }} />
-          </div>
-        )}
+      {/* Ambient Glow */}
+      <div className="pointer-events-none absolute left-[8%] top-[10%] h-[28vw] w-[28vw] rounded-full bg-fuchsia-600/10 blur-[120px]" />
 
-        <div className="flex-1 min-w-0">
-          {/* Arc + phase row */}
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em]" style={{ color: phaseColor }}>
-              {event.arc} — {event.label}
-            </span>
-            <PhasePill phase={event.phase} />
-          </div>
+      <div className="pointer-events-none absolute bottom-[5%] right-[10%] h-[30vw] w-[30vw] rounded-full bg-indigo-600/10 blur-[130px]" />
 
-          {/* Title */}
-          <h2 className="mb-1 text-xl font-light text-white">{event.title}</h2>
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-500/5 blur-[140px]" />
 
-          {/* Subtitle */}
-          <p className="mb-4 font-mono text-[9px] uppercase tracking-[0.28em] text-zinc-500">
-            {event.subtitle}
-          </p>
-
-          {/* Description */}
-          <p className="mb-4 text-sm leading-[1.85] text-zinc-300/90">{event.description}</p>
-
-          {/* Quote */}
-          <p className="font-serif text-[12px] italic leading-relaxed" style={{ color: `${phaseColor}99` }}>
-            "{event.quote}"
-          </p>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-// ── Phase legend bar ──────────────────────────────────────────────────────────
-function PhaseLegend({ events }) {
-  const phaseCount = {};
-  events.forEach((e) => { phaseCount[e.phase] = (phaseCount[e.phase] || 0) + 1; });
-  return (
-    <div className="flex flex-wrap gap-2">
-      {Object.entries(phaseCount).map(([phase, count]) => (
-        <span
-          key={phase}
-          className="flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[8px] uppercase tracking-[0.2em]"
-          style={{
-            background: `${PHASE_COLORS[phase] || "#a78bfa"}15`,
-            color: PHASE_COLORS[phase] || "#a78bfa",
-            border: `1px solid ${PHASE_COLORS[phase] || "#a78bfa"}30`,
-          }}
-        >
-          {PHASE_LABELS[phase] || phase}
-          <span className="opacity-60">×{count}</span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-// ── Main portal (for single-timeline view, used by Canon) ─────────────────────
-export default function EventPortal({ activeEvent, onClose }) {
-  if (!activeEvent) return null;
-
-  const events = activeEvent.events || [];
-  const divergentCount = events.filter((e) => e.isDivergent).length;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.35 }}
-      className="absolute inset-0 z-50 overflow-y-auto bg-[#030107]/95 backdrop-blur-2xl"
-      style={{ scrollbarWidth: "thin", scrollbarColor: `${activeEvent.color}40 transparent` }}
-    >
-      <StarField color={activeEvent.color} />
-
-      <div className="relative mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-16">
-
-        {/* ── Header ── */}
-        <motion.div
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-10 flex items-start justify-between gap-6"
-        >
-          <div>
-            <div className="mb-3 flex items-center gap-2">
-              <motion.span
-                className="h-2 w-2 rounded-full"
-                style={{ background: activeEvent.color }}
-                animate={{ boxShadow: [`0 0 6px ${activeEvent.color}`, `0 0 20px ${activeEvent.color}`, `0 0 6px ${activeEvent.color}`] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
-              <p className="font-mono text-[9px] uppercase tracking-[0.42em]" style={{ color: activeEvent.color }}>
-                Timeline Archive
-              </p>
-            </div>
-            <h1 className="mb-1 text-4xl font-thin text-white md:text-5xl">{activeEvent.title}</h1>
-            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">{activeEvent.subtitle}</p>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
-          >
-            <X size={16} />
-          </button>
-        </motion.div>
-
-        {/* ── Phase legend ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          className="mb-8 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4"
-        >
-          <p className="mb-3 font-mono text-[8px] uppercase tracking-[0.35em] text-zinc-500">
-            Emotional Phase Map — {events.length} Arc Fragments
-          </p>
-          <PhaseLegend events={events} />
-        </motion.div>
-
-        {/* ── Timeline arc ── */}
-        <div className="relative">
-          {/* Vertical connector line */}
-          <div
-            className="pointer-events-none absolute left-0 top-4 bottom-4 hidden w-px opacity-[0.08] md:block"
-            style={{ background: `linear-gradient(to bottom, transparent, ${activeEvent.color}, transparent)` }}
+      {/* Loader */}
+      <AnimatePresence mode="wait">
+        {!isLoaded && (
+          <CinematicLoader
+            onComplete={() => setIsLoaded(true)}
           />
+        )}
+      </AnimatePresence>
 
-          <div className="space-y-4 md:pl-6">
-            {events.map((event, idx) => (
-              <ArcCard
-                key={event.id}
-                event={event}
-                index={idx}
-                timelineColor={activeEvent.color}
-                isDivergent={event.isDivergent}
-                isUtopian={event.isUtopian}
+      {/* Main Experience */}
+      {isLoaded && (
+        <>
+          {/* WebGL Canvas */}
+          <Suspense
+            fallback={
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="h-10 w-10 animate-spin rounded-full border border-purple-500/20 border-t-fuchsia-400" />
+              </div>
+            }
+          >
+            <MultiverseCanvas
+              activeId={selectedId}
+              onNodeSelect={setSelectedId}
+              data={memoryArchive}
+            />
+          </Suspense>
+
+          {/* Top Left HUD */}
+          <header className="absolute left-5 top-5 z-40 md:left-8 md:top-8">
+
+            <motion.div
+              initial={{ opacity: 0, x: -18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: 1.1,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="pointer-events-none select-none"
+            >
+
+              <div className="inline-flex items-center gap-3 rounded-full border border-cyan-400/10 bg-black/30 px-5 py-3 backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
+
+                <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.9)]" />
+
+                <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-100">
+                  Time & Space Experiment Laboratory
+                </span>
+
+              </div>
+
+              <p className="mt-4 max-w-[320px] font-mono text-[10px] uppercase tracking-[0.16em] leading-relaxed text-cyan-100/40">
+                Exploring fractured timelines and emotional echoes
+                across parallel dimensions.
+              </p>
+
+            </motion.div>
+
+          </header>
+
+          {/* Top Right Panel */}
+          <motion.aside
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              delay: 0.45,
+              duration: 1,
+            }}
+            className="absolute right-5 top-5 z-40 hidden md:block"
+          >
+
+            <div className="w-[220px] rounded-2xl border border-white/[0.06] bg-black/30 p-4 backdrop-blur-2xl shadow-[0_0_30px_rgba(168,85,247,0.06)]">
+
+              <div className="mb-6 flex items-center justify-between">
+
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">
+                    Laboratory Status
+                  </p>
+
+                  <h3 className="mt-2 text-sm font-semibold text-white">
+                    Multiverse Monitoring
+                  </h3>
+                </div>
+
+                <div className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(74,222,128,0.9)]" />
+
+              </div>
+
+              <div className="space-y-5">
+
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                    Timeline Stability
+                  </p>
+
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/5">
+                    <div className="h-full w-[38%] rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-400" />
+                  </div>
+
+                  <p className="mt-2 text-xs text-fuchsia-300">
+                    Fragmented State Detected
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                    Accessible Timelines
+                  </p>
+
+                  <p className="mt-2 text-3xl font-light tracking-wide text-cyan-300">
+                    {timelines.length}
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+
+          </motion.aside>
+
+          {/* Bottom Hint */}
+          <AnimatePresence>
+            {!selectedId && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 15 }}
+                transition={{
+                  duration: 1.2,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="absolute bottom-8 left-1/2 z-30 w-[92%] max-w-lg -translate-x-1/2"
+              >
+
+                <div className="rounded-3xl border border-white/[0.06] bg-black/30 px-6 py-5 text-center backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
+
+                  <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.30em] text-fuchsia-400/70">
+                    Divergence Protocol
+                  </p>
+
+                  <p className="text-sm leading-relaxed text-zinc-400">
+                    Three universes. Same memories.
+                    Different emotional outcomes.
+                  </p>
+
+                </div>
+
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Event Portal */}
+          <AnimatePresence mode="wait">
+            {selectedId && activeEvent && (
+              <Suspense fallback={null}>
+                <EventPortal
+                  key={selectedId}
+                  activeEvent={activeEvent}
+                  onClose={() => setSelectedId(null)}
+                />
+              </Suspense>
+            )}
+          </AnimatePresence>
+
+          {/* Floating Dust */}
+          <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+
+            {floatingDots.map((dot, i) => (
+              <motion.div
+                key={i}
+                className="absolute rounded-full bg-white"
+                style={{
+                  width: `${dot.size}px`,
+                  height: `${dot.size}px`,
+                  top: `${dot.top}%`,
+                  left: `${dot.left}%`,
+                }}
+                animate={{
+                  opacity: [0.08, 0.8, 0.08],
+                  scale: [1, 1.6, 1],
+                }}
+                transition={{
+                  duration: dot.duration,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: dot.delay,
+                }}
               />
             ))}
+
           </div>
-        </div>
-
-        {/* ── Footer ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="mt-10 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 text-center"
-        >
-          {divergentCount > 0 && (
-            <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.3em]" style={{ color: `${activeEvent.color}60` }}>
-              {divergentCount} arc{divergentCount !== 1 ? "s" : ""} diverge from canon
-            </p>
-          )}
-          <p className="font-mono text-[8px] uppercase tracking-[0.35em]" style={{ color: `${activeEvent.color}80` }}>
-            {activeEvent.id === "canon" && "This is the real timeline. Every arc happened."}
-            {activeEvent.id?.startsWith("utopian") && "A universe where every orbit aligned perfectly."}
-            {activeEvent.id?.startsWith("dystopian") && "A universe where gravity was never strong enough."}
-          </p>
-        </motion.div>
-
-      </div>
-    </motion.div>
+        </>
+      )}
+    </main>
   );
 }

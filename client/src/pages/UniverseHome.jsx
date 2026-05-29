@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Compass, Mail, Image, Sparkles, Map, Star, Heart } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
-import GlobalMusicPlayer1 from "../components/GlobalMusicPlayer1";
+import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
 
 export default function UniverseHome() {
   const { slug } = useParams();

@@ -11,7 +11,7 @@ import {
   Heart,
   Moon,
 } from "lucide-react";
-import GlobalMusicPlayer from "../components/GlobalMusicPlayer";
+import GlobalMusicPlayer from "../musicplayer/GlobalMusicPlayer";
 
 export default function YearLogin() {
   const navigate = useNavigate();

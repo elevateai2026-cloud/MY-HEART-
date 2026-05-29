@@ -2,44 +2,61 @@ import React, { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function GlobalMusicPlayer() {
+export default function GlobalMusicPlayer2() {
   const audioRef = useRef(null);
+
   const [isMuted, setIsMuted] = useState(false);
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    const startMusic = () => {
-      if (!started && audioRef.current) {
-        audioRef.current.volume = 0.35;
+    const audio = audioRef.current;
 
-        audioRef.current
-          .play()
-          .then(() => {
-            setStarted(true);
-          })
-          .catch(() => {});
+    if (!audio) return;
+
+    audio.volume = 0.35;
+
+    // Try autoplay immediately
+    const attemptPlay = async () => {
+      try {
+        await audio.play();
+        setStarted(true);
+      } catch (err) {
+        // Browser blocked autoplay
+        console.log("Autoplay blocked");
       }
     };
 
-    window.addEventListener("click", startMusic);
+    attemptPlay();
+
+    // Backup: first interaction starts audio
+    const unlockAudio = async () => {
+      if (!started) {
+        try {
+          await audio.play();
+          setStarted(true);
+        } catch {}
+      }
+    };
+
+    window.addEventListener("pointerdown", unlockAudio, { once: true });
 
     return () => {
-      window.removeEventListener("click", startMusic);
+      window.removeEventListener("pointerdown", unlockAudio);
     };
   }, [started]);
 
   const toggleMute = () => {
     if (!audioRef.current) return;
 
-    audioRef.current.muted = !isMuted;
-    setIsMuted(!isMuted);
+    audioRef.current.muted = !audioRef.current.muted;
+    setIsMuted(audioRef.current.muted);
   };
 
   return (
     <>
       <audio
         ref={audioRef}
-        src="/music/moniverse-theme.mp3"
+        src="/music/cyberpunk.mp3"
         loop
         preload="auto"
       />

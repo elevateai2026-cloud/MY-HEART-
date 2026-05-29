@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import { Sparkles, Compass } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
-import GlobalMusicPlayer from "../components/GlobalMusicPlayer";
+import GlobalMusicPlayer from "../musicplayer/GlobalMusicPlayer";
 
 export default function LandingPage() {
   const { slug } = useParams();

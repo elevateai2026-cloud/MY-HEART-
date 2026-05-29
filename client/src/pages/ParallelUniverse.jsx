@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import { memoryArchive } from "../data/memoryArchive";
 import CinematicLoader from "../components/CinematicLoader";
-import GlobalMusicPlayer2 from "../components/GlobalMusicPlayer2";
+import GlobalMusicPlayer2 from "../musicplayer/GlobalMusicPlayer2";
 
 /* ──────────────────────────────────────────────
    Lazy Loaded Heavy Components

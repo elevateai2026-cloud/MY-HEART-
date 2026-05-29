@@ -46,7 +46,7 @@ export default function ParallelUniverse() {
   ────────────────────────────────────────────── */
   const floatingDots = useMemo(
     () =>
-      [...Array(14)].map(() => ({
+      [...Array(18)].map(() => ({
         size: Math.random() * 2 + 0.8,
         top: Math.random() * 100,
         left: Math.random() * 100,
@@ -127,8 +127,8 @@ export default function ParallelUniverse() {
               </div>
 
               <p className="mt-3 max-w-[270px] font-mono text-[8px] uppercase tracking-[0.22em] text-purple-300/45 leading-relaxed">
-                Parallel emotional timelines reconstructed
-                from unstable memory fragments.
+                Alternate emotional realities generated
+                from a single unstable love story.
               </p>
             </motion.div>
           </header>
@@ -158,7 +158,7 @@ export default function ParallelUniverse() {
                 </p>
 
                 <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-cyan-400/70">
-                  MEMORY UNIVERSES // {timelines.length}
+                  TIMELINE BRANCHES // {timelines.length}
                 </p>
 
                 <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-purple-400/60">
@@ -190,17 +190,18 @@ export default function ParallelUniverse() {
                     Divergence Protocol
                   </p>
 
-<p className="text-xs leading-relaxed text-zinc-400">
-  Three timelines reconstructed from
-  the same emotional history.
+                  <p className="text-xs leading-relaxed text-zinc-400">
+                    Five reconstructed timelines
+                    from the same emotional history.
 
-  <br />
-  <br />
+                    <br />
+                    <br />
 
-  One real.
-  One ideal.
-  One broken.
-</p>
+                    One real.
+                    One perfect.
+                    Three broken.
+                  </p>
+
                   <div className="mt-4 flex items-center gap-3 text-[9px] uppercase tracking-[0.22em] text-zinc-600">
 
                     <span>Observe</span>

@@ -113,7 +113,7 @@ const AccretionMaterial = shaderMaterial(
       vec3 finalColor = hot * glow * uIntensity;
 
       gl_FragColor =
-        vec4(finalColor, glow * 0.95);
+  vec4(finalColor * 1.6, glow);
     }
   `
 );
@@ -322,7 +322,7 @@ function PhotonRing({ color, radius, tilt }) {
   <meshBasicMaterial
   color={color}
   transparent
-  opacity={0.2}
+  opacity={0.65}
   blending={THREE.AdditiveBlending}
   depthWrite={false}
 />
@@ -545,7 +545,6 @@ function BlackHole({
 
         <meshBasicMaterial
   color="#000000"
-  depthWrite={false}
 />
       </mesh>
 
@@ -652,17 +651,24 @@ export default function MultiverseCanvas({
 
   return (
     <div className="absolute inset-0">
-
-      <Canvas
+<Canvas
   camera={{
     position: [0, 3, 16],
     fov: 50,
   }}
-  gl={{
-    antialias: true,
-    alpha: false,
-    toneMapping: THREE.ACESFilmicToneMapping,
-    outputColorSpace: THREE.SRGBColorSpace,
+  gl={(defaults) => {
+    defaults.antialias = true;
+    defaults.alpha = false;
+
+    defaults.toneMapping =
+      THREE.ACESFilmicToneMapping;
+
+    defaults.toneMappingExposure = 1.2;
+
+    defaults.outputColorSpace =
+      THREE.SRGBColorSpace;
+
+    return defaults;
   }}
   dpr={[1, 2]}
 >

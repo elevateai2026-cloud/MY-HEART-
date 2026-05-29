@@ -1,24 +1,19 @@
 import { Canvas, useFrame, extend } from "@react-three/fiber";
 import { Text, OrbitControls, shaderMaterial } from "@react-three/drei";
-import { useRef, useState, useMemo } from "react";
+import { useRef, useMemo } from "react";
 import * as THREE from "three";
 import SpaceDust from "./SpaceDust";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// FIX 1: shaderMaterial expects RAW values, NOT { value: x } objects
-// FIX 10: removed unused vPosition varying from lensing shaders
-// ─────────────────────────────────────────────────────────────────────────────
-
 // ACCRETION DISK SHADER — swirling plasma with doppler brightening
+// ─────────────────────────────────────────────────────────────────────────────
 const AccretionMaterial = shaderMaterial(
-  // uniforms — raw values only
   {
     uTime:      0,
     uColor:     new THREE.Color("#a855f7"),
     uSpeed:     1.0,
     uIntensity: 1.0,
   },
-  // vertex
   `
     varying vec2 vUv;
     void main() {
@@ -26,7 +21,6 @@ const AccretionMaterial = shaderMaterial(
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `,
-  // fragment
   `
     uniform float uTime;
     uniform vec3  uColor;
@@ -61,7 +55,6 @@ const AccretionMaterial = shaderMaterial(
       float innerCut = smoothstep(0.08, 0.18, r);
       float glow     = disk * innerCut * (0.55 + n * 0.8 + turbulence * 0.5);
 
-      // relativistic doppler brightening — approaching side glows hotter
       float doppler = smoothstep(-0.2, 1.0, cos(angle - uTime * 0.8));
       glow *= mix(0.65, 2.1, doppler);
 
@@ -78,8 +71,9 @@ const AccretionMaterial = shaderMaterial(
 );
 extend({ AccretionMaterial });
 
+// ─────────────────────────────────────────────────────────────────────────────
 // LENSING / SCHWARZSCHILD RIM SHADER
-// FIX 10: removed vPosition varying — declared but never read in fragment
+// ─────────────────────────────────────────────────────────────────────────────
 const LensingMaterial = shaderMaterial(
   {
     uTime:     0,
@@ -110,9 +104,7 @@ const LensingMaterial = shaderMaterial(
 extend({ LensingMaterial });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// GALAXY CLOUD — 3-arm spiral with differential rotation
-// FIX 6: positions.slice() on Float32Array returns plain Array which breaks
-//         bufferAttribute. Use Float32Array.from() for a proper typed copy.
+// GALAXY CLOUD
 // ─────────────────────────────────────────────────────────────────────────────
 function GalaxyCloud({ color, particleCount = 1400, radius = 3.6, speed = 0.05 }) {
   const ref = useRef();
@@ -157,7 +149,6 @@ function GalaxyCloud({ color, particleCount = 1400, radius = 3.6, speed = 0.05 }
     ref.current.geometry.attributes.position.needsUpdate = true;
   });
 
-  // FIX 6: Float32Array.from() preserves typed array, unlike .slice() on Float32Array
   const initialPositions = useMemo(() => Float32Array.from(positions), [positions]);
 
   return (
@@ -178,7 +169,7 @@ function GalaxyCloud({ color, particleCount = 1400, radius = 3.6, speed = 0.05 }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PHOTON RINGS — two pulsing tori just outside event horizon
+// PHOTON RINGS
 // ─────────────────────────────────────────────────────────────────────────────
 function PhotonRing({ color, radius = 0.72, tilt = 0.22 }) {
   const ref1 = useRef();
@@ -217,19 +208,15 @@ function PhotonRing({ color, radius = 0.72, tilt = 0.22 }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ACCRETION DISK STACK — 6 layered shader planes at different tilts
-// FIX 2: replaced refs array + single useFrame with per-disk component so each
-//         material ref is stable and uTime actually updates every frame.
-// FIX 7: second disk in original BlackHole had no ref so uTime never ticked.
-//         Now every disk updates uniformly through the AccretionDisk wrapper.
+// ACCRETION DISK STACK
 // ─────────────────────────────────────────────────────────────────────────────
-function AccretionDisk({ color, scale = 1, tilt = 0, rotY = 0, speed = 1.0, hovered = false }) {
+function AccretionDisk({ color, scale = 1, tilt = 0, rotY = 0, speed = 1.0, isActive }) {
   const matRef = useRef();
 
   useFrame((state) => {
     if (!matRef.current) return;
     matRef.current.uTime      = state.clock.getElapsedTime();
-    matRef.current.uIntensity = hovered ? 1.4 : 1.0;
+    matRef.current.uIntensity = isActive ? 1.6 : 1.0; // Intensifies only when opened
     matRef.current.uSpeed     = speed;
   });
 
@@ -248,8 +235,7 @@ function AccretionDisk({ color, scale = 1, tilt = 0, rotY = 0, speed = 1.0, hove
   );
 }
 
-function AccretionDiskStack({ color, hovered }) {
-  // 6 disks at progressively different tilts and scales
+function AccretionDiskStack({ color, isActive }) {
   const disks = [
     { scale: 1.00, tilt:  0.00, rotY: 0.00, speed: 1.00 },
     { scale: 1.12, tilt:  0.08, rotY: 0.15, speed: 1.08 },
@@ -262,14 +248,14 @@ function AccretionDiskStack({ color, hovered }) {
   return (
     <group>
       {disks.map((d, i) => (
-        <AccretionDisk key={i} color={color} hovered={hovered} {...d} />
+        <AccretionDisk key={i} color={color} isActive={isActive} {...d} />
       ))}
     </group>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// RELATIVISTIC JETS — polar particle beams
+// RELATIVISTIC JETS
 // ─────────────────────────────────────────────────────────────────────────────
 function RelativisticJet({ color, direction = 1 }) {
   const ref   = useRef();
@@ -309,9 +295,7 @@ function RelativisticJet({ color, direction = 1 }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// GRAVITATIONAL WAVE LINE — animated sine wave between two black holes
-// FIX 8: replaced <line> JSX (ambiguous, fails strict mode) with
-//         <primitive object={...}> using a real THREE.Line instance.
+// GRAVITATIONAL WAVE LINE
 // ─────────────────────────────────────────────────────────────────────────────
 function GravitationalWave({ from, to, color }) {
   const lineRef = useRef();
@@ -362,23 +346,20 @@ function GravitationalWave({ from, to, color }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// BLACK HOLE — assembles all components
-// FIX 3: removed EffectComposer / Bloom (package not in dependencies)
-// FIX 5: removed meshPhysicalMaterial transmission (requires special renderer)
+// BLACK HOLE — Assembled components with Hitbox fix
 // ─────────────────────────────────────────────────────────────────────────────
 function BlackHole({ timeline, position, isActive, onSelect }) {
-  const groupRef       = useRef();
-  const lensRef        = useRef();
-  const hoverStrength  = useRef(0);
-  const [hovered, setHovered] = useState(false);
+  const groupRef = useRef();
+  const lensRef  = useRef();
+  const intensityStrength = useRef(0);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
 
-    // smooth lerp for hover glow
-    hoverStrength.current = THREE.MathUtils.lerp(
-      hoverStrength.current,
-      hovered || isActive ? 1 : 0,
+    // Smoothly transitions intensity up ONLY if selected/active
+    intensityStrength.current = THREE.MathUtils.lerp(
+      intensityStrength.current,
+      isActive ? 1.0 : 0.0,
       0.05
     );
 
@@ -387,25 +368,19 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
     }
     if (lensRef.current) {
       lensRef.current.uTime     = t;
-      lensRef.current.uStrength = 1.0 + hoverStrength.current * 0.6;
+      lensRef.current.uStrength = 1.0 + intensityStrength.current * 0.8;
     }
   });
 
   return (
-    <group
-      ref={groupRef}
-      position={position}
-      onClick={() => onSelect(timeline.id)}
-      onPointerOver={() => { setHovered(true);  document.body.style.cursor = "pointer"; }}
-      onPointerOut={() =>  { setHovered(false); document.body.style.cursor = "default"; }}
-    >
+    <group ref={groupRef} position={position}>
       {/* Galaxy spiral arms */}
-      <GalaxyCloud color={timeline.color} speed={hovered ? 0.08 : 0.05} />
+      <GalaxyCloud color={timeline.color} speed={0.05} />
 
-      {/* 6-layer accretion disk stack — every disk updates uTime */}
-      <AccretionDiskStack color={timeline.color} hovered={hovered || isActive} />
+      {/* 6-layer accretion disk stack */}
+      <AccretionDiskStack color={timeline.color} isActive={isActive} />
 
-      {/* Event horizon — true black void, renders on top of disk */}
+      {/* Event horizon — true black void */}
       <mesh renderOrder={1}>
         <sphereGeometry args={[0.52, 96, 96]} />
         <meshBasicMaterial color="#000000" depthWrite />
@@ -430,6 +405,28 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
       {/* Polar jets */}
       <RelativisticJet color={timeline.color} direction={1}  />
       <RelativisticJet color={timeline.color} direction={-1} />
+
+      {/* FIXED: INVISIBLE INTERACTION HITBOX 
+        Using a completely static, simple sphere structure intercepts raycasting seamlessly.
+        It does not flicker when the shaders spin or move.
+      */}
+      <mesh
+        onClick={(e) => {
+          e.stopPropagation(); // Prevents click from traveling to elements behind it
+          onSelect(timeline.id);
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = "default";
+        }}
+      >
+        <sphereGeometry args={[1.5, 16, 16]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
 
       {/* Labels */}
       <Text
@@ -469,7 +466,7 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SCENE CONFIG
+// SCENE CONFIG & MAIN CANVAS EXPORT
 // ─────────────────────────────────────────────────────────────────────────────
 const POSITIONS = [
   [-6.2,  0.3,  0],
@@ -483,11 +480,6 @@ const WAVE_PAIRS = [
   [0, 2, "#ff4d6d"],
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
-// MAIN EXPORT
-// FIX 3: EffectComposer/Bloom removed — @react-three/postprocessing not installed
-// FIX 4: gl prop is a plain object, NOT a factory function
-// ─────────────────────────────────────────────────────────────────────────────
 export default function MultiverseCanvas({ activeId, onNodeSelect, data }) {
   const timelines = Object.values(data);
 

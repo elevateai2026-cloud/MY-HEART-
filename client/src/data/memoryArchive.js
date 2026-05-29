@@ -209,23 +209,34 @@ const FRACTURED_OVERRIDES = {
 export const memoryArchive = {
   canon: {
     id: "canon",
-    title: "Canon Timeline",
-    subtitle: "What actually happened",
-    color: "#a855f7",
-    glow: "rgba(168,85,247,0.45)",
-    events: RAW_MEMORIES,
-  },
-  radiant: {
-    id: "radiant",
+
+    // swapped from radiant
     title: "Radiant Timeline",
     subtitle: "If every moment was perfect",
+
     color: "#f6c453",
     glow: "rgba(246,196,83,0.4)",
+
     events: RAW_MEMORIES.map((m) => ({
       ...m,
-      description: RADIANT_OVERRIDES[m.id] ?? m.description,
+      description:
+        RADIANT_OVERRIDES[m.id] ?? m.description,
     })),
   },
+
+  radiant: {
+    id: "radiant",
+
+    // swapped from canon
+    title: "Canon Timeline",
+    subtitle: "What actually happened",
+
+    color: "#a855f7",
+    glow: "rgba(168,85,247,0.45)",
+
+    events: RAW_MEMORIES,
+  },
+
   fractured: {
     id: "fractured",
     title: "Fractured Timeline",

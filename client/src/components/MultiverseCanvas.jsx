@@ -452,15 +452,19 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
       </Text>
 
       <Text
-        position={[0, -3.35, 0]}
-        fontSize={0.11}
-        color="#ffffff"
-        anchorX="center"
-        fillOpacity={0.28}
-        letterSpacing={0.08}
-      >
-        {`${timeline.events.length} ARC FRAGMENTS`}
-      </Text>
+  position={[0, -3.35, 0]}
+  fontSize={0.11}
+  color="#ffffff"
+  anchorX="center"
+  fillOpacity={0.28}
+  letterSpacing={0.08}
+>
+  {
+    timeline.type === "single"
+      ? `${timeline.events.length} ARC FRAGMENTS`
+      : `${timeline.branches.length} TIMELINE BRANCHES`
+  }
+</Text>
     </group>
   );
 }
@@ -481,10 +485,10 @@ const WAVE_PAIRS = [
 ];
 
 export default function MultiverseCanvas({ activeId, onNodeSelect, data }) {
-  const timelines = [
-  data.radiant,
+const timelines = [
+  data.utopian,
   data.canon,
-  data.fractured,
+  data.dystopian,
 ];
 
   return (

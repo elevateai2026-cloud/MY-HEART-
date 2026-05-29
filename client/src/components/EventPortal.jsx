@@ -1,9 +1,36 @@
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, GitFork, Sparkles, AlertOctagon } from "lucide-react";
-import { PHASE_COLORS, PHASE_LABELS, memoryArchive } from "../data/memoryArchive";
+import { X, Sparkles } from "lucide-react";
+import { PHASE_COLORS, PHASE_LABELS } from "./memoryArchive";
 
-// ── Phase Pill Component ──────────────────────────────────────────────────────
+// ── Floating star particles ───────────────────────────────────────────────────
+function StarField({ color }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {[...Array(30)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute rounded-full"
+          style={{
+            width: Math.random() * 2 + 1,
+            height: Math.random() * 2 + 1,
+            top: `${Math.random() * 100}%`,
+            left: `${Math.random() * 100}%`,
+            background: i % 5 === 0 ? color : "rgba(255,255,255,0.4)",
+          }}
+          animate={{ opacity: [0.1, 0.8, 0.1], scale: [0.8, 1.2, 0.8] }}
+          transition={{
+            duration: 2 + Math.random() * 4,
+            delay: Math.random() * 5,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ── Phase legend pill ─────────────────────────────────────────────────────────
 function PhasePill({ phase }) {
   const color = PHASE_COLORS[phase] || "#a78bfa";
   const label = PHASE_LABELS[phase] || phase;
@@ -21,38 +48,52 @@ function PhasePill({ phase }) {
   );
 }
 
-// ── Arc Card Component ────────────────────────────────────────────────────────
-function ArcCard({ event, index, timelineColor }) {
+// ── Single arc card ───────────────────────────────────────────────────────────
+function ArcCard({ event, index, timelineColor, isDivergent, isUtopian }) {
   const phaseColor = PHASE_COLORS[event.phase] || timelineColor;
   const Icon = event.icon;
+  const showBadge = event.isDivergent === true;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.035, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className={`group relative rounded-2xl border p-6 transition-all duration-300 ${
-        event.isTerminal 
-          ? "border-red-500/30 bg-red-950/10 shadow-[0_0_25px_rgba(239,68,68,0.1)]"
-          : event.isAltered 
-            ? "border-emerald-500/20 bg-emerald-950/5" 
-            : "border-white/[0.07] bg-white/[0.025]"
-      } hover:bg-white/[0.04]`}
+      initial={{ opacity: 0, y: 30, x: -10 }}
+      animate={{ opacity: 1, y: 0, x: 0 }}
+      transition={{ delay: index * 0.045, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      className="group relative rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6 transition-colors duration-300 hover:border-white/[0.14] hover:bg-white/[0.04]"
+      style={showBadge ? { borderColor: `${phaseColor}30`, background: `${phaseColor}06` } : {}}
     >
-      {/* Dynamic left accent bar */}
+      {/* Divergent badge */}
+      {showBadge && (
+        <div
+          className="absolute -top-2.5 right-4 flex items-center gap-1 rounded-full px-2 py-0.5 text-[8px] font-mono uppercase tracking-widest"
+          style={{ background: `${phaseColor}22`, color: phaseColor, border: `1px solid ${phaseColor}50` }}
+        >
+          <Sparkles size={8} />
+          {isUtopian ? "utopian" : "divergent"}
+        </div>
+      )}
+
+      {/* Left accent bar */}
       <div
-        className="pointer-events-none absolute left-0 top-4 bottom-4 w-[2px] rounded-full opacity-75"
-        style={{ background: event.isTerminal ? "#ef4444" : phaseColor }}
+        className="pointer-events-none absolute left-0 top-4 bottom-4 w-[2px] rounded-full opacity-60 transition-opacity group-hover:opacity-100"
+        style={{ background: `linear-gradient(to bottom, transparent, ${phaseColor}, transparent)` }}
+      />
+
+      {/* Glow dot on bar */}
+      <div
+        className="pointer-events-none absolute left-[-1px] top-1/2 h-2 w-2 -translate-y-1/2 -translate-x-1/2 rounded-full opacity-0 transition-opacity group-hover:opacity-100"
+        style={{ background: phaseColor, boxShadow: `0 0 12px ${phaseColor}` }}
       />
 
       <div className="flex items-start gap-5 pl-3">
+        {/* Icon */}
         {Icon && (
           <div
-            className="mt-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl"
-            style={{ 
-              background: `${phaseColor}18`, 
-              border: `1px solid ${phaseColor}40`,
-              boxShadow: event.isAltered ? `0 0 10px ${phaseColor}30` : 'none'
+            className="mt-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110"
+            style={{
+              background: `${phaseColor}18`,
+              border: `1px solid ${phaseColor}30`,
+              boxShadow: `0 0 0 0 ${phaseColor}00`,
             }}
           >
             <Icon size={15} style={{ color: phaseColor }} />
@@ -60,35 +101,27 @@ function ArcCard({ event, index, timelineColor }) {
         )}
 
         <div className="flex-1 min-w-0">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[9px] uppercase tracking-[0.3em]" style={{ color: phaseColor }}>
-                {event.arc} — {event.label}
-              </span>
-              <PhasePill phase={event.phase} />
-            </div>
-
-            {/* Highlights flags */}
-            {event.isTerminal && (
-              <span className="rounded bg-red-500/20 px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-red-400 border border-red-500/40 animate-pulse">
-                🚫 TIMELINE TERMINATED
-              </span>
-            )}
-            {!event.isTerminal && event.isAltered && (
-              <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-emerald-400 border border-emerald-500/30">
-                ✨ RADIANT Realignment
-              </span>
-            )}
+          {/* Arc + phase row */}
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em]" style={{ color: phaseColor }}>
+              {event.arc} — {event.label}
+            </span>
+            <PhasePill phase={event.phase} />
           </div>
 
+          {/* Title */}
           <h2 className="mb-1 text-xl font-light text-white">{event.title}</h2>
+
+          {/* Subtitle */}
           <p className="mb-4 font-mono text-[9px] uppercase tracking-[0.28em] text-zinc-500">
             {event.subtitle}
           </p>
-          <p className="mb-4 text-sm leading-[1.85] text-zinc-300/90">
-            {event.description}
-          </p>
-          <p className="font-serif text-[12px] italic leading-relaxed" style={{ color: `${phaseColor}dd` }}>
+
+          {/* Description */}
+          <p className="mb-4 text-sm leading-[1.85] text-zinc-300/90">{event.description}</p>
+
+          {/* Quote */}
+          <p className="font-serif text-[12px] italic leading-relaxed" style={{ color: `${phaseColor}99` }}>
             "{event.quote}"
           </p>
         </div>
@@ -97,13 +130,10 @@ function ArcCard({ event, index, timelineColor }) {
   );
 }
 
-// ── Summary Bar Component ─────────────────────────────────────────────────────
+// ── Phase legend bar ──────────────────────────────────────────────────────────
 function PhaseLegend({ events }) {
   const phaseCount = {};
-  events.forEach((e) => {
-    phaseCount[e.phase] = (phaseCount[e.phase] || 0) + 1;
-  });
-
+  events.forEach((e) => { phaseCount[e.phase] = (phaseCount[e.phase] || 0) + 1; });
   return (
     <div className="flex flex-wrap gap-2">
       {Object.entries(phaseCount).map(([phase, count]) => (
@@ -124,17 +154,12 @@ function PhaseLegend({ events }) {
   );
 }
 
-// ── Main Event Portal ────────────────────────────────────────────────────────
-export default function EventPortal({ activeEvent: passedActiveEvent, onClose }) {
-  const [selectedDystopianBranch, setSelectedDystopianBranch] = useState("fractured_branch_1");
+// ── Main portal (for single-timeline view, used by Canon) ─────────────────────
+export default function EventPortal({ activeEvent, onClose }) {
+  if (!activeEvent) return null;
 
-  if (!passedActiveEvent) return null;
-
-  // Intercept the default object if user selected the Dystopian dimension
-  const isFracturedRoot = passedActiveEvent.id === "fractured";
-  const activeData = isFracturedRoot 
-    ? memoryArchive[selectedDystopianBranch] 
-    : passedActiveEvent;
+  const events = activeEvent.events || [];
+  const divergentCount = events.filter((e) => e.isDivergent).length;
 
   return (
     <motion.div
@@ -142,23 +167,12 @@ export default function EventPortal({ activeEvent: passedActiveEvent, onClose })
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.35 }}
-      className="absolute inset-0 z-50 overflow-y-auto bg-[#04020a]/98 backdrop-blur-3xl text-zinc-100"
-      style={{ scrollbarWidth: "thin", scrollbarColor: `${activeData.color}40 transparent` }}
+      className="absolute inset-0 z-50 overflow-y-auto bg-[#030107]/95 backdrop-blur-2xl"
+      style={{ scrollbarWidth: "thin", scrollbarColor: `${activeEvent.color}40 transparent` }}
     >
-      <div className="mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-16">
-        
-        {/* ── Universe HUD Display Banner ── */}
-        <div 
-          className="mb-8 rounded-xl p-3 border text-center text-[10px] font-mono tracking-[0.3em] uppercase transition-all duration-500"
-          style={{
-            borderColor: `${activeData.color}35`,
-            background: `${activeData.color}08`,
-            boxShadow: `0 0 20px ${activeData.color}10`,
-            color: activeData.color
-          }}
-        >
-          {activeData.badge}
-        </div>
+      <StarField color={activeEvent.color} />
+
+      <div className="relative mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-16">
 
         {/* ── Header ── */}
         <motion.div
@@ -169,123 +183,82 @@ export default function EventPortal({ activeEvent: passedActiveEvent, onClose })
         >
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span
-                className="h-2 w-2 rounded-full animate-ping"
-                style={{ background: activeData.color, boxShadow: `0 0 10px ${activeData.color}` }}
+              <motion.span
+                className="h-2 w-2 rounded-full"
+                style={{ background: activeEvent.color }}
+                animate={{ boxShadow: [`0 0 6px ${activeEvent.color}`, `0 0 20px ${activeEvent.color}`, `0 0 6px ${activeEvent.color}`] }}
+                transition={{ duration: 2, repeat: Infinity }}
               />
-              <p className="font-mono text-[9px] uppercase tracking-[0.42em]" style={{ color: activeData.color }}>
-                Quantum Paradox Monitoring Portal
+              <p className="font-mono text-[9px] uppercase tracking-[0.42em]" style={{ color: activeEvent.color }}>
+                Timeline Archive
               </p>
             </div>
-
-            <h1 className="mb-1 text-4xl font-extralight tracking-tight text-white md:text-5xl">
-              {activeData.title}
-            </h1>
-            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">
-              {activeData.subtitle}
-            </p>
+            <h1 className="mb-1 text-4xl font-thin text-white md:text-5xl">{activeEvent.title}</h1>
+            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">{activeEvent.subtitle}</p>
           </div>
 
           <button
             onClick={onClose}
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition-all hover:border-white/30 hover:text-white hover:scale-105"
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
           >
             <X size={16} />
           </button>
         </motion.div>
 
-        {/* ── Branching Selection Control Engine (Shows ONLY on Dystopian/Fractured timeline selection) ── */}
-        {isFracturedRoot && (
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="mb-8 p-5 rounded-2xl border border-red-500/20 bg-red-950/10 backdrop-blur-md"
-          >
-            <div className="flex items-center gap-2 mb-3 text-red-400 font-mono text-[10px] uppercase tracking-wider">
-              <GitFork size={14} />
-              <span>Select Dystopian Structural Split Point:</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <button
-                onClick={() => setSelectedDystopianBranch("fractured_branch_1")}
-                className={`px-3 py-2.5 rounded-xl border text-[10px] font-mono uppercase tracking-wider text-left transition-all ${
-                  selectedDystopianBranch === "fractured_branch_1"
-                    ? "border-red-500 bg-red-500/20 text-white shadow-[0_0_15px_rgba(239,68,68,0.2)]"
-                    : "border-white/5 bg-white/[0.02] text-zinc-400 hover:border-white/10"
-                }`}
-              >
-                1. Proposal Cry Ending
-              </button>
-              <button
-                onClick={() => setSelectedDystopianBranch("fractured_branch_2")}
-                className={`px-3 py-2.5 rounded-xl border text-[10px] font-mono uppercase tracking-wider text-left transition-all ${
-                  selectedDystopianBranch === "fractured_branch_2"
-                    ? "border-red-500 bg-red-500/20 text-white shadow-[0_0_15px_rgba(239,68,68,0.2)]"
-                    : "border-white/5 bg-white/[0.02] text-zinc-400 hover:border-white/10"
-                }`}
-              >
-                2. Unresponsive Block
-              </button>
-              <button
-                onClick={() => setSelectedDystopianBranch("fractured_branch_3")}
-                className={`px-3 py-2.5 rounded-xl border text-[10px] font-mono uppercase tracking-wider text-left transition-all ${
-                  selectedDystopianBranch === "fractured_branch_3"
-                    ? "border-red-500 bg-red-500/20 text-white shadow-[0_0_15px_rgba(239,68,68,0.2)]"
-                    : "border-white/5 bg-white/[0.02] text-zinc-400 hover:border-white/10"
-                }`}
-              >
-                3. Real Breakup Trauma
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* ── Active Phase Map Row ── */}
+        {/* ── Phase legend ── */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-          className="mb-8 rounded-2xl border border-white/[0.06] bg-white/[0.01] p-4"
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="mb-8 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4"
         >
           <p className="mb-3 font-mono text-[8px] uppercase tracking-[0.35em] text-zinc-500">
-            Active Emotional Spectrum — {activeData.events.length} Intact Dimension Fragments
+            Emotional Phase Map — {events.length} Arc Fragments
           </p>
-          <PhaseLegend events={activeData.events} />
+          <PhaseLegend events={events} />
         </motion.div>
 
-        {/* ── Rendered Connected Chronology Flow ── */}
+        {/* ── Timeline arc ── */}
         <div className="relative">
-          {/* Vertical central path vector line */}
+          {/* Vertical connector line */}
           <div
-            className="pointer-events-none absolute left-0 top-4 bottom-4 hidden w-px opacity-[0.12] md:block"
-            style={{ background: `linear-gradient(to bottom, transparent, ${activeData.color}, transparent)` }}
+            className="pointer-events-none absolute left-0 top-4 bottom-4 hidden w-px opacity-[0.08] md:block"
+            style={{ background: `linear-gradient(to bottom, transparent, ${activeEvent.color}, transparent)` }}
           />
 
-          <div className="space-y-6 md:pl-6">
-            {activeData.events.map((event, idx) => (
+          <div className="space-y-4 md:pl-6">
+            {events.map((event, idx) => (
               <ArcCard
-                key={`${activeData.id}-${event.id}`}
+                key={event.id}
                 event={event}
                 index={idx}
-                timelineColor={activeData.color}
+                timelineColor={activeEvent.color}
+                isDivergent={event.isDivergent}
+                isUtopian={event.isUtopian}
               />
             ))}
           </div>
         </div>
 
-        {/* ── Footer / Informative End Guard ── */}
+        {/* ── Footer ── */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-          className="mt-12 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 text-center"
+          transition={{ delay: 1.2 }}
+          className="mt-10 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 text-center"
         >
-          <p className="font-mono text-[9px] uppercase tracking-[0.35em]" style={{ color: `${activeData.color}cc` }}>
-            {activeData.id === "canon" && "🌌 Main timeline preserved. Flaws, recovery, and gravity are completely recorded."}
-            {activeData.id === "radiant" && "✨ Perfect synchronization universe. Reality stabilized without structural friction."}
-            {activeData.id.includes("fractured") && "⚠️ ALERT: Structural calculations confirm a permanent state of divergence here."}
+          {divergentCount > 0 && (
+            <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.3em]" style={{ color: `${activeEvent.color}60` }}>
+              {divergentCount} arc{divergentCount !== 1 ? "s" : ""} diverge from canon
+            </p>
+          )}
+          <p className="font-mono text-[8px] uppercase tracking-[0.35em]" style={{ color: `${activeEvent.color}80` }}>
+            {activeEvent.id === "canon" && "This is the real timeline. Every arc happened."}
+            {activeEvent.id?.startsWith("utopian") && "A universe where every orbit aligned perfectly."}
+            {activeEvent.id?.startsWith("dystopian") && "A universe where gravity was never strong enough."}
           </p>
         </motion.div>
+
       </div>
     </motion.div>
   );

@@ -566,7 +566,7 @@ export default function CinematicLoader({ onComplete }) {
             >
               <PhosphorGhost phase={phase}>
                 <GlitchText
-                  text="Every choice creates a universe."
+                  text="Every choice creates a Parallel universe."
                   phase={phase}
                 />
               </PhosphorGhost>

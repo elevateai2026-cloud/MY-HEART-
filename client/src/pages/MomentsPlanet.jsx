@@ -380,7 +380,7 @@ const handleFileUpload = async (e) => {
   // ════════════════════════════════════════════════════════
 
   return (
-    <div className="relative min-h-screen w-full bg-[#02000a] text-slate-100 overflow-hidden font-sans antialiased selection:bg-purple-500/40">
+    <div className="relative min-h-screen w-full bg-[#02000a] text-slate-100 overflow-x-hidden overflow-y-auto font-sans antialiased selection:bg-purple-500/40">
      <GlobalMusicPlayer3 />
       {/* 🌌 Background */}
       <div className="absolute inset-0 pointer-events-none z-0">

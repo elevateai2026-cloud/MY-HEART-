@@ -1,247 +1,191 @@
 import { motion } from "framer-motion";
 
+// 13-point perfectly synchronized timeline map
+const TIMES = [0, 0.2, 0.4, 0.5, 0.55, 0.6, 0.65, 0.75, 0.8, 0.85, 0.9, 0.95, 1];
+const DURATION = 5.5;
+
+// Reusable component to handle the Red/Cyan RGB splitting effect
+const GlitchLayer = ({ text, className, isCyan }) => {
+  const xOffset = isCyan
+    ? [0, 0, 0, 4, -6, 3, -5, 25, -30, 8, 0, 0, 0]
+    : [0, 0, 0, -4, 6, -3, 5, -25, 30, -8, 0, 0, 0];
+  const yOffset = isCyan
+    ? [0, 0, 0, -1, 2, -3, 1, -8, 6, -2, 0, 0, 0]
+    : [0, 0, 0, 1, -2, 3, -1, 8, -6, 2, 0, 0, 0];
+  const clipPaths = isCyan
+    ? [
+        "inset(0 0 0 0)", "inset(0 0 0 0)", "inset(0 0 0 0)",
+        "inset(60% 0 20% 0)", "inset(30% 0 10% 0)", "inset(10% 0 70% 0)",
+        "inset(40% 0 40% 0)", "inset(80% 0 10% 0)", "inset(5% 0 80% 0)",
+        "inset(50% 0 30% 0)", "inset(0 0 0 0)", "inset(0 0 0 0)", "inset(0 0 0 0)",
+      ]
+    : [
+        "inset(0 0 0 0)", "inset(0 0 0 0)", "inset(0 0 0 0)",
+        "inset(20% 0 60% 0)", "inset(10% 0 30% 0)", "inset(70% 0 10% 0)",
+        "inset(40% 0 40% 0)", "inset(10% 0 80% 0)", "inset(80% 0 5% 0)",
+        "inset(30% 0 50% 0)", "inset(0 0 0 0)", "inset(0 0 0 0)", "inset(0 0 0 0)",
+      ];
+
+  return (
+    <motion.span
+      animate={{
+        x: xOffset,
+        y: yOffset,
+        opacity: [0, 0, 0, 0.8, 0, 1, 0, 1, 1, 0.9, 0, 0, 0],
+        clipPath: clipPaths,
+      }}
+      transition={{ duration: DURATION, times: TIMES, ease: "linear" }}
+      className={`absolute left-0 top-0 z-20 mix-blend-screen pointer-events-none ${className}`}
+      aria-hidden="true"
+    >
+      {text}
+    </motion.span>
+  );
+};
+
 export default function CinematicLoader({ onComplete }) {
   return (
+    {/* 1. Root Wrapper: Handles the final CRT TV Turn-off collapse */}
     <motion.div
       exit={{ opacity: 0 }}
-      transition={{ duration: 1.6, ease: "easeInOut" }}
-      className="fixed inset-0 z-50 overflow-hidden bg-[#020104]"
+      onAnimationComplete={onComplete}
+      animate={{
+        backgroundColor: [
+          "#030107", "#030107", "#030107", "#030107",
+          "#030107", "#030107", "#030107", "#030107",
+          "#030107", "#030107", "#030107",
+          "#ffffff", // 0.95 phase: Blinding white line
+          "#000000", // 1.0 phase: Vanishes into darkness
+        ],
+        scaleY: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.005, 0], // Squashes vertically
+        scaleX: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],     // Shrinks horizontally to a dot
+      }}
+      transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden origin-center"
     >
-      {/* ──────────────────────────────────────────────
-         Background Fracture Pulses
-      ────────────────────────────────────────────── */}
-
+      {/* Subtle CRT Scanline Overlay during glitch */}
       <motion.div
-        animate={{
-          scale: [1, 1.4, 1.8],
-          opacity: [0.08, 0.18, 0],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeOut",
-        }}
-        className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fuchsia-600 blur-[140px]"
+        animate={{ opacity: [0, 0, 0, 0.15, 0.05, 0.2, 0.05, 0.4, 0.3, 0.1, 0, 0, 0] }}
+        transition={{ duration: DURATION, times: TIMES, ease: "linear" }}
+        className="pointer-events-none absolute inset-0 z-50 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.5)_50%)] bg-[length:100%_4px]"
       />
 
+      {/* 2. Inner Shaker: Handles the violent reality-breaking movement */}
       <motion.div
         animate={{
-          scale: [1, 1.3, 1.7],
-          opacity: [0.04, 0.12, 0],
+          x: [0, 0, 0, -8, 8, -4, 4, -35, 35, -15, 0, 0, 0],
+          y: [0, 0, 0, 4, -4, 8, -8, 25, -25, 10, 0, 0, 0],
+          skewX: [0, 0, 0, 0, 4, -4, 0, 30, -30, 15, 0, 0, 0],
+          filter: [
+            "brightness(1) contrast(1)", "brightness(1) contrast(1)", "brightness(1) contrast(1)",
+            "brightness(1.2) contrast(1.1)", "brightness(1) contrast(1)", "brightness(1.5) contrast(1.2)",
+            "brightness(1) contrast(1)", "brightness(2) contrast(1.5)", "brightness(0.8) contrast(1.5)",
+            "brightness(1.5) contrast(1.2)", "brightness(1) contrast(1)", "brightness(0) contrast(0)", "brightness(0) contrast(0)",
+          ]
         }}
-        transition={{
-          duration: 5,
-          repeat: Infinity,
-          ease: "easeOut",
-          delay: 1,
-        }}
-        className="absolute left-1/2 top-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500 blur-[180px]"
-      />
-
-      {/* ──────────────────────────────────────────────
-         Reality Fracture Lines
-      ────────────────────────────────────────────── */}
-
-      {[...Array(12)].map((_, i) => (
+        transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+        className="relative flex h-full w-full flex-col items-center justify-center"
+      >
+        {/* Ambient glow - Overloads and flashes during peak glitch */}
         <motion.div
-          key={i}
-          initial={{
-            opacity: 0,
-            scaleY: 0,
-          }}
           animate={{
-            opacity: [0, 0.18, 0],
-            scaleY: [0, 1, 1.4],
-            x: [0, Math.random() * 40 - 20],
+            scale: [1, 1, 1, 1.2, 0.8, 1.5, 0.5, 3, 0.2, 2, 1, 0, 0],
+            opacity: [0.1, 0.1, 0.1, 0.5, 0.1, 0.8, 0, 1, 1, 0.5, 0.1, 0, 0],
+            backgroundColor: [
+              "#7e22ce", "#7e22ce", "#7e22ce", "#ef4444", "#7e22ce", "#22d3ee",
+              "#7e22ce", "#ffffff", "#ef4444", "#7e22ce", "#7e22ce", "#000000", "#000000"
+            ]
           }}
-          transition={{
-            duration: 2.5 + Math.random() * 2,
-            repeat: Infinity,
-            delay: i * 0.2,
-            ease: "easeOut",
-          }}
-          className="absolute left-1/2 top-1/2 h-[120vh] w-px bg-gradient-to-b from-transparent via-fuchsia-400 to-transparent"
-          style={{
-            rotate: `${i * 15}deg`,
-          }}
-        />
-      ))}
-
-      {/* ──────────────────────────────────────────────
-         Floating Shards
-      ────────────────────────────────────────────── */}
-
-      {[...Array(24)].map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{
-            opacity: 0,
-            scale: 0,
-          }}
-          animate={{
-            opacity: [0, 0.7, 0],
-            y: [0, -120 - Math.random() * 200],
-            x: [0, Math.random() * 200 - 100],
-            rotate: [0, 180],
-            scale: [0.2, 1, 0],
-          }}
-          transition={{
-            duration: 3 + Math.random() * 2,
-            repeat: Infinity,
-            delay: Math.random() * 2,
-            ease: "easeOut",
-          }}
-          className="absolute left-1/2 top-1/2 h-[3px] w-[60px] rounded-full bg-gradient-to-r from-transparent via-cyan-300 to-transparent blur-[1px]"
-        />
-      ))}
-
-      {/* ──────────────────────────────────────────────
-         Scan Distortion Overlay
-      ────────────────────────────────────────────── */}
-
-      <motion.div
-        animate={{
-          opacity: [0.02, 0.05, 0.02],
-          y: ["-10%", "10%"],
-        }}
-        transition={{
-          duration: 0.18,
-          repeat: Infinity,
-          repeatType: "mirror",
-        }}
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(255,255,255,0.03)_50%,transparent_100%)]"
-      />
-
-      {/* ──────────────────────────────────────────────
-         Main Content
-      ────────────────────────────────────────────── */}
-
-      <div className="relative flex h-full flex-col items-center justify-center overflow-hidden px-6 text-center">
-
-        {/* Top System Text */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{
-            opacity: [0, 0.7, 0.7, 0],
-            letterSpacing: [
-              "0.4em",
-              "0.7em",
-              "0.7em",
-              "1em",
-            ],
-          }}
-          transition={{
-            duration: 6,
-            times: [0, 0.2, 0.8, 1],
-            ease: "easeInOut",
-          }}
-          className="mb-8 font-mono text-[9px] uppercase text-fuchsia-400/70"
-        >
-          MoniVerse • Time & Space Experiment Laboratory
-        </motion.p>
-
-        {/* Main Cinematic Text */}
-        <motion.h1
-          initial={{
-            opacity: 0,
-            scale: 0.9,
-          }}
-          animate={{
-            opacity: [0, 1, 1, 0],
-            scale: [0.92, 1, 1.02, 1.08],
-            letterSpacing: [
-              "0.18em",
-              "0.32em",
-              "0.32em",
-              "0.55em",
-            ],
-            filter: [
-              "blur(10px)",
-              "blur(0px)",
-              "blur(0px)",
-              "blur(6px)",
-            ],
-          }}
-          transition={{
-            duration: 6,
-            times: [0, 0.25, 0.75, 1],
-            ease: "easeInOut",
-          }}
-          onAnimationComplete={onComplete}
-          className="max-w-3xl font-serif text-xl font-light uppercase leading-relaxed text-white md:text-4xl"
-        >
-          Reality is splitting into parallel emotional timelines.
-        </motion.h1>
-
-        {/* Energy Line */}
-        <motion.div
-          initial={{
-            width: 0,
-            opacity: 0,
-          }}
-          animate={{
-            width: ["0%", "40%", "40%", "100%"],
-            opacity: [0, 0.8, 0.8, 0],
-          }}
-          transition={{
-            duration: 6,
-            times: [0, 0.3, 0.75, 1],
-            ease: "easeInOut",
-          }}
-          className="mt-10 h-px bg-gradient-to-r from-transparent via-fuchsia-400 to-transparent"
+          transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[100px]"
         />
 
-        {/* Bottom Status */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{
-            opacity: [0, 0.45, 0.45, 0],
-          }}
-          transition={{
-            duration: 6,
-            times: [0, 0.35, 0.8, 1],
-            ease: "easeInOut",
-          }}
-          className="mt-8 font-mono text-[9px] uppercase tracking-[0.35em] text-zinc-500"
-        >
-          Initializing dimensional reconstruction engine
-        </motion.p>
-      </div>
+        <div className="relative flex flex-col items-center gap-8 px-6 text-center">
+          
+          {/* Top micro-label */}
+          <motion.div
+            initial={{ opacity: 0, letterSpacing: "0.6em" }}
+            animate={{ 
+              opacity: [0, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0, 0], 
+              letterSpacing: ["0.6em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em", "0.8em"] 
+            }}
+            transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+            className="relative font-mono text-[9px] uppercase text-purple-400/60"
+          >
+            <span className="relative z-10 block">MoniVerse — Quantum Memory Observatory</span>
+            <GlitchLayer text="MoniVerse — Quantum Memory Observatory" className="text-red-500/80" />
+            <GlitchLayer text="MoniVerse — Quantum Memory Observatory" className="text-cyan-400/80" isCyan />
+          </motion.div>
 
-      {/* ──────────────────────────────────────────────
-         Cinematic Vignette
-      ────────────────────────────────────────────── */}
+          {/* Main tagline */}
+          <motion.div
+            initial={{ opacity: 0, letterSpacing: "0.15em" }}
+            animate={{ 
+              opacity: [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0], 
+              letterSpacing: ["0.15em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em", "0.38em"] 
+            }}
+            transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+            className="relative font-serif text-sm font-light uppercase text-zinc-200 md:text-base"
+          >
+            <span className="relative z-10 block">Every choice creates a universe.</span>
+            <GlitchLayer text="Every choice creates a universe." className="text-red-500" />
+            <GlitchLayer text="Every choice creates a universe." className="text-cyan-400" isCyan />
+          </motion.div>
 
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(0,0,0,0.7)_100%)]" />
+          {/* Expanding & glitching line */}
+          <motion.div
+            initial={{ opacity: 0, width: 0 }}
+            animate={{
+              opacity: [0, 0.5, 0.5, 1, 0.2, 1, 0, 1, 1, 1, 1, 0, 0],
+              width: ["0%", "45%", "45%", "50%", "30%", "60%", "20%", "100%", "0%", "80%", "45%", "45%", "0%"],
+              filter: [
+                "hue-rotate(0deg)", "hue-rotate(0deg)", "hue-rotate(0deg)", "hue-rotate(90deg)", "hue-rotate(0deg)", "hue-rotate(180deg)",
+                "hue-rotate(0deg)", "brightness(5) contrast(2)", "hue-rotate(-90deg)", "hue-rotate(0deg)", "brightness(1)", "brightness(1)", "brightness(0)"
+              ]
+            }}
+            transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+            className="h-px bg-gradient-to-r from-transparent via-purple-400 to-transparent"
+          />
 
-      {/* ──────────────────────────────────────────────
-         Corner Frame
-      ────────────────────────────────────────────── */}
+          {/* Bottom subtitle */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0, 0] }}
+            transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+            className="relative font-mono text-[8px] uppercase tracking-[0.3em] text-zinc-500"
+          >
+            <span className="relative z-10 block">Parallel emotional timelines · 20 arc fragments · 3 universes</span>
+            <GlitchLayer text="Parallel emotional timelines · 20 arc fragments · 3 universes" className="text-red-500/60" />
+            <GlitchLayer text="Parallel emotional timelines · 20 arc fragments · 3 universes" className="text-cyan-400/60" isCyan />
+          </motion.div>
 
-      {[
-        "top-6 left-6 border-t border-l",
-        "top-6 right-6 border-t border-r",
-        "bottom-6 left-6 border-b border-l",
-        "bottom-6 right-6 border-b border-r",
-      ].map((cls, i) => (
-        <motion.div
-          key={i}
-          initial={{
-            opacity: 0,
-            scale: 0.8,
-          }}
-          animate={{
-            opacity: [0, 0.25, 0.25, 0],
-            scale: [0.8, 1, 1, 1.08],
-          }}
-          transition={{
-            duration: 6,
-            times: [0, 0.2, 0.8, 1],
-            ease: "easeInOut",
-          }}
-          className={`absolute h-10 w-10 ${cls} border-fuchsia-500/30`}
-        />
-      ))}
+        </div>
+
+        {/* Corner brackets — glitching out of control */}
+        {[
+          "top-6 left-6 border-t border-l",
+          "top-6 right-6 border-t border-r",
+          "bottom-6 left-6 border-b border-l",
+          "bottom-6 right-6 border-b border-r",
+        ].map((cls, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{
+              opacity: [0, 0.25, 0.25, 0.8, 0.1, 0.9, 0.2, 1, 1, 0.8, 0.25, 0, 0],
+              scale:   [0.85, 1, 1, 1.1, 0.95, 1.15, 0.9, 1.3, 0.85, 1.1, 1, 1, 0],
+              borderColor: [
+                "rgba(168,85,247,0.3)", "rgba(168,85,247,0.3)", "rgba(168,85,247,0.3)",
+                "rgba(239,68,68,0.8)", "rgba(168,85,247,0.3)", "rgba(34,211,238,0.8)",
+                "rgba(168,85,247,0.3)", "rgba(255,255,255,1)", "rgba(239,68,68,1)",
+                "rgba(168,85,247,0.3)", "rgba(168,85,247,0.3)", "rgba(0,0,0,0)", "rgba(0,0,0,0)"
+              ]
+            }}
+            transition={{ duration: DURATION, times: TIMES, ease: "easeInOut" }}
+            className={`pointer-events-none absolute h-8 w-8 ${cls}`}
+          />
+        ))}
+      </motion.div>
     </motion.div>
   );
 }

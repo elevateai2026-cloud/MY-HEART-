@@ -145,7 +145,7 @@ export default function ParallelUniverse() {
             }}
             className="absolute right-5 top-5 z-40 hidden md:block"
           >
-           <div className="w-[280px] rounded-3xl border border-white/[0.06] bg-black/30 p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
+            <div className="w-[220px] rounded-3xl border border-white/[0.06] bg-black/30 p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
 
               {/* Header */}
               <div className="mb-6 flex items-center justify-between">

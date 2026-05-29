@@ -155,34 +155,33 @@ function PhaseLegend({ events }) {
   );
 }
 
-// ── Main portal (Handles both Single and Branching structures) ────────────────
+// ── Main portal (Handles both Single & Branching Universes inline) ───────────
 export default function EventPortal({ activeEvent, onClose }) {
   if (!activeEvent) return null;
 
   const isBranching = activeEvent.type === "branching";
-  
-  // Track active branch if the universe features branching timelines
-  const [activeBranchId, setActiveBranchId] = useState(
+
+  // State to manage selected sub-branch route inside multiverse categories
+  const [selectedBranchId, setSelectedBranchId] = useState(
     isBranching ? activeEvent.branches?.[0]?.id : null
   );
 
-  // Synchronize/reset active branch whenever switching parent universes
+  // Sync internal sub-branch index state when root active universe node switches
   useEffect(() => {
     if (isBranching && activeEvent.branches?.length > 0) {
-      setActiveBranchId(activeEvent.branches[0].id);
+      setSelectedBranchId(activeEvent.branches[0].id);
     } else {
-      setActiveBranchId(null);
+      setSelectedBranchId(null);
     }
   }, [activeEvent.id, isBranching]);
 
-  // Extract events and localized contextual data safely
+  // Compute values based on branch state
   const currentBranch = isBranching
-    ? (activeEvent.branches.find((b) => b.id === activeBranchId) || activeEvent.branches[0])
+    ? (activeEvent.branches.find((b) => b.id === selectedBranchId) || activeEvent.branches[0])
     : null;
 
   const events = isBranching ? (currentBranch?.events || []) : (activeEvent.events || []);
-  const displayColor = currentBranch?.color || activeEvent.color;
-  const displaySubtitle = currentBranch?.description || activeEvent.subtitle;
+  const currentThemeColor = isBranching ? (currentBranch?.color || activeEvent.color) : activeEvent.color;
   const divergentCount = events.filter((e) => e.isDivergent).length;
 
   return (
@@ -192,9 +191,9 @@ export default function EventPortal({ activeEvent, onClose }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.35 }}
       className="absolute inset-0 z-50 overflow-y-auto bg-[#030107]/95 backdrop-blur-2xl"
-      style={{ scrollbarWidth: "thin", scrollbarColor: `${displayColor}40 transparent` }}
+      style={{ scrollbarWidth: "thin", scrollbarColor: `${currentThemeColor}40 transparent` }}
     >
-      <StarField color={displayColor} />
+      <StarField color={currentThemeColor} />
 
       <div className="relative mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-16">
 
@@ -203,22 +202,22 @@ export default function EventPortal({ activeEvent, onClose }) {
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-10 flex items-start justify-between gap-6"
+          className="mb-8 flex items-start justify-between gap-6"
         >
           <div>
             <div className="mb-3 flex items-center gap-2">
               <motion.span
                 className="h-2 w-2 rounded-full"
-                style={{ background: displayColor }}
-                animate={{ boxShadow: [`0 0 6px ${displayColor}`, `0 0 20px ${displayColor}`, `0 0 6px ${displayColor}`] }}
+                style={{ background: currentThemeColor }}
+                animate={{ boxShadow: [`0 0 6px ${currentThemeColor}`, `0 0 20px ${currentThemeColor}`, `0 0 6px ${currentThemeColor}`] }}
                 transition={{ duration: 2, repeat: Infinity }}
               />
-              <p className="font-mono text-[9px] uppercase tracking-[0.42em]" style={{ color: displayColor }}>
-                Timeline Archive {isBranching && `// ${currentBranch?.label}`}
+              <p className="font-mono text-[9px] uppercase tracking-[0.42em]" style={{ color: currentThemeColor }}>
+                {isBranching ? "Branching Multiverse System" : "Timeline Archive"}
               </p>
             </div>
             <h1 className="mb-1 text-4xl font-thin text-white md:text-5xl">{activeEvent.title}</h1>
-            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">{displaySubtitle}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500">{activeEvent.subtitle}</p>
           </div>
 
           <button
@@ -229,44 +228,66 @@ export default function EventPortal({ activeEvent, onClose }) {
           </button>
         </motion.div>
 
-        {/* ── Branch Selector Interface (Dystopian / Utopian exclusive) ── */}
-        <AnimatePresence mode="wait">
-          {isBranching && (
-            <motion.div 
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="mb-6 flex flex-col gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.01] p-4"
-            >
-              <p className="font-mono text-[8px] uppercase tracking-[0.35em] text-zinc-500 flex items-center gap-1.5">
-                <GitBranch size={10} /> Select Universe Branch Path
-              </p>
-              <div className="flex flex-wrap gap-2 mt-1">
-                {activeEvent.branches.map((branch) => {
-                  const isSelected = branch.id === activeBranchId;
-                  return (
-                    <button
-                      key={branch.id}
-                      onClick={() => setActiveBranchId(branch.id)}
-                      className="relative rounded-xl px-3 py-2 text-left transition-all duration-200 border flex-1 min-w-[140px]"
-                      style={{
-                        background: isSelected ? `${branch.color}12` : "rgba(255,255,255,0.02)",
-                        borderColor: isSelected ? branch.color : "rgba(255,255,255,0.05)",
-                      }}
-                    >
-                      <div className="font-mono text-[9px] uppercase tracking-wider mb-0.5" style={{ color: isSelected ? branch.color : "#71717a" }}>
+        {/* ── Immersive Branch Selector Controls ── */}
+        {isBranching && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.5 }}
+            className="mb-6 rounded-2xl border border-white/[0.06] bg-white/[0.01] p-4"
+          >
+            <p className="mb-3 flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.35em] text-zinc-500">
+              <GitBranch size={10} style={{ color: currentThemeColor }} /> 
+              Select Alternative Convergence Path
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {activeEvent.branches.map((branch) => {
+                const isSelected = selectedBranchId === branch.id;
+                const branchColor = branch.color || activeEvent.color;
+                return (
+                  <button
+                    key={branch.id}
+                    onClick={() => setSelectedBranchId(branch.id)}
+                    className="group relative flex-1 min-w-[140px] rounded-xl border p-3 text-left transition-all duration-300 hover:bg-white/[0.02]"
+                    style={{
+                      borderColor: isSelected ? branchColor : "rgba(255,255,255,0.06)",
+                      background: isSelected ? `${branchColor}12` : "rgba(255,255,255,0.01)",
+                      boxShadow: isSelected ? `0 0 15px -4px ${branchColor}35` : "none",
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[8px] uppercase tracking-widest" style={{ color: isSelected ? branchColor : "#71717a" }}>
                         {branch.label}
-                      </div>
-                      <div className="text-xs font-light text-zinc-200 truncate max-w-[180px]">
-                        {branch.shortLabel}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                      </span>
+                      {isSelected && (
+                        <span className="h-1 w-1 rounded-full animate-pulse" style={{ background: branchColor, boxShadow: `0 0 6px ${branchColor}` }} />
+                      )}
+                    </div>
+                    <div className="mt-1 text-xs font-light text-zinc-200 group-hover:text-white transition-colors">
+                      {branch.shortLabel}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            
+            <AnimatePresence mode="wait">
+              {currentBranch && (
+                <motion.p
+                  key={currentBranch.id}
+                  initial={{ opacity: 0, x: -4 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 4 }}
+                  transition={{ duration: 0.25 }}
+                  className="mt-3.5 font-mono text-[10px] leading-relaxed text-zinc-400 border-t border-white/[0.04] pt-2.5"
+                >
+                  <span className="text-zinc-500 uppercase tracking-wider text-[9px] mr-1">Paradox Vector:</span> 
+                  {currentBranch.description}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        )}
 
         {/* ── Phase legend ── */}
         <motion.div
@@ -286,20 +307,22 @@ export default function EventPortal({ activeEvent, onClose }) {
           {/* Vertical connector line */}
           <div
             className="pointer-events-none absolute left-0 top-4 bottom-4 hidden w-px opacity-[0.08] md:block"
-            style={{ background: `linear-gradient(to bottom, transparent, ${displayColor}, transparent)` }}
+            style={{ background: `linear-gradient(to bottom, transparent, ${currentThemeColor}, transparent)` }}
           />
 
           <div className="space-y-4 md:pl-6">
-            {events.map((event, idx) => (
-              <ArcCard
-                key={`${event.id}-${activeBranchId || "canon"}`}
-                event={event}
-                index={idx}
-                timelineColor={displayColor}
-                isDivergent={event.isDivergent}
-                isUtopian={event.isUtopian}
-              />
-            ))}
+            <AnimatePresence mode="popLayout">
+              {events.map((event, idx) => (
+                <ArcCard
+                  key={`${currentBranch?.id || "single"}-${event.id}`}
+                  event={event}
+                  index={idx}
+                  timelineColor={currentThemeColor}
+                  isDivergent={event.isDivergent}
+                  isUtopian={event.isUtopian}
+                />
+              ))}
+            </AnimatePresence>
           </div>
         </div>
 
@@ -307,15 +330,15 @@ export default function EventPortal({ activeEvent, onClose }) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
+          transition={{ delay: 0.6 }}
           className="mt-10 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 text-center"
         >
           {divergentCount > 0 && (
-            <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.3em]" style={{ color: `${displayColor}60` }}>
+            <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.3em]" style={{ color: `${currentThemeColor}60` }}>
               {divergentCount} arc{divergentCount !== 1 ? "s" : ""} diverge from canon
             </p>
           )}
-          <p className="font-mono text-[8px] uppercase tracking-[0.35em]" style={{ color: `${displayColor}80` }}>
+          <p className="font-mono text-[8px] uppercase tracking-[0.35em]" style={{ color: `${currentThemeColor}80` }}>
             {activeEvent.id === "canon" && "This is the real timeline. Every arc happened."}
             {activeEvent.id?.startsWith("utopian") && "A universe where every orbit aligned perfectly."}
             {activeEvent.id?.startsWith("dystopian") && "A universe where gravity was never strong enough."}

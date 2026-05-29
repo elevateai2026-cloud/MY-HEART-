@@ -190,11 +190,17 @@ export default function ParallelUniverse() {
                     Divergence Protocol
                   </p>
 
-                  <p className="text-xs leading-relaxed text-zinc-400">
-                    Three universes. Same memories.
-                    Different emotional outcomes.
-                  </p>
+<p className="text-xs leading-relaxed text-zinc-400">
+  Three timelines reconstructed from
+  the same emotional history.
 
+  <br />
+  <br />
+
+  One real.
+  One ideal.
+  One broken.
+</p>
                   <div className="mt-4 flex items-center gap-3 text-[9px] uppercase tracking-[0.22em] text-zinc-600">
 
                     <span>Observe</span>

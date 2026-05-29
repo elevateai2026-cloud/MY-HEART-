@@ -3,500 +3,733 @@ import { Text, OrbitControls, shaderMaterial } from "@react-three/drei";
 import { useRef, useState, useMemo } from "react";
 import * as THREE from "three";
 import SpaceDust from "./SpaceDust";
-import { PHASE_COLORS } from "../data/memoryArchive";
+import { EffectComposer, Bloom } from "@react-three/postprocessing";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Accretion disk shader — hot swirling plasma ring around the black hole
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// ACCRETION SHADER
+// ─────────────────────────────────────────────────────────────
+
 const AccretionMaterial = shaderMaterial(
   {
-    uTime:  { value: 0 },
-    uColor: { value: new THREE.Color("#a855f7") },
-    uSpeed: { value: 1.0 },
+    uTime: 0,
+    uColor: new THREE.Color("#a855f7"),
+    uSpeed: 1,
+    uIntensity: 1,
   },
-  // vertex
+
   `
     varying vec2 vUv;
-    varying float vDist;
+
     void main() {
-      vUv  = uv;
-      vDist = length(position.xz);
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vUv = uv;
+      gl_Position = projectionMatrix *
+                    modelViewMatrix *
+                    vec4(position, 1.0);
     }
   `,
-  // fragment
+
   `
     uniform float uTime;
-    uniform vec3  uColor;
+    uniform vec3 uColor;
     uniform float uSpeed;
-    varying vec2  vUv;
-    varying float vDist;
+    uniform float uIntensity;
+
+    varying vec2 vUv;
 
     float hash(vec2 p) {
-      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+      return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123);
     }
 
     float noise(vec2 p) {
       vec2 i = floor(p);
       vec2 f = fract(p);
+
       f = f * f * (3.0 - 2.0 * f);
+
       float a = hash(i);
-      float b = hash(i + vec2(1.0, 0.0));
-      float c = hash(i + vec2(0.0, 1.0));
-      float d = hash(i + vec2(1.0, 1.0));
-      return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+      float b = hash(i + vec2(1.0,0.0));
+      float c = hash(i + vec2(0.0,1.0));
+      float d = hash(i + vec2(1.0,1.0));
+
+      return mix(
+        mix(a,b,f.x),
+        mix(c,d,f.x),
+        f.y
+      );
     }
 
     void main() {
-      // polar coords from center of disk
-      vec2 center = vec2(0.5);
-      vec2 delta  = vUv - center;
-      float r     = length(delta);
-      float angle = atan(delta.y, delta.x);
 
-      // swirl pattern
-      float swirl   = angle / (2.0 * 3.14159) + uTime * 0.18 * uSpeed + r * 2.8;
-      float streaks = noise(vec2(swirl * 6.0, r * 8.0 - uTime * 0.4 * uSpeed));
+      vec2 uv = vUv - 0.5;
 
-      // radial falloff — bright near inner edge, dark outer
-      float innerEdge = 0.18;
-      float outerEdge = 0.50;
-      float radial = 1.0 - smoothstep(innerEdge, outerEdge, r);
-      radial = pow(radial, 1.6);
+      float r = length(uv);
+      float angle = atan(uv.y, uv.x);
 
-      // mask out center void
-      float void_mask = smoothstep(0.13, 0.19, r);
+      float spin =
+        angle * 2.0 +
+        r * 8.0 -
+        uTime * 1.6 * uSpeed;
 
-      float glow = radial * (0.55 + 0.45 * streaks) * void_mask;
+      float n =
+        noise(vec2(
+          spin,
+          r * 12.0
+        ));
 
-      // color: inner = near-white hot, outer = tinted
-      vec3 hot  = mix(vec3(1.0, 0.95, 0.85), uColor * 2.2, smoothstep(0.14, 0.35, r));
-      vec3 col  = hot * glow;
+      float turbulence =
+        noise(vec2(
+          spin * 2.5,
+          r * 20.0
+        ));
 
-      gl_FragColor = vec4(col, glow * 0.88);
+      float disk =
+        smoothstep(0.52, 0.18, r);
+
+      float innerCut =
+        smoothstep(0.08, 0.18, r);
+
+      float glow =
+        disk *
+        innerCut *
+        (0.55 + n * 0.8 + turbulence * 0.5);
+
+      // relativistic doppler brightening
+      float doppler =
+        smoothstep(
+          -0.2,
+          1.0,
+          cos(angle - uTime * 0.8)
+        );
+
+      glow *= mix(0.65, 2.1, doppler);
+
+      vec3 hot =
+        mix(
+          vec3(1.0, 0.96, 0.85),
+          uColor * 2.5,
+          smoothstep(0.12, 0.45, r)
+        );
+
+      vec3 finalColor = hot * glow * uIntensity;
+
+      gl_FragColor =
+        vec4(finalColor, glow * 0.95);
     }
   `
 );
 
 extend({ AccretionMaterial });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Event-horizon lensing shader — the invisible sphere that distorts space
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// LENSING SHADER
+// ─────────────────────────────────────────────────────────────
+
 const LensingMaterial = shaderMaterial(
   {
-    uTime:  { value: 0 },
-    uColor: { value: new THREE.Color("#a855f7") },
+    uTime: 0,
+    uColor: new THREE.Color("#a855f7"),
+    uStrength: 1,
   },
+
   `
     varying vec3 vNormal;
-    varying vec3 vPosition;
-    void main() {
-      vNormal   = normalize(normalMatrix * normal);
-      vPosition = position;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  `
-    uniform float uTime;
-    uniform vec3  uColor;
-    varying vec3  vNormal;
 
     void main() {
-      float fresnel = pow(1.0 - abs(dot(vNormal, vec3(0.0,0.0,1.0))), 3.5);
-      float pulse   = 0.7 + 0.3 * sin(uTime * 1.2);
-      vec3  rim     = uColor * fresnel * pulse * 2.8;
-      gl_FragColor  = vec4(rim, fresnel * 0.75);
+      vNormal = normalize(normalMatrix * normal);
+
+      gl_Position =
+        projectionMatrix *
+        modelViewMatrix *
+        vec4(position, 1.0);
+    }
+  `,
+
+  `
+    uniform float uTime;
+    uniform vec3 uColor;
+    uniform float uStrength;
+
+    varying vec3 vNormal;
+
+    void main() {
+
+      float fresnel =
+        pow(
+          1.0 - abs(dot(vNormal, vec3(0.0,0.0,1.0))),
+          4.5
+        );
+
+      float pulse =
+        0.8 + sin(uTime * 1.5) * 0.2;
+
+      vec3 color =
+        uColor *
+        fresnel *
+        pulse *
+        3.5 *
+        uStrength;
+
+      gl_FragColor =
+        vec4(color, fresnel * 0.9);
     }
   `
 );
 
 extend({ LensingMaterial });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Galaxy-arm particle cloud orbiting each black hole
-// ─────────────────────────────────────────────────────────────────────────────
-function GalaxyCloud({ color, armCount = 3, particleCount = 900, radius = 3.2, speed = 0.06 }) {
-  const meshRef = useRef();
+// ─────────────────────────────────────────────────────────────
+// GALAXY CLOUD
+// ─────────────────────────────────────────────────────────────
+
+function GalaxyCloud({
+  color,
+  particleCount = 1400,
+  radius = 3.6,
+  speed = 0.05,
+}) {
+  const ref = useRef();
 
   const [positions, phases] = useMemo(() => {
-    const pos    = new Float32Array(particleCount * 3);
-    const ph     = new Float32Array(particleCount);
-    const armSpan = (Math.PI * 2) / armCount;
+    const pos = new Float32Array(particleCount * 3);
+    const ph = new Float32Array(particleCount);
 
     for (let i = 0; i < particleCount; i++) {
-      const arm      = Math.floor(Math.random() * armCount);
-      const t        = Math.random();                             // 0=center 1=edge
-      const r        = 0.55 + t * (radius - 0.55);
-      const armAngle = arm * armSpan + t * Math.PI * 1.4;        // spiral curl
-      const scatter  = (Math.random() - 0.5) * (0.35 + t * 0.5);
-      const angle    = armAngle + scatter;
 
-      pos[i * 3]     = Math.cos(angle) * r;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.22 * (1 - t * 0.6); // thin disk
-      pos[i * 3 + 2] = Math.sin(angle) * r;
-      ph[i]          = Math.random() * Math.PI * 2;
+      const t = Math.random();
+
+      const arm =
+        Math.floor(Math.random() * 3);
+
+      const armOffset =
+        (Math.PI * 2 / 3) * arm;
+
+      const r =
+        0.6 + t * radius;
+
+      const angle =
+        armOffset +
+        t * Math.PI * 2.2 +
+        (Math.random() - 0.5) * 0.55;
+
+      pos[i * 3] =
+        Math.cos(angle) * r;
+
+      pos[i * 3 + 1] =
+        (Math.random() - 0.5) *
+        0.18 *
+        (1.0 - t);
+
+      pos[i * 3 + 2] =
+        Math.sin(angle) * r;
+
+      ph[i] = Math.random() * Math.PI * 2;
     }
+
     return [pos, ph];
-  }, [particleCount, armCount, radius]);
+  }, [particleCount, radius]);
 
   useFrame((state) => {
-    const t   = state.clock.getElapsedTime();
-    const arr = meshRef.current.geometry.attributes.position.array;
-    for (let i = 0; i < particleCount; i++) {
-      const idx   = i * 3;
-      const x     = positions[idx];
-      const z     = positions[idx + 2];
-      const r     = Math.sqrt(x * x + z * z);
-      // differential rotation — inner arms rotate faster
-      const omega = speed / (r * 0.4 + 0.3);
-      const base  = Math.atan2(z, x);
-      const a     = base + t * omega;
-      arr[idx]     = Math.cos(a) * r;
-      arr[idx + 2] = Math.sin(a) * r;
-    }
-    meshRef.current.geometry.attributes.position.needsUpdate = true;
-  });
 
-  const col = new THREE.Color(color);
-
-  return (
-    <points ref={meshRef}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions.slice(), 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.045}
-        color={col}
-        transparent
-        opacity={0.55}
-        sizeAttenuation
-        depthWrite={false}
-      />
-    </points>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Gravitational jet — thin particle beam shooting from poles
-// ─────────────────────────────────────────────────────────────────────────────
-function RelativisticJet({ color, direction = 1 }) {
-  const meshRef = useRef();
-  const count   = 180;
-
-  const positions = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const t = i / count;
-      pos[i * 3]     = (Math.random() - 0.5) * 0.08 * (1 - t);
-      pos[i * 3 + 1] = direction * (0.5 + t * 2.8);
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 0.08 * (1 - t);
-    }
-    return pos;
-  }, [direction]);
-
-  useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    // gentle shimmer
-    meshRef.current.material.opacity = 0.25 + 0.15 * Math.sin(t * 2.1 + direction);
+
+    const arr =
+      ref.current.geometry.attributes.position.array;
+
+    for (let i = 0; i < particleCount; i++) {
+
+      const idx = i * 3;
+
+      const x = positions[idx];
+      const z = positions[idx + 2];
+
+      const r = Math.sqrt(x * x + z * z);
+
+      const omega =
+        speed / (r * 0.35 + 0.25);
+
+      const base =
+        Math.atan2(z, x);
+
+      const a =
+        base + t * omega;
+
+      const drift =
+        Math.sin(t * 0.25 + phases[i]) * 0.06;
+
+      arr[idx] =
+        Math.cos(a) * (r + drift);
+
+      arr[idx + 2] =
+        Math.sin(a) * (r + drift);
+
+      arr[idx + 1] =
+        Math.sin(t * 0.4 + phases[i]) * 0.03;
+    }
+
+    ref.current.geometry.attributes.position.needsUpdate = true;
   });
 
   return (
-    <points ref={meshRef}>
+    <points ref={ref}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        <bufferAttribute
+          attach="attributes-position"
+          args={[positions.slice(), 3]}
+        />
       </bufferGeometry>
+
       <pointsMaterial
-        size={0.055}
-        color={new THREE.Color(color)}
+        color={color}
+        size={0.04}
         transparent
-        opacity={0.3}
-        sizeAttenuation
+        opacity={0.6}
         depthWrite={false}
+        sizeAttenuation
       />
     </points>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Photon ring — thin bright ring just outside event horizon
-// ─────────────────────────────────────────────────────────────────────────────
-function PhotonRing({ color, radius = 0.68, tilt = 0 }) {
-  const ref  = useRef();
+// ─────────────────────────────────────────────────────────────
+// PHOTON RINGS
+// ─────────────────────────────────────────────────────────────
+
+function PhotonRing({ color, radius, tilt }) {
+
+  const ref1 = useRef();
   const ref2 = useRef();
 
   useFrame((state) => {
+
     const t = state.clock.getElapsedTime();
-    if (ref.current)  ref.current.material.opacity  = 0.55 + 0.3 * Math.sin(t * 1.8);
-    if (ref2.current) ref2.current.material.opacity = 0.2  + 0.15 * Math.sin(t * 2.3 + 1);
+
+    ref1.current.rotation.z = t * 0.14;
+    ref2.current.rotation.z = -t * 0.08;
+
+    ref1.current.material.opacity =
+      0.6 + Math.sin(t * 2.0) * 0.15;
+
+    ref2.current.material.opacity =
+      0.2 + Math.sin(t * 1.5) * 0.08;
   });
 
   return (
     <group rotation={[tilt, 0, 0]}>
-      {/* main photon ring */}
-      <mesh ref={ref}>
-        <torusGeometry args={[radius, 0.022, 24, 140]} />
-        <meshBasicMaterial color={color} transparent opacity={0.7} />
+
+      <mesh ref={ref1}>
+        <torusGeometry args={[radius, 0.025, 32, 220]} />
+
+  <meshBasicMaterial
+  color={color}
+  transparent
+  opacity={0.2}
+  blending={THREE.AdditiveBlending}
+  depthWrite={false}
+/>
       </mesh>
-      {/* secondary ghost ring slightly larger */}
-      <mesh ref={ref2} rotation={[0.25, 0, 0]}>
-        <torusGeometry args={[radius * 1.18, 0.01, 16, 120]} />
-        <meshBasicMaterial color={color} transparent opacity={0.25} />
+
+      <mesh ref={ref2}>
+        <torusGeometry args={[radius * 1.15, 0.008, 16, 180]} />
+
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={0.2}
+        />
       </mesh>
+
     </group>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Single Black Hole + Galaxy
-// ─────────────────────────────────────────────────────────────────────────────
-function BlackHole({ timeline, position, isActive, onSelect }) {
-  const accretionRef = useRef();
-  const lensingRef   = useRef();
-  const groupRef     = useRef();
-  const [hovered, setHovered] = useState(false);
+// ─────────────────────────────────────────────────────────────
+// ACCRETION DISK STACK
+// ─────────────────────────────────────────────────────────────
+
+function AccretionDiskStack({ color, hovered }) {
+
+  const refs = useRef([]);
 
   useFrame((state) => {
+
     const t = state.clock.getElapsedTime();
-    if (accretionRef.current) accretionRef.current.uTime = t;
-    if (lensingRef.current)   lensingRef.current.uTime   = t;
-    if (groupRef.current) {
-      // very gentle whole-group float
-      groupRef.current.position.y = position[1] + Math.sin(t * 0.28 + position[0]) * 0.08;
-    }
+
+    refs.current.forEach((mat, i) => {
+
+      if (!mat) return;
+
+      mat.uTime = t;
+
+      mat.uIntensity =
+        hovered ? 1.4 : 1.0;
+
+      mat.uSpeed =
+        1.0 + i * 0.08;
+    });
   });
 
-  const scale = isActive ? 1.14 : hovered ? 1.07 : 1;
+  return (
+    <group>
+
+      {[...Array(6)].map((_, i) => {
+
+        const scale = 1 + i * 0.12;
+        const tilt = (i - 3) * 0.08;
+
+        return (
+          <mesh
+            key={i}
+            rotation={[Math.PI / 2 + tilt, i * 0.15, 0]}
+            scale={[scale, scale, scale]}
+          >
+            <planeGeometry args={[2.8, 2.8, 1, 1]} />
+
+            <accretionMaterial
+              ref={(el) => refs.current[i] = el}
+              uColor={new THREE.Color(color)}
+              transparent
+              side={THREE.DoubleSide}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+        );
+      })}
+
+    </group>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// RELATIVISTIC JETS
+// ─────────────────────────────────────────────────────────────
+
+function RelativisticJet({ color, direction }) {
+
+  const ref = useRef();
+
+  const count = 220;
+
+  const positions = useMemo(() => {
+
+    const pos = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+
+      const t = i / count;
+
+      pos[i * 3] =
+        (Math.random() - 0.5) *
+        0.12 *
+        (1.0 - t);
+
+      pos[i * 3 + 1] =
+        direction * (0.6 + t * 3.8);
+
+      pos[i * 3 + 2] =
+        (Math.random() - 0.5) *
+        0.12 *
+        (1.0 - t);
+    }
+
+    return pos;
+
+  }, [direction]);
+
+  useFrame((state) => {
+
+    const t = state.clock.getElapsedTime();
+
+    ref.current.material.opacity =
+      0.15 + Math.sin(t * 2.5) * 0.08;
+  });
+
+  return (
+    <points ref={ref}>
+
+      <bufferGeometry>
+      <bufferAttribute
+  attach="attributes-position"
+  args={[positions, 3]}
+/>
+      </bufferGeometry>
+
+      <pointsMaterial
+        size={0.05}
+        color={color}
+        transparent
+        opacity={0.22}
+        depthWrite={false}
+      />
+
+    </points>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// BLACK HOLE
+// ─────────────────────────────────────────────────────────────
+
+function BlackHole({
+  timeline,
+  position,
+  isActive,
+  onSelect,
+}) {
+
+  const groupRef = useRef();
+
+  const lensRef = useRef();
+
+  const [hovered, setHovered] =
+    useState(false);
+
+  const hoverStrength = useRef(0);
+
+  useFrame((state) => {
+
+    const t = state.clock.getElapsedTime();
+
+    hoverStrength.current =
+      THREE.MathUtils.lerp(
+        hoverStrength.current,
+        hovered || isActive ? 1 : 0,
+        0.05
+      );
+
+    if (groupRef.current) {
+
+      groupRef.current.position.y =
+        position[1] +
+        Math.sin(t * 0.25 + position[0]) * 0.08;
+    }
+
+    if (lensRef.current) {
+
+      lensRef.current.uTime = t;
+
+      lensRef.current.uStrength =
+        1 + hoverStrength.current * 0.6;
+    }
+  });
 
   return (
     <group
       ref={groupRef}
       position={position}
-      scale={[scale, scale, scale]}
       onClick={() => onSelect(timeline.id)}
-      onPointerOver={() => { setHovered(true);  document.body.style.cursor = "pointer"; }}
-      onPointerOut={() =>  { setHovered(false); document.body.style.cursor = "default"; }}
+      onPointerOver={() => {
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "default";
+      }}
     >
-      {/* Galaxy spiral arms */}
+
       <GalaxyCloud
         color={timeline.color}
-        armCount={3}
-        particleCount={1000}
-        radius={3.4}
-        speed={hovered ? 0.09 : 0.055}
+        speed={hovered ? 0.08 : 0.05}
       />
 
-      {/* Accretion disk — tilted ring of glowing plasma */}
-      <mesh rotation={[Math.PI / 2.2, 0, 0]}>
-        <planeGeometry args={[2.6, 2.6, 1, 1]} />
-        <accretionMaterial
-          ref={accretionRef}
-          uColor={new THREE.Color(timeline.color)}
-          uSpeed={1.0}
-          transparent
-          side={THREE.DoubleSide}
-          depthWrite={false}
-        />
-      </mesh>
+      <AccretionDiskStack
+        color={timeline.color}
+        hovered={hovered || isActive}
+      />
 
-      {/* Second thinner disk at different tilt for depth */}
-      <mesh rotation={[Math.PI / 2.2 + 0.45, 0.6, 0]}>
-        <planeGeometry args={[2.0, 2.0, 1, 1]} />
-        <accretionMaterial
-          uColor={new THREE.Color(timeline.color)}
-          uSpeed={0.7}
-          transparent
-          side={THREE.DoubleSide}
-          depthWrite={false}
-        />
-      </mesh>
+      {/* Event Horizon */}
 
-      {/* Event horizon — true void sphere */}
       <mesh>
-        <sphereGeometry args={[0.5, 48, 48]} />
-        <meshBasicMaterial color="#000000" />
+        <sphereGeometry args={[0.52, 96, 96]} />
+
+        <meshBasicMaterial
+  color="#000000"
+  depthWrite={false}
+/>
       </mesh>
 
-      {/* Lensing glow / Schwarzschild rim */}
-      <mesh>
-        <sphereGeometry args={[0.52, 48, 48]} />
+      {/* Lensing Shell */}
+
+      <mesh scale={[1.25, 1.25, 1.25]}>
+
+        <sphereGeometry args={[0.62, 96, 96]} />
+
         <lensingMaterial
-          ref={lensingRef}
+          ref={lensRef}
           uColor={new THREE.Color(timeline.color)}
           transparent
           side={THREE.BackSide}
           depthWrite={false}
         />
+
       </mesh>
 
-      {/* Photon rings */}
-      <PhotonRing color={timeline.color} radius={0.68} tilt={0.18} />
-      <PhotonRing color={timeline.color} radius={0.58} tilt={-0.3} />
+      {/* Outer distortion haze */}
 
-      {/* Relativistic polar jets */}
-      <RelativisticJet color={timeline.color} direction={1}  />
-      <RelativisticJet color={timeline.color} direction={-1} />
+      <mesh scale={[1.9, 1.9, 1.9]}>
+
+        <sphereGeometry args={[0.6, 64, 64]} />
+
+        <meshPhysicalMaterial
+          transparent
+          opacity={0.03}
+          roughness={0}
+          transmission={1}
+          thickness={1}
+          depthWrite={false}
+          color={timeline.color}
+        />
+
+      </mesh>
+
+      <PhotonRing
+        color={timeline.color}
+        radius={0.72}
+        tilt={0.22}
+      />
+
+      <PhotonRing
+        color={timeline.color}
+        radius={0.58}
+        tilt={-0.32}
+      />
+
+      <RelativisticJet
+        color={timeline.color}
+        direction={1}
+      />
+
+      <RelativisticJet
+        color={timeline.color}
+        direction={-1}
+      />
 
       {/* Labels */}
+
       <Text
-        position={[0, -2.5, 0]}
+        position={[0, -2.7, 0]}
         fontSize={0.22}
         color="white"
         anchorX="center"
-        letterSpacing={0.06}
+        fillOpacity={0.9}
       >
         {timeline.title.toUpperCase()}
       </Text>
 
       <Text
-        position={[0, -2.85, 0]}
+        position={[0, -3.05, 0]}
         fontSize={0.15}
         color={timeline.color}
         anchorX="center"
-        letterSpacing={0.04}
-        fillOpacity={0.75}
+        fillOpacity={0.7}
       >
         {timeline.subtitle}
       </Text>
 
-      <Text
-        position={[0, -3.18, 0]}
-        fontSize={0.12}
-        color="#ffffff"
-        anchorX="center"
-        letterSpacing={0.08}
-        fillOpacity={0.3}
-      >
-        {timeline.events.length} ARC FRAGMENTS
-      </Text>
     </group>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Gravitational wave connection between black holes
-// ─────────────────────────────────────────────────────────────────────────────
-function GravitationalWave({ from, to, color }) {
-  const ref   = useRef();
-  const count = 60;
+// ─────────────────────────────────────────────────────────────
+// MAIN EXPORT
+// ─────────────────────────────────────────────────────────────
 
-  const basePositions = useMemo(() => {
-    const pts = [];
-    for (let i = 0; i <= count; i++) {
-      const t = i / count;
-      pts.push(new THREE.Vector3(
-        from[0] + (to[0] - from[0]) * t,
-        from[1] + (to[1] - from[1]) * t,
-        from[2] + (to[2] - from[2]) * t,
-      ));
-    }
-    return pts;
-  }, [from, to]);
-
-  useFrame((state) => {
-    const t   = state.clock.getElapsedTime();
-    const geo = ref.current.geometry;
-    const pos = geo.attributes.position.array;
-    const perp = new THREE.Vector3(
-      -(to[1] - from[1]), to[0] - from[0], 0
-    ).normalize();
-
-    for (let i = 0; i <= count; i++) {
-      const frac = i / count;
-      const wave = Math.sin(frac * Math.PI * 3.5 + t * 1.2) * 0.14 * Math.sin(frac * Math.PI);
-      const base = basePositions[i];
-      pos[i * 3]     = base.x + perp.x * wave;
-      pos[i * 3 + 1] = base.y + perp.y * wave;
-      pos[i * 3 + 2] = base.z;
-    }
-    geo.attributes.position.needsUpdate = true;
-    ref.current.material.opacity = 0.06 + 0.04 * Math.sin(t * 0.8);
-  });
-
-  const positions = new Float32Array((count + 1) * 3);
-  basePositions.forEach((p, i) => {
-    positions[i * 3]     = p.x;
-    positions[i * 3 + 1] = p.y;
-    positions[i * 3 + 2] = p.z;
-  });
-
-  return (
-    <line ref={ref}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} count={count + 1} />
-      </bufferGeometry>
-      <lineBasicMaterial color={color} transparent opacity={0.08} />
-    </line>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Scene positions & pairs
-// ─────────────────────────────────────────────────────────────────────────────
 const POSITIONS = [
-  [-6.2,  0.3, 0],
-  [ 0.0,  1.0, -1],
-  [ 6.2, -0.1, 0],
+  [-6.2, 0.3, 0],
+  [0, 1, -1],
+  [6.2, -0.1, 0],
 ];
 
-const WAVE_PAIRS = [
-  [0, 1, "#a855f7"],
-  [1, 2, "#f6c453"],
-  [0, 2, "#ff4d6d"],
-];
+export default function MultiverseCanvas({
+  activeId,
+  onNodeSelect,
+  data,
+}) {
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Main canvas export
-// ─────────────────────────────────────────────────────────────────────────────
-export default function MultiverseCanvas({ activeId, onNodeSelect, data }) {
-  const timelines = Object.values(data);
+  const timelines =
+    Object.values(data);
 
   return (
     <div className="absolute inset-0">
+
       <Canvas
-        camera={{ position: [0, 3, 16], fov: 50 }}
-        gl={{ antialias: true, alpha: false }}
-        dpr={[1, 2]}
-      >
-        <color attach="background" args={["#030107"]} />
+  camera={{
+    position: [0, 3, 16],
+    fov: 50,
+  }}
+  gl={{
+    antialias: true,
+    alpha: false,
+    toneMapping: THREE.ACESFilmicToneMapping,
+    outputColorSpace: THREE.SRGBColorSpace,
+  }}
+  dpr={[1, 2]}
+>
 
-        {/* scene lighting */}
-        <ambientLight intensity={0.15} />
-        <pointLight position={[ 0,  8, 6]} intensity={2.0} color="#c084fc" />
-        <pointLight position={[-9, -4, 4]} intensity={1.4} color="#818cf8" />
-        <pointLight position={[ 9, -3, 4]} intensity={1.2} color="#f6c453" />
-        <pointLight position={[ 0, -6, 3]} intensity={0.8} color="#ff4d6d" />
+  <color
+    attach="background"
+    args={["#020104"]}
+  />
 
-        {/* background star dust */}
-        <SpaceDust count={2800} />
+  <ambientLight intensity={0.12} />
 
-        {/* gravitational wave connectors */}
-        {WAVE_PAIRS.map(([a, b, col], i) => (
-          <GravitationalWave key={i} from={POSITIONS[a]} to={POSITIONS[b]} color={col} />
-        ))}
+  <pointLight
+    position={[0, 8, 6]}
+    intensity={2.5}
+    color="#c084fc"
+  />
 
-        {/* three black holes */}
-        {timelines.map((tl, i) => (
-          <BlackHole
-            key={tl.id}
-            timeline={tl}
-            position={POSITIONS[i]}
-            isActive={activeId === tl.id}
-            onSelect={onNodeSelect}
-          />
-        ))}
+  <pointLight
+    position={[-9, -4, 4]}
+    intensity={1.5}
+    color="#818cf8"
+  />
 
-        <OrbitControls
-          enableZoom
-          enablePan={false}
-          minDistance={7}
-          maxDistance={26}
-          minPolarAngle={Math.PI / 5}
-          maxPolarAngle={Math.PI / 1.7}
-          autoRotate
-          autoRotateSpeed={0.22}
-        />
-      </Canvas>
+  <pointLight
+    position={[9, -3, 4]}
+    intensity={1.4}
+    color="#f6c453"
+  />
+
+  <SpaceDust count={3200} />
+
+  {timelines.map((tl, i) => (
+    <BlackHole
+      key={tl.id}
+      timeline={tl}
+      position={POSITIONS[i]}
+      isActive={activeId === tl.id}
+      onSelect={onNodeSelect}
+    />
+  ))}
+
+  {/* POST PROCESSING */}
+  <EffectComposer>
+
+ <Bloom
+  intensity={2.2}
+  luminanceThreshold={0.02}
+  luminanceSmoothing={0.9}
+  mipmapBlur
+/>
+
+  </EffectComposer>
+
+ <OrbitControls
+  enablePan={false}
+  enableZoom
+  enableDamping
+  dampingFactor={0.04}
+  minDistance={7}
+  maxDistance={26}
+  autoRotate
+  autoRotateSpeed={0.22}
+  minPolarAngle={Math.PI / 5}
+  maxPolarAngle={Math.PI / 1.7}
+/>
+
+</Canvas>
     </div>
   );
 }

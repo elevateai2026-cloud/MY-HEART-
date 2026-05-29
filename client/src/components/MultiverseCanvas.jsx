@@ -216,7 +216,7 @@ function AccretionDisk({ color, scale = 1, tilt = 0, rotY = 0, speed = 1.0, isAc
   useFrame((state) => {
     if (!matRef.current) return;
     matRef.current.uTime      = state.clock.getElapsedTime();
-    matRef.current.uIntensity = isActive ? 1.6 : 1.0;
+    matRef.current.uIntensity = isActive ? 1.6 : 1.0; // Intensifies only when opened
     matRef.current.uSpeed     = speed;
   });
 
@@ -356,6 +356,7 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
 
+    // Smoothly transitions intensity up ONLY if selected/active
     intensityStrength.current = THREE.MathUtils.lerp(
       intensityStrength.current,
       isActive ? 1.0 : 0.0,
@@ -373,14 +374,19 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
 
   return (
     <group ref={groupRef} position={position}>
+      {/* Galaxy spiral arms */}
       <GalaxyCloud color={timeline.color} speed={0.05} />
+
+      {/* 6-layer accretion disk stack */}
       <AccretionDiskStack color={timeline.color} isActive={isActive} />
 
+      {/* Event horizon — true black void */}
       <mesh renderOrder={1}>
         <sphereGeometry args={[0.52, 96, 96]} />
         <meshBasicMaterial color="#000000" depthWrite />
       </mesh>
 
+      {/* Schwarzschild lensing rim */}
       <mesh scale={[1.25, 1.25, 1.25]} renderOrder={2}>
         <sphereGeometry args={[0.62, 96, 96]} />
         <lensingMaterial
@@ -392,16 +398,21 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
         />
       </mesh>
 
+      {/* Photon rings */}
       <PhotonRing color={timeline.color} radius={0.72} tilt={0.22}  />
       <PhotonRing color={timeline.color} radius={0.58} tilt={-0.32} />
 
+      {/* Polar jets */}
       <RelativisticJet color={timeline.color} direction={1}  />
       <RelativisticJet color={timeline.color} direction={-1} />
 
-      {/* STATIC INTERACTION HITBOX */}
+      {/* FIXED: INVISIBLE INTERACTION HITBOX 
+        Using a completely static, simple sphere structure intercepts raycasting seamlessly.
+        It does not flicker when the shaders spin or move.
+      */}
       <mesh
         onClick={(e) => {
-          e.stopPropagation();
+          e.stopPropagation(); // Prevents click from traveling to elements behind it
           onSelect(timeline.id);
         }}
         onPointerOver={(e) => {
@@ -458,18 +469,20 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
 // SCENE CONFIG & MAIN CANVAS EXPORT
 // ─────────────────────────────────────────────────────────────────────────────
 const POSITIONS = [
-  [-6.2,  0.3,  0], // Index 0: Radiant Node Location
-  [ 0.0,  1.0, -1], // Index 1: Canon Node Location
-  [ 6.2, -0.1,  0], // Index 2: Aberrant Node Location
+  [-6.2,  0.3,  0],
+  [ 0.0,  1.0, -1],
+  [ 6.2, -0.1,  0],
 ];
 
 const WAVE_PAIRS = [
-  [0, 1, "#f6c453"], // Radiant to Canon Link
-  [1, 2, "#a855f7"], // Canon to Aberrant Link
-  [0, 2, "#ff4d6d"], // Radiant to Aberrant Base Link
+  [0, 1, "#a855f7"],
+  [1, 2, "#f6c453"],
+  [0, 2, "#ff4d6d"],
 ];
 
 export default function MultiverseCanvas({ activeId, onNodeSelect, data }) {
+  const timelines = Object.values(data);
+
   return (
     <div className="absolute inset-0">
       <Canvas
@@ -496,7 +509,7 @@ export default function MultiverseCanvas({ activeId, onNodeSelect, data }) {
           <GravitationalWave key={i} from={POSITIONS[a]} to={POSITIONS[b]} color={col} />
         ))}
 
-        {data.map((tl, i) => (
+        {timelines.map((tl, i) => (
           <BlackHole
             key={tl.id}
             timeline={tl}

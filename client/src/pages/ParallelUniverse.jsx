@@ -23,17 +23,16 @@ const EventPortal = lazy(() =>
 
 export default function ParallelUniverse() {
   const [isLoaded, setIsLoaded] = useState(false);
+
   const [selectedId, setSelectedId] = useState(null);
 
   /* ──────────────────────────────────────────────
-     Stable Timeline References (Positions Swapped)
+     Stable Timeline References
   ────────────────────────────────────────────── */
-  const timelines = useMemo(() => {
-    // Explicitly mapping keys to align with WebGL POSITIONS array
-    // Index 0: Radiant (Left) | Index 1: Canon (Center) | Index 2: Aberrant (Right)
-    const order = ["radiant", "canon", "aberrant"];
-    return order.map((key) => memoryArchive[key]).filter(Boolean);
-  }, []);
+  const timelines = useMemo(
+    () => Object.values(memoryArchive),
+    []
+  );
 
   const activeEvent = useMemo(
     () =>
@@ -61,17 +60,19 @@ export default function ParallelUniverse() {
     <main className="relative h-screen w-screen overflow-hidden bg-[#020104] text-white">
 
       {/* ──────────────────────────────────────────────
-          Background Layer
+         Background Layer
       ────────────────────────────────────────────── */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#170d30_0%,#07030f_50%,#010104_100%)]" />
 
       {/* Ambient Glow Orbs */}
       <div className="pointer-events-none absolute left-[8%] top-[10%] h-[28vw] w-[28vw] rounded-full bg-fuchsia-600/10 blur-[120px]" />
+
       <div className="pointer-events-none absolute bottom-[5%] right-[10%] h-[30vw] w-[30vw] rounded-full bg-indigo-600/10 blur-[130px]" />
+
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-500/5 blur-[140px]" />
 
       {/* ──────────────────────────────────────────────
-          Loader
+         Loader
       ────────────────────────────────────────────── */}
       <AnimatePresence mode="wait">
         {!isLoaded && (
@@ -82,12 +83,12 @@ export default function ParallelUniverse() {
       </AnimatePresence>
 
       {/* ──────────────────────────────────────────────
-          Main Experience
+         Main Experience
       ────────────────────────────────────────────── */}
       {isLoaded && (
         <>
           {/* ──────────────────────────────────────────────
-              WebGL Canvas
+             WebGL Canvas
           ────────────────────────────────────────────── */}
           <Suspense
             fallback={
@@ -99,12 +100,12 @@ export default function ParallelUniverse() {
             <MultiverseCanvas
               activeId={selectedId}
               onNodeSelect={setSelectedId}
-              data={timelines}
+              data={memoryArchive}
             />
           </Suspense>
 
           {/* ──────────────────────────────────────────────
-              Top Left HUD
+             Top Left HUD
           ────────────────────────────────────────────── */}
           <header className="absolute left-5 top-5 z-40 md:left-8 md:top-8">
             <motion.div
@@ -117,7 +118,9 @@ export default function ParallelUniverse() {
               className="pointer-events-none select-none"
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-purple-400/10 bg-white/[0.03] px-4 py-2 backdrop-blur-xl">
+
                 <span className="h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_rgba(217,70,239,0.8)]" />
+
                 <span className="font-mono text-[9px] uppercase tracking-[0.34em] text-zinc-200">
                   Quantum Memory Observatory
                 </span>
@@ -131,7 +134,7 @@ export default function ParallelUniverse() {
           </header>
 
           {/* ──────────────────────────────────────────────
-              Top Right System Panel
+             Top Right System Panel
           ────────────────────────────────────────────── */}
           <motion.aside
             initial={{ opacity: 0, y: -8 }}
@@ -143,25 +146,31 @@ export default function ParallelUniverse() {
             className="absolute right-5 top-5 z-40 hidden md:block"
           >
             <div className="rounded-2xl border border-white/[0.05] bg-white/[0.03] px-5 py-4 backdrop-blur-2xl">
+
               <div className="space-y-2 text-right">
+
                 <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-zinc-500">
                   SYS_LOC // SECTOR_884_OMEGA
                 </p>
+
                 <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-fuchsia-400/70">
                   TIMELINE STATUS // ACTIVE
                 </p>
+
                 <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-cyan-400/70">
                   MEMORY UNIVERSES // {timelines.length}
                 </p>
+
                 <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-purple-400/60">
                   STABILITY INDEX // FRAGMENTED
                 </p>
+
               </div>
             </div>
           </motion.aside>
 
           {/* ──────────────────────────────────────────────
-              Bottom Protocol Hint
+             Bottom Protocol Hint
           ────────────────────────────────────────────── */}
           <AnimatePresence>
             {!selectedId && (
@@ -176,19 +185,28 @@ export default function ParallelUniverse() {
                 className="absolute bottom-8 left-1/2 z-30 w-[92%] max-w-lg -translate-x-1/2"
               >
                 <div className="rounded-3xl border border-white/[0.05] bg-black/25 px-6 py-5 text-center backdrop-blur-2xl">
+
                   <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.32em] text-fuchsia-400/70">
                     Divergence Protocol
                   </p>
+
                   <p className="text-xs leading-relaxed text-zinc-400">
                     Three universes. Same memories.
                     Different emotional outcomes.
                   </p>
+
                   <div className="mt-4 flex items-center gap-3 text-[9px] uppercase tracking-[0.22em] text-zinc-600">
+
                     <span>Observe</span>
+
                     <div className="h-px flex-1 bg-white/10" />
+
                     <span>Select</span>
+
                     <div className="h-px flex-1 bg-white/10" />
+
                     <span>Expand</span>
+
                   </div>
                 </div>
               </motion.div>
@@ -196,7 +214,7 @@ export default function ParallelUniverse() {
           </AnimatePresence>
 
           {/* ──────────────────────────────────────────────
-              Timeline Portal Overlay
+             Timeline Portal Overlay
           ────────────────────────────────────────────── */}
           <AnimatePresence mode="wait">
             {selectedId && (
@@ -211,7 +229,7 @@ export default function ParallelUniverse() {
           </AnimatePresence>
 
           {/* ──────────────────────────────────────────────
-              Floating Atmospheric Dust
+             Floating Atmospheric Dust
           ────────────────────────────────────────────── */}
           <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
             {floatingDots.map((dot, i) => (

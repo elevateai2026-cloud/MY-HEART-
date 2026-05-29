@@ -13,16 +13,24 @@ import {
   Stars,
   Zap,
   CloudRain,
-  Anchor,
+  Navigation,
   Wind,
   Sunrise,
   Sunset,
-  Navigation,
+  Ghost,
+  Flame,
+  Hourglass,
+  Eclipse,
+  Brain,
+  ScrollText,
+  PenTool,
+  Telescope,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────
 // PHASE COLORS
 // ─────────────────────────────────────────────────────────────
+
 export const PHASE_COLORS = {
   beginning: "#818cf8",
   warm: "#f59e0b",
@@ -37,6 +45,10 @@ export const PHASE_COLORS = {
   drift: "#94a3b8",
   fracture: "#f87171",
   void: "#4b5563",
+  ego: "#dc2626",
+  silence: "#64748b",
+  honesty: "#22c55e",
+  creation: "#14b8a6",
 };
 
 export const PHASE_LABELS = {
@@ -53,11 +65,16 @@ export const PHASE_LABELS = {
   drift: "Drift",
   fracture: "Fracture",
   void: "Void",
+  ego: "Ego",
+  silence: "Silence",
+  honesty: "Honesty",
+  creation: "Creation",
 };
 
 // ─────────────────────────────────────────────────────────────
 // HELPERS
 // ─────────────────────────────────────────────────────────────
+
 const withMeta = (events, universeId) =>
   events.map((event, index) => ({
     ...event,
@@ -66,8 +83,20 @@ const withMeta = (events, universeId) =>
   }));
 
 // ─────────────────────────────────────────────────────────────
+// CRITICAL DIVERGENCE IDS
+// ─────────────────────────────────────────────────────────────
+
+export const CRITICAL_DIVERGENCES = [
+  1, // Hackathon signal
+  6, // Confession
+  8, // Block
+  16, // Almost breakup
+];
+
+// ─────────────────────────────────────────────────────────────
 // CANON UNIVERSE
 // ─────────────────────────────────────────────────────────────
+
 const RAW_CANON_EVENTS = [
   {
     id: 1,
@@ -75,12 +104,14 @@ const RAW_CANON_EVENTS = [
     arc: "Arc I",
     label: "The Signal",
     title: "The Instagram Approach",
-    subtitle: "a hackathon team that never happened",
+    subtitle: "a week-long hackathon that altered reality",
     description:
-      "I approached you for a hackathon team. The hackathon got cancelled, but somehow the conversation stayed. The project disappeared, the connection did not.",
+      "I approached you because of a week-long home-based data science hackathon with a few other members. At first the conversations were awkward and dry. I kept initiating anyway. Slowly, messages stopped feeling formal and started feeling personal.",
     icon: MessageCircle,
-    quote: "Some universes begin accidentally.",
+    quote: "Some universes begin because someone keeps texting first.",
+    criticalDivergence: true,
   },
+
   {
     id: 2,
     phase: "beginning",
@@ -89,10 +120,11 @@ const RAW_CANON_EVENTS = [
     title: "First Offline Meet",
     subtitle: "awkward, nervous, real",
     description:
-      "After first semester vacation, we came back to college and finally met. It was awkward in the cutest way, but slowly we started meeting, talking, sharing things, and showing each other our lives.",
+      "After semester break, we finally met offline. It was awkward in the most human way possible. But slowly we started roaming around campus together again and again until people began noticing there was something unusual about us.",
     icon: Compass,
-    quote: "Two strangers trying not to look nervous.",
+    quote: "Two strangers pretending not to orbit each other.",
   },
+
   {
     id: 3,
     phase: "warm",
@@ -101,10 +133,11 @@ const RAW_CANON_EVENTS = [
     title: "Secrets & Small Trust",
     subtitle: "pieces of life exchanged quietly",
     description:
-      "We shared stories, secrets, fears, and tiny pieces of ourselves. Somewhere between normal talks and random moments, trust started becoming its own little planet.",
+      "We started sharing fears, stories, routines, random thoughts, and vulnerable parts of ourselves. Somewhere between awkward conversations and repeated presence, trust formed its own gravity.",
     icon: Sparkles,
-    quote: "Some bonds form before they are named.",
+    quote: "Some bonds form before they are understood.",
   },
+
   {
     id: 4,
     phase: "warm",
@@ -113,10 +146,11 @@ const RAW_CANON_EVENTS = [
     title: "The Guard Incident",
     subtitle: "gravity forgot the rules",
     description:
-      "One day, in the flow of everything, we held hands and got caught by the guard. Somehow we escaped, but that moment stayed as one of our funniest little cosmic crimes.",
+      "One day we held hands and got caught by the guard. Somehow we escaped the situation, but the panic and laughter became one of those memories that permanently attached itself to us.",
     icon: ShieldAlert,
     quote: "Even the universe panicked for a second.",
   },
+
   {
     id: 5,
     phase: "warm",
@@ -125,187 +159,205 @@ const RAW_CANON_EVENTS = [
     title: "Company Garden & City Walks",
     subtitle: "exploring Prayagraj together",
     description:
-      "We decided Sundays would be for exploring places, because neither of us had properly explored Prayagraj. Company Garden became one of the first worlds we visited together.",
+      "We made Sundays ours. We explored places around Prayagraj because neither of us had truly explored the city before. Somewhere between roads, parks, tea stalls, and long walks, we became part of each other’s routine.",
     icon: Sun,
     quote: "We explored a city while discovering each other.",
   },
+
   {
     id: 6,
     phase: "collapse",
     arc: "Arc VI",
     label: "First Collapse",
     title: "The Confession",
-    subtitle: "when the universe went silent",
+    subtitle: "when the universe lost balance",
     description:
-      "One evening walk, I told you I liked you. But your answer broke something inside me. The rest of the way felt awkward, heavy, and almost silent. I came back nearly shattered.",
+      "One evening walk, I confessed that I liked you. You said you had once seen me as a brother and everything inside me collapsed instantly. The walk back felt painfully awkward. Later on WhatsApp, you said everything felt too sudden and that you needed time.",
     icon: Moon,
     quote: "For the first time, the stars dimmed.",
+    criticalDivergence: true,
   },
+
   {
     id: 7,
     phase: "distance",
     arc: "Arc VII",
     label: "Waiting Space",
-    title: "She Asked For Time",
+    title: "Time & Overthinking",
     subtitle: "hope survived quietly",
     description:
-      "Later, you messaged that you wanted time. I tried to give you that space. Things slowly returned to normal, but everything had changed underneath.",
+      "You asked for time. I tried to wait, but overthinking kept poisoning silence. Conversations returned slowly, but underneath everything was fear, uncertainty, and emotional imbalance.",
     icon: Orbit,
     quote: "Not every silence is an ending.",
   },
+
   {
     id: 8,
     phase: "collapse",
     arc: "Arc VIII",
     label: "Blackout",
     title: "The Block",
-    subtitle: "distance felt easier than uncertainty",
+    subtitle: "ego disguised as closure",
     description:
-      "After waiting and feeling too much, I decided to end it. I blocked you everywhere. It felt like shutting down an entire universe just to stop hearing its echoes.",
+      "After waiting and overthinking too much, I blocked you everywhere except LinkedIn. Ironically, LinkedIn only existed because I had once asked for your ID on Instagram long ago. A hidden emergency door created accidentally.",
     icon: CloudRain,
     quote: "A universe can collapse without making sound.",
+    criticalDivergence: true,
   },
+
   {
     id: 9,
     phase: "rebuild",
     arc: "Arc IX",
     label: "Emergency Signal",
     title: "The LinkedIn Message",
-    subtitle: "blocked universes find strange doors",
+    subtitle: "the universe found a loophole",
     description:
-      "You reached me through LinkedIn. You cried. You had bought me a keychain. You said I was full of lust and had no love because I could not wait. That message hit harder than anything.",
+      "One day I noticed your LinkedIn message. You cried. You said I lacked patience and confused fear with love. You had bought me a keychain. That conversation hit harder than the breakup itself.",
     icon: Navigation,
-    quote: "Even closed doors leak light.",
+    quote: "Even closed universes leak light.",
   },
+
   {
     id: 10,
     phase: "rebuild",
     arc: "Arc X",
     label: "Repair Sequence",
     title: "The Apology Website",
-    subtitle: "pixels, gifts, tears, and a hug",
+    subtitle: "pixels, tears, and repair",
     description:
-      "That evening, I gave you a gift box and made you a website to apologise. You almost cried and hugged me. Somehow, the universe that collapsed began rebuilding itself.",
+      "I apologised through a website and a gift box. You almost cried and hugged me. Somehow technology became emotional infrastructure. A broken universe started rebuilding itself through effort instead of pride.",
     icon: Gift,
     quote: "Love returned through pixels and tears.",
   },
+
   {
     id: 11,
     phase: "love",
     arc: "Arc XI",
     label: "Official Orbit",
     title: "Valentine Week",
-    subtitle: "the ring, the proposal, the yes",
+    subtitle: "the yes that renamed everything",
     description:
-      "We celebrated Valentine week. On Propose Day, I proposed with a ring, and you accepted. That was the moment our orbit finally got a name.",
+      "During Valentine Week, I proposed with a ring and you accepted. After all the uncertainty, the orbit finally became official.",
     icon: Heart,
     quote: "The orbit became official.",
   },
+
   {
     id: 12,
     phase: "love",
     arc: "Arc XII",
     label: "Soft Gravity",
     title: "First Kiss",
-    subtitle: "a tiny pause in time",
+    subtitle: "a tiny pause in reality",
     description:
-      "On Kiss Day, after my insistence, we had our first kiss. It became one of those moments that does not need noise to be remembered.",
+      "On Kiss Day, after a lot of hesitation and insistence, we shared our first kiss. Time felt strangely quiet afterward.",
     icon: Heart,
     quote: "The universe paused for a second.",
   },
+
   {
     id: 13,
     phase: "shadow",
     arc: "Arc XIII",
     label: "Hidden Darkness",
     title: "The NGL Incident",
-    subtitle: "when I became my own storm",
+    subtitle: "self-destruction disguised as honesty",
     description:
-      "Once, through NGL, I wrote negative things about myself and said that guy did not deserve you. You almost cried, though I did not know at first. Later I revealed it was me.",
+      "Through anonymous messages, I insulted myself and implied you deserved someone better. You almost cried before discovering it was me. That moment exposed how badly insecurity can mutate love.",
     icon: Zap,
     quote: "She saw the darkness I hid from myself.",
   },
+
   {
     id: 14,
     phase: "shadow",
     arc: "Arc XIV",
     label: "Damage",
     title: "The Tears I Caused",
-    subtitle: "love also means owning hurt",
+    subtitle: "love learning through mistakes",
     description:
-      "There were moments when I hurt you badly and made you cry. I apologised, but those memories matter because love is not only beautiful moments. It is also learning from damage.",
+      "There were moments where my overthinking, insecurity, and jealousy hurt you deeply. Some memories matter not because they were beautiful, but because they forced growth.",
     icon: ShieldAlert,
     quote: "Some stars teach by burning.",
   },
+
   {
     id: 15,
     phase: "festival",
     arc: "Arc XV",
-    label: "Celebrations",
+    label: "Constellations",
     title: "Holi, Shivratri & Udbhav",
-    subtitle: "festivals became memories",
+    subtitle: "ordinary days became mythology",
     description:
-      "We celebrated festivals like Holi and Shivratri together. We also became part of events like Udbhav and Case Clash. Little by little, ordinary days became archive-worthy.",
+      "Festivals, events, competitions, campus moments. Holi, Shivratri, Udbhav, Case Clash. Slowly even ordinary days became archive-worthy.",
     icon: Flower2,
     quote: "Even celebrations became constellations.",
   },
+
   {
     id: 16,
     phase: "collapse",
     arc: "Arc XVI",
     label: "Biggest Collapse",
     title: "The Almost Breakup",
-    subtitle: "distance tested gravity",
+    subtitle: "insecurity versus endurance",
     description:
-      "After second semester ended, we had our biggest conflict. I felt you were happier with your friend and giving them more time. I insisted on breakup. It almost happened.",
+      "After second semester ended, my jealousy and overthinking exploded. I felt you were emotionally prioritising someone else. I pushed for breakup because leaving felt easier than feeling insecure anymore. But you cried, fought for us, and refused to let go until eventually I softened.",
     icon: Wind,
     quote: "The universe almost split in two.",
+    criticalDivergence: true,
   },
+
   {
     id: 17,
     phase: "rebuild",
     arc: "Arc XVII",
     label: "Gravity Wins",
     title: "The Shirt & Photoframe",
-    subtitle: "she fought for us",
+    subtitle: "love choosing to stay",
     description:
-      "You made efforts. You bought me a shirt and a beautiful photoframe. My heart melted. We stayed. That moment proved some people fight for love instead of leaving.",
+      "You bought me a shirt and a photoframe. Tiny objects somehow carried enormous emotional weight. That moment proved some people fight for love instead of escaping difficulty.",
     icon: Gift,
     quote: "Some people become gravity.",
   },
+
   {
     id: 18,
     phase: "love",
     arc: "Arc XVIII",
     label: "Stillness",
     title: "The Long Hug",
-    subtitle: "one hour where the world disappeared",
+    subtitle: "the hour the world stopped moving",
     description:
-      "On the day of that almost-breakup scene, we shared one of our most intimate and emotional moments. That long hug felt like the whole universe stopped moving for us.",
+      "That long emotional hug after the near-breakup felt larger than language. Like two collapsing worlds stabilising each other in real time.",
     icon: Heart,
     quote: "For one hour, the universe felt still.",
   },
+
   {
     id: 19,
     phase: "distance",
     arc: "Arc XIX",
     label: "Departure",
     title: "The Station",
-    subtitle: "two routes, same sky",
+    subtitle: "two routes under the same sky",
     description:
-      "Then I went to the station as you were heading home and so was I. Now we are both at our homes because of vacation, distant for now, but still connected.",
+      "Then came vacation. Different trains. Different homes. Temporary distance replacing physical presence.",
     icon: Train,
-    quote: "Two trains, same sky.",
+    quote: "Two trains. Same sky.",
   },
+
   {
     id: 20,
     phase: "future",
     arc: "Arc XX",
     label: "Current Arc",
-    title: "Vacation Distance",
-    subtitle: "temporarily far, permanently connected",
+    title: "MoniVerse",
+    subtitle: "a living archive",
     description:
-      "Right now, we are in different places. But MoniVerse exists because some memories deserve a universe of their own. This timeline is not an ending. It is a living archive.",
+      "Now we are physically distant for a while, but the story continues. MoniVerse exists because some memories become too meaningful to leave undocumented.",
     icon: Stars,
     quote: "Next memory loading...",
   },
@@ -319,263 +371,370 @@ export const CANON_EVENTS = withMeta(
 // ─────────────────────────────────────────────────────────────
 // SHARED PRE-BRANCH EVENTS
 // ─────────────────────────────────────────────────────────────
+
 const SHARED_PRE_BRANCH = RAW_CANON_EVENTS.slice(0, 5);
 
 // ─────────────────────────────────────────────────────────────
-// DYSTOPIAN BRANCH A
+// DYSTOPIAN Ω-I
+// THE DRY TIMELINE
 // ─────────────────────────────────────────────────────────────
-export const DYSTOPIAN_BRANCH_A = withMeta(
+
+export const DYSTOPIAN_DRY = withMeta(
   [
     ...SHARED_PRE_BRANCH,
+
     {
       id: 6,
-      phase: "collapse",
-      arc: "Arc VI-A",
-      label: "The Rejection",
-      title: "No, Not Like That",
-      subtitle: "the answer that closed the door",
+      phase: "drift",
+      arc: "Arc VI-Ω",
+      label: "Signal Loss",
+      title: "The Messages Slow Down",
+      subtitle: "nobody tries hard enough",
       description:
-        "I told you I liked you on that evening walk. But instead of asking for time, you said no clearly and finally. The walk back was the longest silence I had ever lived through.",
-      icon: Moon,
-      quote: "Some answers leave no room for hope.",
+        "One day I stopped initiating conversations just to see if you would. The silence stretched longer each time.",
+      icon: Hourglass,
+      quote: "Some universes die quietly.",
       isDivergent: true,
     },
+
+    {
+      id: 7,
+      phase: "void",
+      arc: "Arc VII-Ω",
+      label: "Inactive Timeline",
+      title: "Just Another Batchmate",
+      subtitle: "a universe that never activated",
+      description:
+        "We stayed polite. Familiar. Forgettable. Years later we would barely remember how close this universe came to existing.",
+      icon: Ghost,
+      quote: "The saddest universes are the ones that never begin.",
+      isDivergent: true,
+    },
+  ],
+  "dystopian-dry"
+);
+
+// ─────────────────────────────────────────────────────────────
+// DYSTOPIAN Ω-II
+// THE BROTHER TIMELINE
+// ─────────────────────────────────────────────────────────────
+
+export const DYSTOPIAN_BROTHER = withMeta(
+  [
+    ...SHARED_PRE_BRANCH,
+
+    {
+      id: 6,
+      phase: "fracture",
+      arc: "Arc VI-ΩII",
+      label: "Misalignment",
+      title: "The Brother Sentence",
+      subtitle: "one line changed everything",
+      description:
+        "When you said you once saw me as a brother, embarrassment replaced courage instantly.",
+      icon: Eclipse,
+      quote: "Some words permanently alter gravity.",
+      isDivergent: true,
+    },
+
     {
       id: 7,
       phase: "distance",
-      arc: "Arc VII-A",
-      label: "The Fade",
-      title: "Polite Distance",
-      subtitle: "we became strangers who remembered",
+      arc: "Arc VII-ΩII",
+      label: "Emotional Withdrawal",
+      title: "Polite Conversations",
+      subtitle: "vulnerability never recovered",
       description:
-        "After the rejection, conversations became shorter. Hellos became nods. The warmth dissolved slowly.",
-      icon: Orbit,
-      quote: "Distance is loneliest when you are still nearby.",
+        "I kept talking normally, but emotionally I never fully returned. Pride slowly replaced honesty.",
+      icon: ScrollText,
+      quote: "Ego often wears the mask of dignity.",
       isDivergent: true,
     },
+
     {
       id: 8,
       phase: "void",
-      arc: "Arc VIII-A",
-      label: "The Ghost",
-      title: "Invisible in Plain Sight",
-      subtitle: "the hardest kind of ending",
+      arc: "Arc VIII-ΩII",
+      label: "Faded Orbit",
+      title: "Almost Something",
+      subtitle: "the relationship became a ghost",
       description:
-        "By the end of the semester, we had become two people who once knew each other.",
-      icon: CloudRain,
-      quote: "Some universes end with a whisper.",
+        "Eventually we became two people who once almost mattered deeply to each other.",
+      icon: Ghost,
+      quote: "Some universes survive physically but die emotionally.",
       isDivergent: true,
     },
   ],
-  "dystopian-a"
+  "dystopian-brother"
 );
 
 // ─────────────────────────────────────────────────────────────
-// DYSTOPIAN BRANCH B
+// DYSTOPIAN Ω-III
+// THE EGO TIMELINE
 // ─────────────────────────────────────────────────────────────
-export const DYSTOPIAN_BRANCH_B = withMeta(
+
+export const DYSTOPIAN_EGO = withMeta(
   [
-    ...SHARED_PRE_BRANCH,
+    ...RAW_CANON_EVENTS.slice(0, 8),
+
     {
-      id: 6,
-      phase: "collapse",
-      arc: "Arc VI-B",
-      label: "First Collapse",
-      title: "The Confession",
-      subtitle: "when the universe went silent",
+      id: 9,
+      phase: "silence",
+      arc: "Arc IX-ΩIII",
+      label: "No Signal",
+      title: "The Message Never Came",
+      subtitle: "both sides waited",
       description:
-        "You asked for time, but the waiting grew heavier each day.",
-      icon: Moon,
-      quote: "For the first time, the stars dimmed.",
-    },
-    {
-      id: 7,
-      phase: "distance",
-      arc: "Arc VII-B",
-      label: "Waiting Space",
-      title: "She Asked For Time",
-      subtitle: "hope survived quietly",
-      description:
-        "I tried to give space, but uncertainty kept building.",
-      icon: Orbit,
-      quote: "Not every silence is an ending.",
-    },
-    {
-      id: 8,
-      phase: "collapse",
-      arc: "Arc VIII-B",
-      label: "Blackout",
-      title: "The Block",
-      subtitle: "I shut the universe down",
-      description:
-        "I blocked you everywhere and called it closure.",
+        "I convinced myself you stopped caring. You convinced yourself I stopped loving. Neither of us broke the silence.",
       icon: CloudRain,
-      quote: "A universe can collapse without sound.",
+      quote: "Silence is sometimes just mutual fear.",
+      isDivergent: true,
+    },
+
+    {
+      id: 10,
+      phase: "void",
+      arc: "Arc X-ΩIII",
+      label: "Permanent Blackout",
+      title: "A Closed Universe",
+      subtitle: "love lost to timing",
+      description:
+        "Months later, we became strangers carrying unfinished emotions neither of us knew how to reopen.",
+      icon: Moon,
+      quote: "Not all endings are loud.",
+      isDivergent: true,
     },
   ],
-  "dystopian-b"
+  "dystopian-ego"
 );
 
 // ─────────────────────────────────────────────────────────────
-// DYSTOPIAN BRANCH C
+// DYSTOPIAN Ω-IV
+// THE JEALOUSY TIMELINE
 // ─────────────────────────────────────────────────────────────
-export const DYSTOPIAN_BRANCH_C = withMeta(
+
+export const DYSTOPIAN_JEALOUSY = withMeta(
   [
     ...RAW_CANON_EVENTS.slice(0, 15),
+
     {
       id: 16,
-      phase: "fracture",
-      arc: "Arc XVI-C",
-      label: "The Real Breakup",
-      title: "This Time It Was Final",
-      subtitle: "the argument that broke the orbit",
+      phase: "ego",
+      arc: "Arc XVI-ΩIV",
+      label: "Emotional Exhaustion",
+      title: "The Fight Never Ends",
+      subtitle: "reassurance became survival",
       description:
-        "This time, the breakup actually happened.",
-      icon: Sunset,
-      quote: "Some stars stop fighting to stay in orbit.",
+        "Instead of softening during the almost-breakup, I kept pushing my insecurities harder and harder until every conversation felt like emotional damage control.",
+      icon: Brain,
+      quote: "Insecurity can turn love into exhaustion.",
       isDivergent: true,
     },
+
     {
       id: 17,
-      phase: "void",
-      arc: "Arc XVII-C",
-      label: "No Gravity",
-      title: "She Did Not Fight for Us",
-      subtitle: "love needs two forces",
+      phase: "fracture",
+      arc: "Arc XVII-ΩIV",
+      label: "Last Attempt",
+      title: "She Got Tired",
+      subtitle: "love needs rest too",
       description:
-        "No shirt. No photoframe. No attempt to stay.",
-      icon: CloudRain,
-      quote: "Gravity only works when both sides pull.",
+        "Eventually she stopped fighting, not because love disappeared, but because she became emotionally exhausted from carrying both people.",
+      icon: Sunset,
+      quote: "Even gravity has limits.",
       isDivergent: true,
     },
   ],
-  "dystopian-c"
+  "dystopian-jealousy"
 );
 
 // ─────────────────────────────────────────────────────────────
-// UTOPIAN BRANCH
+// UTOPIAN U-I
+// THE HONEST TIMELINE
 // ─────────────────────────────────────────────────────────────
-export const UTOPIAN_BRANCH_A = withMeta(
+
+export const UTOPIAN_HONEST = withMeta(
   [
     ...SHARED_PRE_BRANCH,
+
     {
       id: 6,
-      phase: "love",
-      arc: "Arc VI-U",
-      label: "The Yes",
-      title: "She Said Yes Immediately",
-      subtitle: "the universe exhaled",
+      phase: "honesty",
+      arc: "Arc VI-UI",
+      label: "Emotional Honesty",
+      title: "The Confession Continues",
+      subtitle: "fear explained instead of hidden",
       description:
-        "Before I even finished confessing, you smiled and said yes.",
+        "Instead of collapsing inward after the confession, I admitted openly that waiting scared me because I overthink too much.",
       icon: Heart,
-      quote: "The universe exhaled.",
+      quote: "Honesty stabilised the orbit early.",
       isDivergent: true,
       isUtopian: true,
     },
+
     {
       id: 7,
-      phase: "bloom",
-      arc: "Arc VII-U",
-      label: "Official from Day One",
-      title: "No Waiting. No Blocking.",
-      subtitle: "love without detours",
+      phase: "love",
+      arc: "Arc VII-UI",
+      label: "Mutual Vulnerability",
+      title: "No Blocking. No Blackout.",
+      subtitle: "communication prevented collapse",
       description:
-        "There was no uncertainty. We simply became us.",
+        "The difficult conversations still existed, but they happened before silence became dangerous.",
       icon: Sunrise,
-      quote: "Some orbits need no correction.",
-      isDivergent: true,
-      isUtopian: true,
-    },
-    {
-      id: 8,
-      phase: "future",
-      arc: "Arc VIII-U",
-      label: "Soft Future",
-      title: "Vacation Without Weight",
-      subtitle: "distance without fear",
-      description:
-        "Home felt warm. Distance felt temporary, never threatening.",
-      icon: Stars,
-      quote: "The best timelines never needed repair.",
+      quote: "Some universes survive because people speak sooner.",
       isDivergent: true,
       isUtopian: true,
     },
   ],
-  "utopian"
+  "utopian-honest"
+);
+
+// ─────────────────────────────────────────────────────────────
+// UTOPIAN U-II
+// THE BUILDER TIMELINE
+// ─────────────────────────────────────────────────────────────
+
+export const UTOPIAN_BUILDER = withMeta(
+  [
+    ...RAW_CANON_EVENTS.slice(0, 10),
+
+    {
+      id: 11,
+      phase: "creation",
+      arc: "Arc XI-UII",
+      label: "Creative Orbit",
+      title: "The Builder Era",
+      subtitle: "projects became love language",
+      description:
+        "The apology website accidentally became the beginning of something bigger. We started building projects, participating in events, and becoming known as a creative duo around campus.",
+      icon: PenTool,
+      quote: "Some couples build memories. Others build worlds.",
+      isDivergent: true,
+      isUtopian: true,
+    },
+
+    {
+      id: 12,
+      phase: "future",
+      arc: "Arc XII-UII",
+      label: "Shared Future",
+      title: "The Collaborative Universe",
+      subtitle: "love evolved into partnership",
+      description:
+        "Our relationship stopped being defined by survival and started being defined by creation.",
+      icon: Telescope,
+      quote: "The universe expanded because both people kept building it.",
+      isDivergent: true,
+      isUtopian: true,
+    },
+  ],
+  "utopian-builder"
 );
 
 // ─────────────────────────────────────────────────────────────
 // MASTER ARCHIVE
 // ─────────────────────────────────────────────────────────────
+
 export const memoryArchive = {
   canon: {
     id: "canon",
     title: "Canon Universe",
-    subtitle: "What actually happened",
+    subtitle: "The universe that survived itself",
+    type: "single",
     color: "#a855f7",
     glow: "rgba(168,85,247,0.45)",
-    type: "single",
+    law: "Love survives damage",
     events: CANON_EVENTS,
   },
 
   dystopian: {
     id: "dystopian",
-    title: "Fractured Universe",
-    subtitle: "If gravity had failed",
-    color: "#ff4d6d",
-    glow: "rgba(255,77,109,0.4)",
+    title: "Fractured Universes",
+    subtitle: "Timelines where gravity failed",
     type: "branching",
-
-    // divergence starts AFTER event 5
-    branchPoint: 5,
+    color: "#ef4444",
+    glow: "rgba(239,68,68,0.4)",
 
     branches: [
       {
-        id: "dystopian-a",
+        id: "dystopian-dry",
         label: "Branch Ω-I",
-        shortLabel: "Rejected",
-        description:
-          "She rejected outright",
-        color: "#ff6b6b",
-        events: DYSTOPIAN_BRANCH_A,
+        shortLabel: "Dry Timeline",
+        description: "The relationship never truly begins",
+        law: "Some love dies from lack of initiation",
+        color: "#94a3b8",
+        events: DYSTOPIAN_DRY,
       },
+
       {
-        id: "dystopian-b",
+        id: "dystopian-brother",
         label: "Branch Ω-II",
-        shortLabel: "Silence",
-        description:
-          "After blocking, she never reached back",
-        color: "#ff4d6d",
-        events: DYSTOPIAN_BRANCH_B,
+        shortLabel: "Brother Timeline",
+        description: "Embarrassment kills vulnerability",
+        law: "Pride destroys honesty",
+        color: "#64748b",
+        events: DYSTOPIAN_BROTHER,
       },
+
       {
-        id: "dystopian-c",
+        id: "dystopian-ego",
         label: "Branch Ω-III",
-        shortLabel: "Breakup",
-        description:
-          "The almost-breakup became real",
-        color: "#c0392b",
-        events: DYSTOPIAN_BRANCH_C,
+        shortLabel: "Ego Timeline",
+        description: "The silence never breaks",
+        law: "Timing can destroy love",
+        color: "#dc2626",
+        events: DYSTOPIAN_EGO,
+      },
+
+      {
+        id: "dystopian-jealousy",
+        label: "Branch Ω-IV",
+        shortLabel: "Jealousy Timeline",
+        description: "Insecurity exhausts the relationship",
+        law: "Love collapses under emotional exhaustion",
+        color: "#b91c1c",
+        events: DYSTOPIAN_JEALOUSY,
       },
     ],
   },
 
   utopian: {
     id: "utopian",
-    title: "Radiant Universe",
-    subtitle: "If every orbit aligned perfectly",
+    title: "Radiant Universes",
+    subtitle: "Timelines where communication evolved faster",
+    type: "branching",
     color: "#f6c453",
     glow: "rgba(246,196,83,0.4)",
-    type: "single",
 
-    // FIXED
-    events: UTOPIAN_BRANCH_A,
+    branches: [
+      {
+        id: "utopian-honest",
+        label: "Branch U-I",
+        shortLabel: "Honest Timeline",
+        description: "Communication prevents collapse",
+        law: "Honesty stabilises love",
+        color: "#22c55e",
+        events: UTOPIAN_HONEST,
+      },
+
+      {
+        id: "utopian-builder",
+        label: "Branch U-II",
+        shortLabel: "Builder Timeline",
+        description: "Love evolves into creation",
+        law: "Shared creation strengthens connection",
+        color: "#14b8a6",
+        events: UTOPIAN_BUILDER,
+      },
+    ],
   },
 };
 
 // ─────────────────────────────────────────────────────────────
 // OPTIONAL EXPORTS
 // ─────────────────────────────────────────────────────────────
+
 export const ALL_UNIVERSES = [
   memoryArchive.canon,
   memoryArchive.dystopian,

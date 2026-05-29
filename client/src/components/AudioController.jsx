@@ -1,45 +1,57 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function AudioController() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioCtxRef = useRef(null);
-  const oscillatorRef = useRef(null);
+  const audioRef  = useRef(null);
+  const [isMuted, setIsMuted]   = useState(false);
+  const [started, setStarted]   = useState(false);
+  const [visible, setVisible]   = useState(false);
 
-  const toggleSoundscape = () => {
-    if (!isPlaying) {
-      // Lazy init spatial sub-bass environment node to simulate deep-space void resonances
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioContext();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+  // Fade in the button after a short delay
+  useEffect(() => {
+    const t = setTimeout(() => setVisible(true), 800);
+    return () => clearTimeout(t);
+  }, []);
 
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(55, ctx.currentTime); // 55Hz Low-Bass Sub Drone
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);   // Low atmospheric volume layer
+  // Start on first user interaction
+  useEffect(() => {
+    const startMusic = () => {
+      if (!started && audioRef.current) {
+        audioRef.current.volume = 0.3;
+        audioRef.current.play().then(() => setStarted(true)).catch(() => {});
+      }
+    };
+    window.addEventListener("click", startMusic, { once: true });
+    return () => window.removeEventListener("click", startMusic);
+  }, [started]);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-
-      audioCtxRef.current = ctx;
-      oscillatorRef.current = osc;
-      setIsPlaying(true);
-    } else {
-      oscillatorRef.current.stop();
-      audioCtxRef.current.close();
-      setIsPlaying(false);
-    }
+  const toggleMute = () => {
+    if (!audioRef.current) return;
+    const next = !isMuted;
+    audioRef.current.muted = next;
+    setIsMuted(next);
   };
 
   return (
-    <div className="absolute bottom-8 left-8 z-50 flex items-center space-x-3">
-      <button 
-        onClick={toggleSoundscape}
-        className="w-8 h-8 rounded-full border border-zinc-700 flex items-center justify-center hover:border-purple-500/60 transition-colors duration-500 group bg-zinc-950/20 backdrop-blur-sm"
+    <>
+      <audio ref={audioRef} src="/music/moniverse-theme.mp3" loop preload="auto" />
+
+      <motion.button
+        initial={{ opacity: 0, scale: 0.85 }}
+        animate={{ opacity: visible ? 1 : 0, scale: visible ? 1 : 0.85 }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.92 }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        onClick={toggleMute}
+        className="fixed bottom-5 right-5 z-[999] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/40 backdrop-blur-xl transition-colors hover:border-white/20"
+        title={isMuted ? "Unmute ambient music" : "Mute ambient music"}
       >
-        <div className={`w-2 h-2 rounded-full transition-transform duration-500 ${isPlaying ? "bg-purple-400 scale-110" : "bg-zinc-600 group-hover:bg-zinc-400"}`} />
-      </button>
-      <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Audio Stream Ambient</span>
-    </div>
+        {isMuted
+          ? <VolumeX size={16} className="text-white/60" />
+          : <Volume2 size={16} className="text-white/80" />
+        }
+      </motion.button>
+    </>
   );
 }

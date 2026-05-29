@@ -11,28 +11,28 @@ body,
 }
 
 body {
-  overflow: hidden; /* Crucial for a cinematic desktop experience so scrollbars don't break the canvas */
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #f4f4f5;
 }
 
-/* Clear focus outlines for Three.js canvas interactions */
+/* Three.js canvas */
 canvas:focus {
   outline: none;
 }
 
-/* Custom minimal scrollbar styling if you add text scrolling inside portals later */
+/* Custom scrollbar for event portal */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 3px;
 }
 ::-webkit-scrollbar-track {
   background: rgba(3, 1, 7, 1);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(138, 43, 226, 0.3);
+  background: rgba(168, 85, 247, 0.35);
   border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(186, 163, 255, 0.5);
+  background: rgba(192, 132, 252, 0.55);
 }

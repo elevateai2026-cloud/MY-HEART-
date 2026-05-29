@@ -18,13 +18,10 @@ import {
   Sunrise,
   Sunset,
   Ghost,
-  Flame,
   Hourglass,
   Eclipse,
   Brain,
   ScrollText,
-  PenTool,
-  Telescope,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────
@@ -48,7 +45,6 @@ export const PHASE_COLORS = {
   ego: "#dc2626",
   silence: "#64748b",
   honesty: "#22c55e",
-  creation: "#14b8a6",
 };
 
 export const PHASE_LABELS = {
@@ -68,7 +64,6 @@ export const PHASE_LABELS = {
   ego: "Ego",
   silence: "Silence",
   honesty: "Honesty",
-  creation: "Creation",
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -87,10 +82,10 @@ const withMeta = (events, universeId) =>
 // ─────────────────────────────────────────────────────────────
 
 export const CRITICAL_DIVERGENCES = [
-  1, // Hackathon signal
-  6, // Confession
-  8, // Block
-  16, // Almost breakup
+  1,
+  6,
+  8,
+  16,
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -376,7 +371,6 @@ const SHARED_PRE_BRANCH = RAW_CANON_EVENTS.slice(0, 5);
 
 // ─────────────────────────────────────────────────────────────
 // DYSTOPIAN Ω-I
-// THE DRY TIMELINE
 // ─────────────────────────────────────────────────────────────
 
 export const DYSTOPIAN_DRY = withMeta(
@@ -387,27 +381,41 @@ export const DYSTOPIAN_DRY = withMeta(
       id: 6,
       phase: "drift",
       arc: "Arc VI-Ω",
-      label: "Signal Loss",
-      title: "The Messages Slow Down",
-      subtitle: "nobody tries hard enough",
+      label: "Fading Signals",
+      title: "The Conversations Slow Down",
+      subtitle: "effort quietly losing momentum",
       description:
-        "One day I stopped initiating conversations just to see if you would. The silence stretched longer each time.",
+        "At first I kept initiating conversations the way I always had. But slowly your replies became shorter, slower, and less emotionally present. Eventually I stopped trying as hard too.",
       icon: Hourglass,
-      quote: "Some universes die quietly.",
+      quote: "Some connections disappear gradually instead of breaking suddenly.",
       isDivergent: true,
     },
 
     {
       id: 7,
-      phase: "void",
+      phase: "distance",
       arc: "Arc VII-Ω",
+      label: "Mutual Silence",
+      title: "The Drift",
+      subtitle: "two people slowly exiting each other’s orbit",
+      description:
+        "Neither of us officially ended anything because nothing had technically begun yet. The conversations simply became less frequent until one day there was nothing left to continue.",
+      icon: CloudRain,
+      quote: "Not every ending receives closure.",
+      isDivergent: true,
+    },
+
+    {
+      id: 8,
+      phase: "void",
+      arc: "Arc VIII-Ω",
       label: "Inactive Timeline",
       title: "Just Another Batchmate",
-      subtitle: "a universe that never activated",
+      subtitle: "a universe erased by silence",
       description:
-        "We stayed polite. Familiar. Forgettable. Years later we would barely remember how close this universe came to existing.",
+        "Eventually we became ordinary classmates with a few old chats buried somewhere in our phones. The connection dissolved so quietly that it almost felt imaginary afterward.",
       icon: Ghost,
-      quote: "The saddest universes are the ones that never begin.",
+      quote: "Some universes vanish without anybody noticing.",
       isDivergent: true,
     },
   ],
@@ -416,7 +424,6 @@ export const DYSTOPIAN_DRY = withMeta(
 
 // ─────────────────────────────────────────────────────────────
 // DYSTOPIAN Ω-II
-// THE BROTHER TIMELINE
 // ─────────────────────────────────────────────────────────────
 
 export const DYSTOPIAN_BROTHER = withMeta(
@@ -427,13 +434,13 @@ export const DYSTOPIAN_BROTHER = withMeta(
       id: 6,
       phase: "fracture",
       arc: "Arc VI-ΩII",
-      label: "Misalignment",
+      label: "Misread Gravity",
       title: "The Brother Sentence",
-      subtitle: "one line changed everything",
+      subtitle: "one answer collapsed the orbit instantly",
       description:
-        "When you said you once saw me as a brother, embarrassment replaced courage instantly.",
+        "When you said you once saw me as a brother, something inside me shut down immediately. Embarrassment replaced hope so fast that I could barely process the rest of the conversation.",
       icon: Eclipse,
-      quote: "Some words permanently alter gravity.",
+      quote: "Some sentences end universes before they begin.",
       isDivergent: true,
     },
 
@@ -441,13 +448,13 @@ export const DYSTOPIAN_BROTHER = withMeta(
       id: 7,
       phase: "distance",
       arc: "Arc VII-ΩII",
-      label: "Emotional Withdrawal",
-      title: "Polite Conversations",
-      subtitle: "vulnerability never recovered",
+      label: "Immediate Withdrawal",
+      title: "No Reply. No Return.",
+      subtitle: "pride disguised as moving on",
       description:
-        "I kept talking normally, but emotionally I never fully returned. Pride slowly replaced honesty.",
+        "After that conversation, I stopped responding to your messages completely. Instead of staying vulnerable long enough to understand your confusion, I disappeared emotionally and blocked you before the bond had the chance to become real.",
       icon: ScrollText,
-      quote: "Ego often wears the mask of dignity.",
+      quote: "Sometimes people leave before the story can explain itself.",
       isDivergent: true,
     },
 
@@ -455,13 +462,13 @@ export const DYSTOPIAN_BROTHER = withMeta(
       id: 8,
       phase: "void",
       arc: "Arc VIII-ΩII",
-      label: "Faded Orbit",
-      title: "Almost Something",
-      subtitle: "the relationship became a ghost",
+      label: "Unformed Universe",
+      title: "The Bond That Never Happened",
+      subtitle: "a connection erased before becoming love",
       description:
-        "Eventually we became two people who once almost mattered deeply to each other.",
+        "Eventually life moved on normally for both of us. No apology website. No rebuilding. No Valentine Week. Just two people who briefly approached each other before fear permanently interrupted the timeline.",
       icon: Ghost,
-      quote: "Some universes survive physically but die emotionally.",
+      quote: "The quietest tragedies are the unfinished ones.",
       isDivergent: true,
     },
   ],
@@ -470,7 +477,6 @@ export const DYSTOPIAN_BROTHER = withMeta(
 
 // ─────────────────────────────────────────────────────────────
 // DYSTOPIAN Ω-III
-// THE EGO TIMELINE
 // ─────────────────────────────────────────────────────────────
 
 export const DYSTOPIAN_EGO = withMeta(
@@ -481,36 +487,48 @@ export const DYSTOPIAN_EGO = withMeta(
       id: 9,
       phase: "silence",
       arc: "Arc IX-ΩIII",
-      label: "No Signal",
-      title: "The Message Never Came",
-      subtitle: "both sides waited",
+      label: "The Unanswered Door",
+      title: "The LinkedIn Message",
+      subtitle: "both sides trapped behind pride",
       description:
-        "I convinced myself you stopped caring. You convinced yourself I stopped loving. Neither of us broke the silence.",
+        "You reached out through LinkedIn after I blocked you everywhere else. I saw the message, but my ego convinced me staying silent would protect me from getting hurt again. At the same time, you made no further effort after sending that one message. Both of us waited for the other person to cross the distance first.",
       icon: CloudRain,
-      quote: "Silence is sometimes just mutual fear.",
+      quote: "Sometimes ego disguises itself as self-respect.",
       isDivergent: true,
     },
 
     {
       id: 10,
-      phase: "void",
+      phase: "distance",
       arc: "Arc X-ΩIII",
-      label: "Permanent Blackout",
-      title: "A Closed Universe",
-      subtitle: "love lost to timing",
+      label: "Mutual Silence",
+      title: "The Days That Passed Anyway",
+      subtitle: "time continued without resolution",
       description:
-        "Months later, we became strangers carrying unfinished emotions neither of us knew how to reopen.",
+        "Days slowly became weeks. Neither apology nor anger arrived. The relationship remained suspended in unfinished emotion, where both people secretly cared but refused to become vulnerable first.",
+      icon: Hourglass,
+      quote: "Silence grows heavier when both people are waiting.",
+      isDivergent: true,
+    },
+
+    {
+      id: 11,
+      phase: "void",
+      arc: "Arc XI-ΩIII",
+      label: "Permanent Blackout",
+      title: "A Universe Left Unfinished",
+      subtitle: "love abandoned by timing and pride",
+      description:
+        "Eventually life moved forward around the silence. We became two people carrying memories that never received closure, replaying old conversations privately while pretending the universe had ended naturally.",
       icon: Moon,
-      quote: "Not all endings are loud.",
+      quote: "Some relationships end long before feelings do.",
       isDivergent: true,
     },
   ],
   "dystopian-ego"
 );
-
 // ─────────────────────────────────────────────────────────────
 // DYSTOPIAN Ω-IV
-// THE JEALOUSY TIMELINE
 // ─────────────────────────────────────────────────────────────
 
 export const DYSTOPIAN_JEALOUSY = withMeta(
@@ -521,13 +539,13 @@ export const DYSTOPIAN_JEALOUSY = withMeta(
       id: 16,
       phase: "ego",
       arc: "Arc XVI-ΩIV",
-      label: "Emotional Exhaustion",
-      title: "The Fight Never Ends",
-      subtitle: "reassurance became survival",
+      label: "Uneven Gravity",
+      title: "The Small Jealousies",
+      subtitle: "tiny doubts becoming permanent weather",
       description:
-        "Instead of softening during the almost-breakup, I kept pushing my insecurities harder and harder until every conversation felt like emotional damage control.",
+        "The relationship slowly became filled with recurring jealousy from both sides. Sometimes she felt uncomfortable when I talked too closely with female friends. Sometimes I felt invisible when she gave more emotional energy to her friends, avoided sharing things with me, or made me feel emotionally secondary.",
       icon: Brain,
-      quote: "Insecurity can turn love into exhaustion.",
+      quote: "Love weakens when reassurance becomes inconsistent.",
       isDivergent: true,
     },
 
@@ -535,13 +553,41 @@ export const DYSTOPIAN_JEALOUSY = withMeta(
       id: 17,
       phase: "fracture",
       arc: "Arc XVII-ΩIV",
-      label: "Last Attempt",
-      title: "She Got Tired",
-      subtitle: "love needs rest too",
+      label: "Emotional Accounting",
+      title: "Every Conversation Becomes Evidence",
+      subtitle: "trust slowly replaced by interpretation",
       description:
-        "Eventually she stopped fighting, not because love disappeared, but because she became emotionally exhausted from carrying both people.",
+        "Instead of talking openly, both of us started silently collecting emotional evidence. Delayed replies felt personal. Missing details felt suspicious. Attention started being measured instead of naturally shared.",
+      icon: ScrollText,
+      quote: "Overthinking can turn ordinary moments into accusations.",
+      isDivergent: true,
+    },
+
+    {
+      id: 18,
+      phase: "collapse",
+      arc: "Arc XVIII-ΩIV",
+      label: "Reassurance Fatigue",
+      title: "Love Becomes Exhaustion",
+      subtitle: "survival replacing softness",
+      description:
+        "Slowly the relationship stopped feeling emotionally safe. Every disagreement reopened older insecurities instead of healing them. Reassurance became repetitive, heavy, and emotionally draining for both people.",
+      icon: Wind,
+      quote: "A relationship cannot survive forever in defense mode.",
+      isDivergent: true,
+    },
+
+    {
+      id: 19,
+      phase: "void",
+      arc: "Arc XIX-ΩIV",
+      label: "Emotional Distance",
+      title: "Still Together, But Tired",
+      subtitle: "love surviving without peace",
+      description:
+        "Neither of us fully left, but the relationship lost warmth. Conversations became careful instead of natural. The love still existed, but it no longer felt light enough to breathe inside.",
       icon: Sunset,
-      quote: "Even gravity has limits.",
+      quote: "Some universes collapse slowly instead of suddenly.",
       isDivergent: true,
     },
   ],
@@ -550,7 +596,6 @@ export const DYSTOPIAN_JEALOUSY = withMeta(
 
 // ─────────────────────────────────────────────────────────────
 // UTOPIAN U-I
-// THE HONEST TIMELINE
 // ─────────────────────────────────────────────────────────────
 
 export const UTOPIAN_HONEST = withMeta(
@@ -580,56 +625,134 @@ export const UTOPIAN_HONEST = withMeta(
       title: "No Blocking. No Blackout.",
       subtitle: "communication prevented collapse",
       description:
-        "The difficult conversations still existed, but they happened before silence became dangerous.",
+        "The difficult conversations still existed, but they happened before silence became dangerous. We learned to explain feelings before they mutated into fear.",
       icon: Sunrise,
       quote: "Some universes survive because people speak sooner.",
       isDivergent: true,
       isUtopian: true,
     },
-  ],
-  "utopian-honest"
-);
 
-// ─────────────────────────────────────────────────────────────
-// UTOPIAN U-II
-// THE BUILDER TIMELINE
-// ─────────────────────────────────────────────────────────────
+    {
+      id: 8,
+      phase: "rebuild",
+      arc: "Arc VIII-UI",
+      label: "Transparent Gravity",
+      title: "The Waiting Became Gentle",
+      subtitle: "uncertainty without destruction",
+      description:
+        "Even while you needed time, nothing collapsed emotionally. We kept talking honestly, slowly understanding what we meant to each other without forcing the answer.",
+      icon: Orbit,
+      quote: "Patience became an act of trust instead of fear.",
+      isDivergent: true,
+      isUtopian: true,
+    },
 
-export const UTOPIAN_BUILDER = withMeta(
-  [
-    ...RAW_CANON_EVENTS.slice(0, 10),
+    {
+      id: 9,
+      phase: "love",
+      arc: "Arc IX-UI",
+      label: "Official Orbit",
+      title: "The Earlier Yes",
+      subtitle: "love arrived without surviving disaster first",
+      description:
+        "By the time Valentine Week arrived, the relationship already felt emotionally safe. The proposal became confirmation instead of repair.",
+      icon: Gift,
+      quote: "Some universes do not need collapse to discover love.",
+      isDivergent: true,
+      isUtopian: true,
+    },
+
+    {
+      id: 10,
+      phase: "love",
+      arc: "Arc X-UI",
+      label: "Soft Gravity",
+      title: "Small Things Felt Bigger",
+      subtitle: "comfort replaced uncertainty",
+      description:
+        "Moments like hand-holding, city walks, random campus roaming, and the first kiss felt calmer and more natural because fear was no longer controlling the relationship underneath.",
+      icon: Heart,
+      quote: "Peace became part of the orbit.",
+      isDivergent: true,
+      isUtopian: true,
+    },
 
     {
       id: 11,
-      phase: "creation",
-      arc: "Arc XI-UII",
-      label: "Creative Orbit",
-      title: "The Builder Era",
-      subtitle: "projects became love language",
+      phase: "festival",
+      arc: "Arc XI-UI",
+      label: "Golden Semester",
+      title: "The Memory-Rich Timeline",
+      subtitle: "ordinary days became sacred faster",
       description:
-        "The apology website accidentally became the beginning of something bigger. We started building projects, participating in events, and becoming known as a creative duo around campus.",
-      icon: PenTool,
-      quote: "Some couples build memories. Others build worlds.",
+        "Festivals, campus events, tea stalls, walks, jokes, accidental eye contact, late-night conversations. Without emotional collapses interrupting things, memories accumulated faster and softer.",
+      icon: Flower2,
+      quote: "The happiest universes are built from ordinary days repeated gently.",
       isDivergent: true,
       isUtopian: true,
     },
 
     {
       id: 12,
-      phase: "future",
-      arc: "Arc XII-UII",
-      label: "Shared Future",
-      title: "The Collaborative Universe",
-      subtitle: "love evolved into partnership",
+      phase: "honesty",
+      arc: "Arc XII-UI",
+      label: "Stable Communication",
+      title: "The Jealousy Conversation",
+      subtitle: "insecurity discussed before damage",
       description:
-        "Our relationship stopped being defined by survival and started being defined by creation.",
-      icon: Telescope,
-      quote: "The universe expanded because both people kept building it.",
+        "The insecurities still appeared sometimes, but instead of escalating into emotional warfare, they became long honest conversations. Reassurance arrived before exhaustion.",
+      icon: Sparkles,
+      quote: "Understanding arrived faster than fear.",
+      isDivergent: true,
+      isUtopian: true,
+    },
+
+    {
+      id: 13,
+      phase: "love",
+      arc: "Arc XIII-UI",
+      label: "Stillness",
+      title: "The Long Hug",
+      subtitle: "comfort instead of crisis",
+      description:
+        "The long emotional hug still happened, but not because the relationship was collapsing. It happened because both of us realised how safe we had become for each other.",
+      icon: Heart,
+      quote: "Some universes hold each other without falling apart first.",
+      isDivergent: true,
+      isUtopian: true,
+    },
+
+    {
+      id: 14,
+      phase: "future",
+      arc: "Arc XIV-UI",
+      label: "Distance Without Fear",
+      title: "The Vacation Timeline",
+      subtitle: "absence stopped feeling dangerous",
+      description:
+        "When vacation finally arrived, distance felt temporary instead of threatening. Calls became routines. Missing each other felt warm instead of terrifying.",
+      icon: Train,
+      quote: "Love became stable enough to survive silence.",
+      isDivergent: true,
+      isUtopian: true,
+    },
+
+    {
+      id: 15,
+      phase: "future",
+      arc: "Arc XV-UI",
+      label: "Radiant Universe",
+      title: "MoniVerse Without Scars",
+      subtitle: "a universe shaped more by growth than repair",
+      description:
+        "In this universe, love still required effort, patience, and emotional maturity. But the relationship evolved through understanding instead of repeated collapse.",
+      icon: Stars,
+      quote: "The brightest universes are not perfect. Only honest.",
       isDivergent: true,
       isUtopian: true,
     },
   ],
-  "utopian-builder"
+  "utopian-honest"
 );
 
 // ─────────────────────────────────────────────────────────────
@@ -701,33 +824,13 @@ export const memoryArchive = {
 
   utopian: {
     id: "utopian",
-    title: "Radiant Universes",
-    subtitle: "Timelines where communication evolved faster",
-    type: "branching",
-    color: "#f6c453",
-    glow: "rgba(246,196,83,0.4)",
-
-    branches: [
-      {
-        id: "utopian-honest",
-        label: "Branch U-I",
-        shortLabel: "Honest Timeline",
-        description: "Communication prevents collapse",
-        law: "Honesty stabilises love",
-        color: "#22c55e",
-        events: UTOPIAN_HONEST,
-      },
-
-      {
-        id: "utopian-builder",
-        label: "Branch U-II",
-        shortLabel: "Builder Timeline",
-        description: "Love evolves into creation",
-        law: "Shared creation strengthens connection",
-        color: "#14b8a6",
-        events: UTOPIAN_BUILDER,
-      },
-    ],
+    title: "Radiant Universe",
+    subtitle: "A timeline where honesty arrived earlier",
+    type: "single",
+    color: "#22c55e",
+    glow: "rgba(34,197,94,0.35)",
+    law: "Communication stabilises love",
+    events: UTOPIAN_HONEST,
   },
 };
 

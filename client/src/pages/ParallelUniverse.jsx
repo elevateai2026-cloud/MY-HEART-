@@ -117,24 +117,24 @@ export default function ParallelUniverse() {
               }}
               className="pointer-events-none select-none"
             >
-              <div className="inline-flex items-center gap-2 rounded-full border border-purple-400/10 bg-white/[0.03] px-4 py-2 backdrop-blur-xl">
+              <div className="inline-flex items-center gap-3 rounded-full border border-cyan-400/10 bg-black/30 px-5 py-3 backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
 
-                <span className="h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_rgba(217,70,239,0.8)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.9)]" />
 
-                <span className="font-mono text-[9px] uppercase tracking-[0.34em] text-zinc-200">
-                  Quantum Memory Observatory
+                <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-100">
+                  Time & Space Experiment Laboratory
                 </span>
               </div>
 
-              <p className="mt-3 max-w-[270px] font-mono text-[8px] uppercase tracking-[0.22em] text-purple-300/45 leading-relaxed">
-                Parallel emotional timelines reconstructed
-                from unstable memory fragments.
+              <p className="mt-4 max-w-[320px] font-mono text-[10px] uppercase tracking-[0.16em] leading-relaxed text-cyan-100/40">
+                Exploring fractured timelines and emotional echoes
+                across parallel dimensions.
               </p>
             </motion.div>
           </header>
 
           {/* ──────────────────────────────────────────────
-             Top Right System Panel
+             Top Right Laboratory Panel
           ────────────────────────────────────────────── */}
           <motion.aside
             initial={{ opacity: 0, y: -8 }}
@@ -145,25 +145,63 @@ export default function ParallelUniverse() {
             }}
             className="absolute right-5 top-5 z-40 hidden md:block"
           >
-            <div className="rounded-2xl border border-white/[0.05] bg-white/[0.03] px-5 py-4 backdrop-blur-2xl">
+            <div className="w-[280px] rounded-3xl border border-white/[0.06] bg-black/30 p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
 
-              <div className="space-y-2 text-right">
+              {/* Header */}
+              <div className="mb-6 flex items-center justify-between">
 
-                <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-zinc-500">
-                  SYS_LOC // SECTOR_884_OMEGA
-                </p>
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">
+                    Laboratory Status
+                  </p>
 
-                <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-fuchsia-400/70">
-                  TIMELINE STATUS // ACTIVE
-                </p>
+                  <h3 className="mt-2 text-sm font-semibold text-white">
+                    Multiverse Monitoring
+                  </h3>
+                </div>
 
-                <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-cyan-400/70">
-                  MEMORY UNIVERSES // {timelines.length}
-                </p>
+                <div className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(74,222,128,0.9)]" />
+              </div>
 
-                <p className="font-mono text-[8px] uppercase tracking-[0.25em] text-purple-400/60">
-                  STABILITY INDEX // FRAGMENTED
-                </p>
+              {/* Stats */}
+              <div className="space-y-5">
+
+                {/* Sector */}
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                    Active Sector
+                  </p>
+
+                  <p className="mt-1 text-sm text-zinc-200">
+                    Sector 884 Omega
+                  </p>
+                </div>
+
+                {/* Stability */}
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                    Timeline Stability
+                  </p>
+
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/5">
+                    <div className="h-full w-[38%] rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-400" />
+                  </div>
+
+                  <p className="mt-2 text-xs text-fuchsia-300">
+                    Fragmented State Detected
+                  </p>
+                </div>
+
+                {/* Universes */}
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                    Parallel Universes
+                  </p>
+
+                  <p className="mt-2 text-3xl font-light tracking-wide text-cyan-300">
+                    {timelines.length}
+                  </p>
+                </div>
 
               </div>
             </div>
@@ -184,18 +222,18 @@ export default function ParallelUniverse() {
                 }}
                 className="absolute bottom-8 left-1/2 z-30 w-[92%] max-w-lg -translate-x-1/2"
               >
-                <div className="rounded-3xl border border-white/[0.05] bg-black/25 px-6 py-5 text-center backdrop-blur-2xl">
+                <div className="rounded-3xl border border-white/[0.06] bg-black/30 px-6 py-5 text-center backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
 
-                  <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.32em] text-fuchsia-400/70">
+                  <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.30em] text-fuchsia-400/70">
                     Divergence Protocol
                   </p>
 
-                  <p className="text-xs leading-relaxed text-zinc-400">
+                  <p className="text-sm leading-relaxed text-zinc-400">
                     Three universes. Same memories.
                     Different emotional outcomes.
                   </p>
 
-                  <div className="mt-4 flex items-center gap-3 text-[9px] uppercase tracking-[0.22em] text-zinc-600">
+                  <div className="mt-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-zinc-600">
 
                     <span>Observe</span>
 

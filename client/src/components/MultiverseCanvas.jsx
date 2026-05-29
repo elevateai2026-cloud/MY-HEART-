@@ -469,9 +469,9 @@ function BlackHole({ timeline, position, isActive, onSelect }) {
 // SCENE CONFIG & MAIN CANVAS EXPORT
 // ─────────────────────────────────────────────────────────────────────────────
 const POSITIONS = [
-  [-6.2,  0.3,  0], // utopian
-  [ 0.0,  1.0, -1], // canon
-  [ 6.2, -0.1,  0], // dystopian
+  [ 0.0,  1.0, -1],
+  [-6.2,  0.3,  0],
+  [ 6.2, -0.1,  0],
 ];
 
 const WAVE_PAIRS = [
@@ -481,11 +481,12 @@ const WAVE_PAIRS = [
 ];
 
 export default function MultiverseCanvas({ activeId, onNodeSelect, data }) {
-const timelines = [
-  data.utopian,
+  const timelines = [
+  data.radiant,
   data.canon,
-  data.dystopian,
-].filter(Boolean);
+  data.fractured,
+];
+
   return (
     <div className="absolute inset-0">
       <Canvas

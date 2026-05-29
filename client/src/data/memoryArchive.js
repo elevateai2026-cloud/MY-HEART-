@@ -222,7 +222,29 @@ export const memoryArchive = {
       };
     }),
   },
-
+fractured: {
+  id: "fractured",
+  title: "Fractured Universes",
+  subtitle: "Collapsed Alternate Outcomes",
+  color: "#ef4444",
+  glow: "rgba(239,68,68,0.45)",
+  badge: "⚠️ MULTIPLE COLLAPSED BRANCHES",
+  events: [
+    {
+      id: "fracture-preview",
+      phase: "dystopian_end",
+      arc: "Ω",
+      label: "Timeline Split",
+      title: "Branching Catastrophe",
+      subtitle: "Three possible collapse routes detected",
+      description:
+        "This dimension contains unstable alternate futures generated from critical emotional divergence points.",
+      icon: AlertTriangle,
+      quote: "Some universes survive. Others fork into grief.",
+      isAltered: true,
+    },
+  ],
+},
   // 3) DYSTOPIAN BRANCHING TIMELINES
   // Dynamically constructed depending on which sub-branch option user expands!
   fractured_branch_1: {

@@ -513,7 +513,7 @@ export default function MultiverseCanvas({ activeId, onNodeSelect, data }) {
           <GravitationalWave key={i} from={POSITIONS[a]} to={POSITIONS[b]} color={col} />
         ))}
 
-        {timelines.map((tl, i) => (
+        {timelines.filter(Boolean).map((tl, i) => (
           <BlackHole
             key={tl.id}
             timeline={tl}

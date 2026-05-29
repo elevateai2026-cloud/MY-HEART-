@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import GlobalMusicPlayer6 from "../musicplayer/GlobalMusicPlayer6";
 import {
   Sparkles,
   Compass,
@@ -109,6 +110,7 @@ export default function BirthdayQuest() {
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#030207] text-white">
+       <GlobalMusicPlayer6 />
         <LogoutButton />
       <div
         className="absolute inset-0 transition-all duration-1000"

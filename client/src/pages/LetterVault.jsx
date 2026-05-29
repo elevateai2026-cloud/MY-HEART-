@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import GlobalMusicPlayer4 from "../musicplayer/GlobalMusicPlayer4";
 import {
   ArrowLeft,
   Lock,
@@ -150,6 +151,7 @@ Once again, Happy Birthday, my Ardhangini ❤️
 
   return (
     <main className="relative h-screen w-screen overflow-y-auto overflow-x-hidden bg-[#03000a] text-purple-100 selection:bg-pink-500/30 selection:text-white">
+      <GlobalMusicPlayer4 />    
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_30%,#1a0b2e_0%,#03000a_70%)]" />
 
       <div className="pointer-events-none fixed inset-0 overflow-hidden opacity-45">

@@ -11,6 +11,7 @@ import SHIV from "../assets/memories/SHIV.jpg";
 import Pink from "../assets/memories/PINK.jpg";
 import Awkward from "../assets/memories/Awkward.jpg";
 import LogoutButton from "../components/LogoutButton";
+import GlobalMusicPlayer5 from "../musicplayer/GlobalMusicPlayer5";
 
 export default function ConstellationGallery() {
   const { slug } = useParams();
@@ -90,6 +91,7 @@ export default function ConstellationGallery() {
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#020107] text-white">
+       <GlobalMusicPlayer5 />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_26%,rgba(2,1,7,0.95)_82%)]" />
 
       <div className="absolute inset-0">

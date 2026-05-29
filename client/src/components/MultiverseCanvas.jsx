@@ -32,6 +32,7 @@ const AccretionMaterial = shaderMaterial(
     varying vec2 vUv;
 
     void main() {
+
       vUv = uv;
 
       gl_Position =
@@ -131,8 +132,11 @@ const AccretionMaterial = shaderMaterial(
         glow *
         uIntensity;
 
+      float alpha =
+        max(glow * 0.9, 0.18);
+
       gl_FragColor =
-        vec4(finalColor * 1.6, glow);
+        vec4(finalColor * 1.35, alpha);
     }
   `
 );
@@ -309,7 +313,11 @@ function GalaxyCloud({
   });
 
   return (
-    <points ref={ref} frustumCulled={false}>
+    <points
+      ref={ref}
+      frustumCulled={false}
+      renderOrder={2}
+    >
       <bufferGeometry>
         <bufferAttribute
           attach="attributes-position"
@@ -323,6 +331,7 @@ function GalaxyCloud({
         transparent
         opacity={0.6}
         depthWrite={false}
+        depthTest={false}
         blending={THREE.AdditiveBlending}
         sizeAttenuation
       />
@@ -358,16 +367,19 @@ function PhotonRing({
       -t * 0.08;
 
     ref1.current.material.opacity =
-      0.6 + Math.sin(t * 2.0) * 0.15;
+      0.6 + Math.sin(t * 2.0) * 0.08;
 
     ref2.current.material.opacity =
-      0.2 + Math.sin(t * 1.5) * 0.08;
+      0.22 + Math.sin(t * 1.5) * 0.04;
   });
 
   return (
     <group rotation={[tilt, 0, 0]}>
 
-      <mesh ref={ref1}>
+      <mesh
+        ref={ref1}
+        renderOrder={30}
+      >
         <torusGeometry
           args={[radius, 0.025, 32, 220]}
         />
@@ -378,10 +390,14 @@ function PhotonRing({
           opacity={0.65}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
+          depthTest={false}
         />
       </mesh>
 
-      <mesh ref={ref2}>
+      <mesh
+        ref={ref2}
+        renderOrder={31}
+      >
         <torusGeometry
           args={[radius * 1.15, 0.008, 16, 180]}
         />
@@ -389,8 +405,9 @@ function PhotonRing({
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={0.2}
+          opacity={0.22}
           depthWrite={false}
+          depthTest={false}
         />
       </mesh>
 
@@ -421,7 +438,7 @@ function AccretionDiskStack({
       mat.uTime = t;
 
       mat.uIntensity =
-        hovered ? 1.4 : 1.0;
+        hovered ? 1.35 : 1.0;
 
       mat.uSpeed =
         1.0 + i * 0.08;
@@ -442,6 +459,8 @@ function AccretionDiskStack({
         return (
           <mesh
             key={i}
+            renderOrder={20 + i}
+            frustumCulled={false}
             rotation={[
               Math.PI / 2 + tilt,
               i * 0.15,
@@ -460,6 +479,7 @@ function AccretionDiskStack({
               transparent
               side={THREE.DoubleSide}
               depthWrite={false}
+              depthTest={false}
               blending={THREE.AdditiveBlending}
             />
 
@@ -519,11 +539,15 @@ function RelativisticJet({
       state.clock.getElapsedTime();
 
     ref.current.material.opacity =
-      0.15 + Math.sin(t * 2.5) * 0.08;
+      0.16 + Math.sin(t * 2.5) * 0.03;
   });
 
   return (
-    <points ref={ref} frustumCulled={false}>
+    <points
+      ref={ref}
+      frustumCulled={false}
+      renderOrder={15}
+    >
 
       <bufferGeometry>
         <bufferAttribute
@@ -536,8 +560,9 @@ function RelativisticJet({
         size={0.05}
         color={color}
         transparent
-        opacity={0.22}
+        opacity={0.2}
         depthWrite={false}
+        depthTest={false}
         blending={THREE.AdditiveBlending}
       />
 
@@ -620,19 +645,24 @@ function BlackHole({
         hovered={hovered || isActive}
       />
 
-      {/* Event Horizon */}
+      {/* EVENT HORIZON */}
 
-      <mesh renderOrder={10}>
+      <mesh renderOrder={1}>
         <sphereGeometry
           args={[0.52, 96, 96]}
         />
 
-        <meshBasicMaterial color="#000000" />
+        <meshBasicMaterial
+          color="#000000"
+          depthWrite
+          depthTest
+        />
       </mesh>
 
-      {/* Lensing Shell */}
+      {/* LENSING SHELL */}
 
       <mesh
+        renderOrder={5}
         scale={[1.25, 1.25, 1.25]}
       >
 
@@ -646,13 +676,15 @@ function BlackHole({
           transparent
           side={THREE.BackSide}
           depthWrite={false}
+          depthTest={false}
         />
 
       </mesh>
 
-      {/* Outer haze */}
+      {/* OUTER HAZE */}
 
       <mesh
+        renderOrder={6}
         scale={[1.9, 1.9, 1.9]}
       >
 
@@ -662,11 +694,12 @@ function BlackHole({
 
         <meshPhysicalMaterial
           transparent
-          opacity={0.03}
+          opacity={0.025}
           roughness={0}
           transmission={1}
           thickness={1}
           depthWrite={false}
+          depthTest={false}
           color={timeline.color}
         />
 
@@ -748,6 +781,7 @@ export default function MultiverseCanvas({
         gl={{
           antialias: true,
           alpha: false,
+          logarithmicDepthBuffer: true,
           toneMapping:
             THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.2,
@@ -794,8 +828,8 @@ export default function MultiverseCanvas({
 
         <EffectComposer multisampling={4}>
           <Bloom
-            intensity={2.2}
-            luminanceThreshold={0.02}
+            intensity={1.35}
+            luminanceThreshold={0.08}
             luminanceSmoothing={0.9}
             mipmapBlur
           />

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Compass, Mail, Image, Sparkles, Map, Star, Heart } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
+import GlobalMusicPlayer1 from "../components/GlobalMusicPlayer1";
 
 export default function UniverseHome() {
   const { slug } = useParams();
@@ -82,6 +83,7 @@ const worlds = [
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#04020b] text-white">
+      <GlobalMusicPlayer1 />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#170b33_0%,#080312_48%,#020106_100%)]" />
 
       <div className="absolute left-[15%] top-[12%] h-[28vw] w-[28vw] rounded-full bg-pink-600/10 blur-[120px]" />

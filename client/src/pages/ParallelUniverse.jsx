@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import { memoryArchive } from "../data/memoryArchive";
 import CinematicLoader from "../components/CinematicLoader";
+import GlobalMusicPlayer2 from "../components/GlobalMusicPlayer2";
 
 /* ──────────────────────────────────────────────
    Lazy Loaded Heavy Components
@@ -58,6 +59,7 @@ export default function ParallelUniverse() {
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#020104] text-white">
+       <GlobalMusicPlayer2 />
 
       {/* ──────────────────────────────────────────────
          Background Layer

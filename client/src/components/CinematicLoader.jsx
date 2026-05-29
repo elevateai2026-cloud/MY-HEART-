@@ -1,16 +1,6 @@
 import { motion, useAnimation, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-/* ─────────────────────────────────────────────
-   PHASE TIMELINE  (seconds)
-   0.0 – 1.2   Cold boot / cosmic silence
-   1.2 – 2.6   Signal sync + subtle glitch onset
-   2.6 – 3.8   False recovery → destabilize
-   3.8 – 5.0   System overload / temporal collapse
-   5.0 – 6.2   White-hot singularity
-   6.2 – 7.0   CRT implosion → void
-   Total ≈ 7 s
-───────────────────────────────────────────── */
 
 const D = 7; // total duration
 

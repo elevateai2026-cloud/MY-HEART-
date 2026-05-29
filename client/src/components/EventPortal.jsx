@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Sparkles } from "lucide-react";
-import { PHASE_COLORS, PHASE_LABELS } from "./memoryArchive";
+import { PHASE_COLORS, PHASE_LABELS } from "../data/memoryArchive";
 
 // ── Floating star particles ───────────────────────────────────────────────────
 function StarField({ color }) {

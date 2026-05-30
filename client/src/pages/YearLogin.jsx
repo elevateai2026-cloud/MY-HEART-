@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -22,47 +22,80 @@ export default function YearLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
+  if (!birthdayId.trim() || !secretCode.trim()) {
+    setError("Both stars are needed to open MoniVerse.");
+    return;
+  }
 
-    if (!birthdayId || !secretCode) {
-      setError("Both stars are needed to open MoniVerse.");
-      return;
-    }
+  setIsLoading(true);
+  setError("");
 
-    setIsLoading(true);
-    setError("");
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/api/auth/login`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          yearId: birthdayId.trim(),
+          password: secretCode,
+        }),
+      }
+    );
+
+    let data = {};
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/auth/login`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ yearId: birthdayId, password: secretCode }),
-        }
-      );
-
-      const text = await response.text();
-      const data = text ? JSON.parse(text) : {};
-
-      if (!response.ok) {
-         throw new Error(data.message || "That key does not open this universe.");
-      }
-
-      localStorage.setItem("moniverseToken", data.token);
-      localStorage.setItem("moniverseYearSlug", data.yearSlug);
-
-      setTimeout(() => {
-        navigate(`/year/${data.yearSlug}/landing`);
-      }, 800);
-    } catch (err) {
-      setError(err.message || "The portal flickered. Try once more.");
-      setIsLoading(false);
+      data = await response.json();
+    } catch {
+      data = {};
     }
-  };
 
+    if (!response.ok) {
+      throw new Error(
+        data.error || "That key does not open this universe."
+      );
+    }
+
+    const slug = data.yearSlug || data.yearId;
+
+    if (!slug) {
+      throw new Error("Missing year slug from server.");
+    }
+
+    localStorage.setItem("moniverseToken", data.token);
+    localStorage.setItem("moniverseYearSlug", slug);
+
+    navigate(`/year/${slug}/landing`, {
+      replace: true,
+    });
+  } catch (err) {
+    setError(
+      err.message || "The portal flickered. Try once more."
+    );
+    setIsLoading(false);
+  }
+};
+useEffect(() => {
+  const token = localStorage.getItem("moniverseToken");
+  const yearSlug = localStorage.getItem("moniverseYearSlug");
+
+  if (
+    token &&
+    yearSlug &&
+    yearSlug !== "undefined" &&
+    yearSlug !== "null"
+  ) {
+    navigate(`/year/${yearSlug}/landing`, {
+      replace: true,
+    });
+  }
+}, [navigate]);
   return (
     <main className="relative h-screen w-full overflow-hidden bg-[#02010a] text-white">
       <GlobalMusicPlayer />

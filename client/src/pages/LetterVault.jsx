@@ -120,6 +120,19 @@ I love you very, very much, my darling. More than I can properly put into words 
 
 Once again, Happy Birthday, my Ardhangini ❤️
 `,
+},
+{
+  id: 7,
+  from: "Rasika",
+  relation: "RoomMate",
+  title: "The Hostel Chapter",
+  label: "Roomie Signal",
+  status: "open",
+  date: "Orbit 07",
+  color: "from-emerald-500/20 via-teal-500/10 to-transparent",
+  ring: "border-emerald-300/25",
+  content:
+    "Pehli baar jab hostel ka kamra badla tha, tabhi meri mulaqat tumse hui thi. Na socha tha 6 mahino me itni aadat ho jayegi, ki room bhi ghar jaisa lagne lagega tumhari wajah se hi.\n\nUmar me thodi badi ho, aur harkaton me kabhi-kabhi humse bhi chhoti. Kabhi mature banke samjha deti ho, aur kabhi deewar se sar takra kar padhte-padhte so jaati ho. 😂\n\nKitni hi baar hum dono ne milkar tumhe uthaya hai, 'Arey padhte-padhte so gayi kya?' ye poocha hai. Par agle din subah wahi insaan hum dono ki alarm clock ban jaata hai.\n\nHamari faltu baatein, hamari bachkani harkatein, hamari endless bakbak aur random dramas, sab kuch bina judge kiye sun leti ho, jaise patience ka koi world record todna ho. 😭\n\nKabhi dost bani, kabhi didi jaisi lagi, kabhi hostel ki most responsible insaan, aur kabhi sabse badi bacchi bhi tum hi lagi.\n\n6 mahine shayad zyada nahi hote, par kuch log waqt se nahi, apni jagah se apne ban jaate hain, aur tum unhi logon me se ek ho.\n\nDua hai ki tumhara har sapna poora ho, har exam me deewar se zyada tumhara dimaag kaam kare, aur subah-subah hume uthane ki zimmedari se bhi kabhi-kabhi tumhe chhutti mil jaye. 😌\n\nJanamdin mubarak ho roomie. ❤️\n\nHostel ki yaadon me agar kabhi sabse sukoon bhara chapter likha gaya, to usme ek hissa tumhara zaroor hoga.",
 }
   ];
 

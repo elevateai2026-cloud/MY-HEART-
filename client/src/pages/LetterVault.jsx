@@ -133,7 +133,20 @@ Once again, Happy Birthday, my Ardhangini ❤️
   ring: "border-emerald-300/25",
   content:
     "Pehli baar jab hostel ka kamra badla tha, tabhi meri mulaqat tumse hui thi. Na socha tha 6 mahino me itni aadat ho jayegi, ki room bhi ghar jaisa lagne lagega tumhari wajah se hi.\n\nUmar me thodi badi ho, aur harkaton me kabhi-kabhi humse bhi chhoti. Kabhi mature banke samjha deti ho, aur kabhi deewar se sar takra kar padhte-padhte so jaati ho. 😂\n\nKitni hi baar hum dono ne milkar tumhe uthaya hai, 'Arey padhte-padhte so gayi kya?' ye poocha hai. Par agle din subah wahi insaan hum dono ki alarm clock ban jaata hai.\n\nHamari faltu baatein, hamari bachkani harkatein, hamari endless bakbak aur random dramas, sab kuch bina judge kiye sun leti ho, jaise patience ka koi world record todna ho. 😭\n\nKabhi dost bani, kabhi didi jaisi lagi, kabhi hostel ki most responsible insaan, aur kabhi sabse badi bacchi bhi tum hi lagi.\n\n6 mahine shayad zyada nahi hote, par kuch log waqt se nahi, apni jagah se apne ban jaate hain, aur tum unhi logon me se ek ho.\n\nDua hai ki tumhara har sapna poora ho, har exam me deewar se zyada tumhara dimaag kaam kare, aur subah-subah hume uthane ki zimmedari se bhi kabhi-kabhi tumhe chhutti mil jaye. 😌\n\nJanamdin mubarak ho roomie. ❤️\n\nHostel ki yaadon me agar kabhi sabse sukoon bhara chapter likha gaya, to usme ek hissa tumhara zaroor hoga.",
-}
+},
+{
+  id: 8,
+  from: "Anushka",
+  relation: "Close Friend",
+  title: "The Childhood Constellation",
+  label: "Forever Friend Signal",
+  status: "open",
+  date: "Orbit 08",
+  color: "from-fuchsia-500/20 via-pink-500/10 to-transparent",
+  ring: "border-fuchsia-300/25",
+  content:
+    "My dearest Moni urf Munni 💕🎂,\n\nI wish you a very, very Happy Birthday! 🎉🎈🥳 Today is such a special day, and it makes me so happy to celebrate another year of your beautiful life. 💖✨\n\nIt has been so many years since we spent our childhood together in the same town, and yet it feels like just yesterday. 🥹💕 We have made countless memories together, school days, endless conversations, playing games, doing projects, and of course all those fun moments that still make me smile whenever I think about them. 😆💞\n\nI still remember how we used to take each other along to our birthday celebrations 🎂🎁🎊 and have the best time ever, creating memories that we will cherish forever. Every moment was so special because we were together. 💕✨ Those were some of the happiest days of my life, and I am so grateful to have shared them with you. 🫶🏻🥹\n\nTogether we completed so many school projects and had so much fun 🤗💖. You have always been such a kind, supportive, caring, and motivating person in my life. 🌸✨\n\nAnd now look at you! 🎓🌟 Studying Chemical Engineering and doing so well for yourself. Seeing how far you've come fills me with so much pride and happiness. 💕🥹 I know you have worked incredibly hard to reach where you are today, and I truly believe that even greater achievements are waiting for you in the future. 🚀⭐\n\nI wish you endless happiness 😊🌷, success 🏆✨, good health 🌸💖, and all the love and positivity in the world. 🌈💕\n\nAlso, I want to congratulate you on finding someone who makes you so happy. 🥰💞 You and your boyfriend are such a lovely couple 💑✨, and seeing you smile because of him makes me genuinely happy. 💖 I hope you both continue to create beautiful memories together 🌹📸, support each other through every challenge 🤝💕, and fill each other's lives with laughter, love, and happiness. 😄❤️\n\nMay you both always understand each other, stay strong together, and keep making unforgettable memories along the way. 🌟💑💕 I wish your bond grows stronger with every passing year. 🫶🏻✨\n\nThank you for being such an amazing friend throughout all these years. 🤗💖 Being your friend has truly been one of the greatest blessings in my life. 🌸💕 No matter where life takes us, our memories and friendship will always hold a special place in my heart. 🥹❤️\n\nOnce again, Happy Birthday, darlingg 🎂🎉🎈🥳. May this year bring you countless reasons to smile 😊, dreams that come true 🌠✨, and moments so beautiful that they stay with you forever. 💖🌷\n\nLove you so much 🫶🏻💗💗",
+},
   ];
 
   const stars = useMemo(

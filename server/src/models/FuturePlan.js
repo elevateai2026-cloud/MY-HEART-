@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const futurePlanSchema = new mongoose.Schema(
   {
@@ -50,4 +50,6 @@ const futurePlanSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("FuturePlan", futurePlanSchema);
+const FuturePlan = mongoose.model("FuturePlan", futurePlanSchema);
+
+export default FuturePlan;

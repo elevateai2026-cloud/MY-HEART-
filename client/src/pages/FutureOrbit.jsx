@@ -10,7 +10,7 @@ import {
   Rocket,
   Star,
 } from "lucide-react";
-import api from "../lib/api";
+import { futurePlansApi } from "../lib/api";
 import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
 
 export default function FutureOrbit() {
@@ -23,8 +23,8 @@ export default function FutureOrbit() {
 
   const fetchPlans = async () => {
     try {
-      const res = await api.get("/future-plans");
-      setPlans(res.data.plans || []);
+      const res = await futurePlansApi.list();
+      setPlans(res.plans || []);
     } catch (error) {
       console.error("Failed to fetch future plans:", error);
     } finally {
@@ -71,11 +71,11 @@ export default function FutureOrbit() {
     try {
       setSavingId(id);
 
-      const res = await api.patch(`/future-plans/${id}`, data);
+     const res = await futurePlansApi.update(id, data);
 
-      setPlans((prev) =>
-        prev.map((plan) => (plan._id === id ? res.data.plan : plan))
-      );
+setPlans((prev) =>
+  prev.map((plan) => (plan._id === id ? res.plan : plan))
+);
     } catch (error) {
       console.error("Failed to update future plan:", error);
     } finally {

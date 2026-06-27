@@ -7,7 +7,7 @@ dotenv.config();
 const plans = [
   {
     title: "Malta Cafe",
-    date: new Date("2026-06-27"),
+    date: new Date("2026-07-19"),
     mapUrl: "https://maps.app.goo.gl/cuGTjVmV4wGPsTFfA?g_st=ac",
     image: "/future/A.png",
     missionLine: "The first launch point of our future orbit.",

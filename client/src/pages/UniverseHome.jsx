@@ -212,7 +212,7 @@ export default function UniverseHome() {
                         {world.title}
                       </h3>
 
-                      <p className="mt-1 text-[9px] font-light leading-tight text-white/70">
+                      <p className="mt-1 text-[9px] font-light leading-tight text-white/70 ">
                         {world.subtitle}
                       </p>
                     </div>

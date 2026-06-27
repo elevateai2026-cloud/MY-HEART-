@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import { futurePlansApi } from "../lib/api";
-import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
+import GlobalMusicPlayer8 from "../musicplayer/GlobalMusicPlayer8";
 
 export default function FutureOrbit() {
   const { slug } = useParams();
@@ -100,7 +100,7 @@ export default function FutureOrbit() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05020b] text-white">
-      <GlobalMusicPlayer1 />
+      <GlobalMusicPlayer8 />
 
       {/* BACKGROUND */}
       <div className="fixed inset-0 bg-[radial-gradient(circle_at_top,#321238_0%,#12071f_42%,#030106_100%)]" />

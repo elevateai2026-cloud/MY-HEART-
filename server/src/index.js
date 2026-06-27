@@ -4,9 +4,11 @@ import dotenv from "dotenv";
 import multer from "multer";
 
 import { connectDB } from "./config/db.js";
+
 import authRoutes from "./routes/auth.routes.js";
 import folderRoutes from "./routes/folder.routes.js";
 import fileRoutes from "./routes/file.routes.js";
+import futureRoutes from "./routes/future.routes.js";
 
 dotenv.config();
 
@@ -25,13 +27,16 @@ app.use(express.json());
 
 // Health check
 app.get("/", (req, res) => {
-  res.json({ message: "MoniVerse API is alive" });
+  res.json({
+    message: "MoniVerse API is alive",
+  });
 });
 
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/folders", folderRoutes);
 app.use("/api/files", fileRoutes);
+app.use("/api/future-plans", futureRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -44,21 +49,18 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error("GLOBAL ERROR:", err);
 
-  // Multer-specific errors
   if (err instanceof multer.MulterError) {
     return res.status(400).json({
       error: err.message,
     });
   }
 
-  // Custom/file validation errors
   if (err.message) {
     return res.status(400).json({
       error: err.message,
     });
   }
 
-  // Fallback server error
   return res.status(500).json({
     error: "Internal server error",
   });
@@ -66,7 +68,6 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 4000;
 
-// Connect DB and start server
 connectDB()
   .then(() => {
     app.listen(PORT, () => {

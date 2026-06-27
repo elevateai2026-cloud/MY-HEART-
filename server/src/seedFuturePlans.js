@@ -1,0 +1,88 @@
+require("dotenv").config();
+const mongoose = require("mongoose");
+const FuturePlan = require("./models/FuturePlan");
+
+const plans = [
+  {
+    title: "Malta Cafe",
+    date: new Date("2026-07-19"),
+    mapUrl: "https://maps.app.goo.gl/cuGTjVmV4wGPsTFfA?g_st=ac",
+    image: "/future/A.png",
+    missionLine: "The first launch point of our future orbit.",
+  },
+  {
+    title: "Celavi Rooftop",
+    date: new Date("2026-07-26"),
+    mapUrl: "https://maps.app.goo.gl/VpDBheX4e79pnGoz5",
+    image: "/future/B.png",
+    missionLine: "A rooftop checkpoint above ordinary gravity.",
+  },
+  {
+    title: "Cafe Coffee Day",
+    date: new Date("2026-08-02"),
+    mapUrl: "https://maps.app.goo.gl/SpkMoQ2M3ykJps7T7?g_st=aw",
+    image: "/future/C.png",
+    missionLine: "A small coffee stop in a very dramatic universe.",
+  },
+  {
+    title: "Barbeque Nation",
+    date: new Date("2026-08-09"),
+    mapUrl: "https://maps.app.goo.gl/qLvjypkVYBm37FMc9?g_st=aw",
+    image: "/future/D.png",
+    missionLine: "Fuel station, but emotionally and with food.",
+  },
+  {
+    title: "Night Market",
+    date: new Date("2026-08-12"),
+    mapUrl: "https://maps.app.goo.gl/7v25DaC63FHgRGmx8?g_st=ac",
+    image: "/future/E.png",
+    missionLine: "A recurring portal under market lights.",
+    isRecurring: true,
+    recurringText: "Every 2nd Wednesday of each month after July",
+  },
+  {
+    title: "Eden Cafe - by Connoisseur",
+    date: new Date("2026-08-15"),
+    mapUrl: "https://maps.app.goo.gl/GM1rWjoWfRySEN5f8?g_st=aw",
+    image: "/future/F.png",
+    missionLine: "A garden-like pause in the timeline.",
+  },
+  {
+    title: "Karaabi Cafe",
+    date: new Date("2026-08-23"),
+    mapUrl: "https://maps.app.goo.gl/3j3TJaW45RkiY6w5A?g_st=aw",
+    image: "/future/G.png",
+    missionLine: "Another coordinate saved for us.",
+  },
+  {
+    title: "The Roof Park",
+    date: new Date("2026-08-30"),
+    mapUrl: "https://maps.app.goo.gl/Kqt7QyPxoYteooTZ8?g_st=ac",
+    image: "/future/H.png",
+    missionLine: "A sky-level memory waiting to happen.",
+  },
+  {
+    title: "El Chico Restaurant",
+    date: new Date("2026-09-06"),
+    mapUrl: "https://maps.app.goo.gl/2EDnbYYyg5G5F3L88?g_st=ac",
+    image: "/future/I.png",
+    missionLine: "Final known coordinate of this orbit phase.",
+  },
+];
+
+async function seedFuturePlans() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+
+    await FuturePlan.deleteMany();
+    await FuturePlan.insertMany(plans);
+
+    console.log("Future plans seeded successfully");
+    process.exit(0);
+  } catch (error) {
+    console.error("Future plan seed failed:", error);
+    process.exit(1);
+  }
+}
+
+seedFuturePlans();

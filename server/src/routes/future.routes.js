@@ -1,6 +1,6 @@
-const express = require("express");
-const FuturePlan = require("../models/FuturePlan");
-const auth = require("../middleware/auth");
+import express from "express";
+import FuturePlan from "../models/FuturePlan.js";
+import auth from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -15,7 +15,7 @@ router.get("/", auth, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: "Failed to fetch future plans",
+      error: "Failed to fetch future plans",
     });
   }
 });
@@ -36,7 +36,7 @@ router.patch("/:id", auth, async (req, res) => {
     if (!plan) {
       return res.status(404).json({
         success: false,
-        message: "Future plan not found",
+        error: "Future plan not found",
       });
     }
 
@@ -47,9 +47,9 @@ router.patch("/:id", auth, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: "Failed to update future plan",
+      error: "Failed to update future plan",
     });
   }
 });
 
-module.exports = router;
+export default router;

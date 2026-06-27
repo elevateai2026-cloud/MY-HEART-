@@ -87,7 +87,7 @@ export default function UniverseHome() {
 
   const orbitSize = 540;
   const orbitRadius = orbitSize / 2;
-  const planetRadius = 270;
+  const planetRadius = 210;
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#04020b] text-white">

@@ -7,7 +7,7 @@ dotenv.config();
 const plans = [
   {
     title: "Malta Cafe",
-    date: new Date("2026-07-19"),
+    date: new Date("2026-06-27"),
     mapUrl: "https://maps.app.goo.gl/cuGTjVmV4wGPsTFfA?g_st=ac",
     image: "/future/A.png",
     missionLine: "The first launch point of our future orbit.",
@@ -70,6 +70,42 @@ const plans = [
     image: "/future/I.png",
     missionLine: "Final known coordinate of this orbit phase.",
   },
+  {
+  title: "Night Market",
+  date: new Date("2026-09-09"),
+  mapUrl: "https://maps.app.goo.gl/7v25DaC63FHgRGmx8?g_st=ac",
+  image: "/future/E.png",
+  missionLine: "The recurring starlight market returns for another adventure.",
+  isRecurring: true,
+  recurringText: "Every 2nd Wednesday of each month",
+},
+{
+  title: "Night Market",
+  date: new Date("2026-09-16"),
+  mapUrl: "https://maps.app.goo.gl/7v25DaC63FHgRGmx8?g_st=ac",
+  image: "/future/E.png",
+  missionLine: "Another Wednesday, another excuse to wander beneath the lights together.",
+  isRecurring: true,
+  recurringText: "Every Wednesday after September",
+},
+{
+  title: "Night Market",
+  date: new Date("2026-09-23"),
+  mapUrl: "https://maps.app.goo.gl/7v25DaC63FHgRGmx8?g_st=ac",
+  image: "/future/E.png",
+  missionLine: "Some places are worth revisiting because the company changes everything.",
+  isRecurring: true,
+  recurringText: "Every Wednesday after September",
+},
+{
+  title: "Night Market",
+  date: new Date("2026-09-30"),
+  mapUrl: "https://maps.app.goo.gl/7v25DaC63FHgRGmx8?g_st=ac",
+  image: "/future/E.png",
+  missionLine: "The orbit never truly ends. It simply begins another loop.",
+  isRecurring: true,
+  recurringText: "Every Wednesday after September",
+},
 ];
 
 async function seed() {
@@ -83,13 +119,18 @@ async function seed() {
     await mongoose.connect(mongoUri);
 
     for (const plan of plans) {
-      await FuturePlan.updateOne(
-        { title: plan.title },
-        {
-          $setOnInsert: plan,
-        },
-        { upsert: true }
-      );
+     await FuturePlan.updateOne(
+  {
+    title: plan.title,
+    date: plan.date,
+  },
+  {
+    $setOnInsert: plan,
+  },
+  {
+    upsert: true,
+  }
+);
     }
 
     console.log("✅ Future plans seeded safely");

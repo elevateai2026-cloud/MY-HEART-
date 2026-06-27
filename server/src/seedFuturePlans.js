@@ -74,17 +74,28 @@ const plans = [
 
 async function seed() {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
+    const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
 
-    await FuturePlan.deleteMany();
+    if (!mongoUri) {
+      throw new Error("Missing MONGO_URI or MONGODB_URI in environment");
+    }
 
-    await FuturePlan.insertMany(plans);
+    await mongoose.connect(mongoUri);
 
-    console.log("✅ Future plans seeded");
+    for (const plan of plans) {
+      await FuturePlan.updateOne(
+        { title: plan.title },
+        {
+          $setOnInsert: plan,
+        },
+        { upsert: true }
+      );
+    }
 
+    console.log("✅ Future plans seeded safely");
     process.exit(0);
   } catch (err) {
-    console.error(err);
+    console.error("❌ Future plan seed failed:", err);
     process.exit(1);
   }
 }

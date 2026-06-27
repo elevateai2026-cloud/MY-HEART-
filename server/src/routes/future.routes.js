@@ -24,25 +24,39 @@ router.patch("/:id", requireAuth, async (req, res) => {
   try {
     const { completed, review } = req.body;
 
-    const plan = await FuturePlan.findByIdAndUpdate(
-      req.params.id,
-      {
-        completed,
-        review,
-      },
-      { new: true }
-    );
+    const existingPlan = await FuturePlan.findById(req.params.id);
 
-    if (!plan) {
+    if (!existingPlan) {
       return res.status(404).json({
         success: false,
         error: "Future plan not found",
       });
     }
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const planDate = new Date(existingPlan.date);
+    planDate.setHours(0, 0, 0, 0);
+
+    if (planDate > today) {
+      return res.status(403).json({
+        success: false,
+        error: "This mission is locked until its date arrives",
+      });
+    }
+
+    existingPlan.completed =
+      typeof completed === "boolean" ? completed : existingPlan.completed;
+
+    existingPlan.review =
+      typeof review === "string" ? review : existingPlan.review;
+
+    await existingPlan.save();
+
     res.json({
       success: true,
-      plan,
+      plan: existingPlan,
     });
   } catch (error) {
     res.status(500).json({

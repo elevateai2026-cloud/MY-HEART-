@@ -6,10 +6,14 @@ import {
   CalendarDays,
   CheckCircle2,
   ExternalLink,
+  Heart,
+  Lock,
   MapPin,
   Rocket,
+  Sparkles,
   Star,
 } from "lucide-react";
+
 import { futurePlansApi } from "../lib/api";
 import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
 
@@ -20,6 +24,8 @@ export default function FutureOrbit() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
+
+  const today = new Date();
 
   const fetchPlans = async () => {
     try {
@@ -36,7 +42,15 @@ export default function FutureOrbit() {
     fetchPlans();
   }, []);
 
-  const today = new Date();
+  const canInteractWithPlan = (date) => {
+    const planDate = new Date(date);
+    const todayOnly = new Date();
+
+    planDate.setHours(0, 0, 0, 0);
+    todayOnly.setHours(0, 0, 0, 0);
+
+    return planDate <= todayOnly;
+  };
 
   const nextPlan = useMemo(() => {
     return plans.find((plan) => new Date(plan.date) >= today && !plan.completed);
@@ -45,17 +59,18 @@ export default function FutureOrbit() {
   const completedCount = plans.filter((plan) => plan.completed).length;
 
   const spaceshipProgress = plans.length
-    ? Math.min((completedCount / plans.length) * 100, 100)
+    ? Math.min((completedCount / Math.max(plans.length - 1, 1)) * 100, 100)
     : 0;
 
   const getCountdown = () => {
-    if (!nextPlan) return "All known missions completed";
+    if (!nextPlan) return "Every planned orbit has become a memory.";
 
     const target = new Date(nextPlan.date);
     const diff = target - today;
     const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
 
-    if (days <= 0) return "Mission day has arrived";
+    if (days <= 0) return "Today is mission day. Go make the universe jealous.";
+
     return `${days} day${days === 1 ? "" : "s"} until ${nextPlan.title}`;
   };
 
@@ -71,11 +86,11 @@ export default function FutureOrbit() {
     try {
       setSavingId(id);
 
-     const res = await futurePlansApi.update(id, data);
+      const res = await futurePlansApi.update(id, data);
 
-setPlans((prev) =>
-  prev.map((plan) => (plan._id === id ? res.plan : plan))
-);
+      setPlans((prev) =>
+        prev.map((plan) => (plan._id === id ? res.plan : plan))
+      );
     } catch (error) {
       console.error("Failed to update future plan:", error);
     } finally {
@@ -84,38 +99,66 @@ setPlans((prev) =>
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#03020a] text-white">
+    <main className="relative min-h-screen overflow-hidden bg-[#05020b] text-white">
       <GlobalMusicPlayer1 />
 
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_top,#123c47_0%,#080318_42%,#020106_100%)]" />
-      <div className="fixed left-[10%] top-[8%] h-[360px] w-[360px] rounded-full bg-cyan-500/10 blur-[130px]" />
-      <div className="fixed bottom-[10%] right-[8%] h-[420px] w-[420px] rounded-full bg-emerald-500/10 blur-[150px]" />
+      {/* BACKGROUND */}
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_top,#321238_0%,#12071f_42%,#030106_100%)]" />
+      <div className="fixed left-[8%] top-[8%] h-[360px] w-[360px] rounded-full bg-pink-500/15 blur-[130px]" />
+      <div className="fixed bottom-[8%] right-[8%] h-[420px] w-[420px] rounded-full bg-fuchsia-500/15 blur-[150px]" />
+      <div className="fixed left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400/10 blur-[170px]" />
+
+      {/* TINY STARS */}
+      <div className="pointer-events-none fixed inset-0 opacity-70">
+        {[...Array(35)].map((_, index) => (
+          <motion.span
+            key={index}
+            className="absolute h-1 w-1 rounded-full bg-white"
+            style={{
+              left: `${(index * 29) % 100}%`,
+              top: `${(index * 47) % 100}%`,
+            }}
+            animate={{
+              opacity: [0.2, 1, 0.2],
+              scale: [1, 1.7, 1],
+            }}
+            transition={{
+              duration: 2.8 + (index % 4),
+              repeat: Infinity,
+              delay: index * 0.12,
+            }}
+          />
+        ))}
+      </div>
 
       <section className="relative z-10 mx-auto max-w-6xl px-5 py-6">
+        {/* HEADER */}
         <header className="mb-10 flex items-center justify-between">
           <button
-           onClick={() => navigate(`/year/${slug}/home`)}
-            className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.2em] text-cyan-100/80 backdrop-blur-xl transition hover:bg-white/[0.08]"
+            onClick={() => navigate(`/year/${slug}/home`)}
+            className="flex items-center gap-2 rounded-full border border-pink-200/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.2em] text-pink-100/80 backdrop-blur-xl transition hover:bg-white/[0.09]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
           </button>
 
-          <div className="rounded-full border border-cyan-300/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.24em] text-cyan-100/70 backdrop-blur-xl">
+          <div className="flex items-center gap-2 rounded-full border border-pink-300/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.24em] text-pink-100/75 backdrop-blur-xl">
+            <Heart className="h-3.5 w-3.5 text-pink-200" />
             Future Orbit
           </div>
         </header>
 
+        {/* HERO */}
         <div className="mb-14 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div>
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-4 py-2 text-xs uppercase tracking-[0.24em] text-emerald-100/80"
+              className="mb-4 inline-flex items-center gap-2 rounded-full border border-pink-300/20 bg-pink-300/[0.08] px-4 py-2 text-xs uppercase tracking-[0.24em] text-pink-100/85"
             >
-              <Rocket className="h-4 w-4" />
-              Mission roadmap
+              <Sparkles className="h-4 w-4" />
+              Love mission roadmap
             </motion.div>
 
             <motion.h1
@@ -124,47 +167,48 @@ setPlans((prev) =>
               transition={{ duration: 0.7, delay: 0.1 }}
               className="max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl"
             >
-              Future places waiting to become memories.
+              Places we haven’t reached yet, but the universe already knows.
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="mt-5 max-w-2xl text-sm leading-7 text-white/60 sm:text-base"
+              className="mt-5 max-w-2xl text-sm leading-7 text-pink-50/65 sm:text-base"
             >
-              A cinematic mission path of the places still ahead. Each stop is a
-              coordinate in the orbit, waiting to be reached, reviewed, and
-              turned into another tiny universe.
+              A soft little space route of future dates, cafés, rooftops,
+              markets, and memories waiting to happen. Ridiculously dramatic for
+              a plan list, which means it is correct.
             </motion.p>
           </div>
 
+          {/* COUNTDOWN CARD */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.25 }}
-            className="rounded-[2rem] border border-white/10 bg-white/[0.05] p-6 shadow-[0_0_80px_rgba(34,211,238,0.12)] backdrop-blur-2xl"
+            className="rounded-[2rem] border border-pink-200/15 bg-white/[0.06] p-6 shadow-[0_0_90px_rgba(236,72,153,0.18)] backdrop-blur-2xl"
           >
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <p className="text-xs uppercase tracking-[0.24em] text-cyan-100/50">
-                  Next Orbit
+                <p className="text-xs uppercase tracking-[0.24em] text-pink-100/50">
+                  Next love orbit
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold text-white">
                   {nextPlan ? nextPlan.title : "Orbit Complete"}
                 </h2>
               </div>
 
-              <div className="rounded-full border border-cyan-200/10 bg-cyan-300/10 p-4">
-                <Rocket className="h-7 w-7 text-cyan-100" />
+              <div className="rounded-full border border-pink-200/15 bg-pink-300/10 p-4">
+                <Rocket className="h-7 w-7 rotate-45 text-pink-100" />
               </div>
             </div>
 
-            <p className="text-sm text-white/60">{getCountdown()}</p>
+            <p className="text-sm text-pink-50/65">{getCountdown()}</p>
 
             <div className="mt-7">
               <div className="mb-2 flex justify-between text-xs uppercase tracking-[0.2em] text-white/40">
-                <span>Mission progress</span>
+                <span>Memory progress</span>
                 <span>{Math.round(spaceshipProgress)}%</span>
               </div>
 
@@ -173,33 +217,39 @@ setPlans((prev) =>
                   initial={{ width: 0 }}
                   animate={{ width: `${spaceshipProgress}%` }}
                   transition={{ duration: 1 }}
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500"
+                  className="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-cyan-300"
                 />
               </div>
-
-              <motion.div
-                animate={{ left: `${spaceshipProgress}%` }}
-                transition={{ duration: 1 }}
-                className="relative mt-3 -translate-x-1/2"
-              >
-                <Rocket className="h-6 w-6 rotate-45 text-cyan-200 drop-shadow-[0_0_16px_rgba(34,211,238,0.9)]" />
-              </motion.div>
             </div>
           </motion.div>
         </div>
 
+        {/* CONTENT */}
         {loading ? (
           <div className="py-24 text-center text-sm uppercase tracking-[0.3em] text-white/40">
-            Loading future coordinates...
+            Loading future love coordinates...
           </div>
         ) : (
-          <div className="relative mx-auto max-w-4xl">
-            <div className="absolute left-6 top-0 hidden h-full w-px bg-gradient-to-b from-cyan-400/0 via-cyan-300/30 to-cyan-400/0 sm:block" />
+          <div className="relative mx-auto max-w-5xl">
+            {/* LEFT VERTICAL LINE */}
+            <div className="absolute left-5 top-0 hidden h-full w-px bg-gradient-to-b from-pink-400/0 via-pink-300/40 to-cyan-300/0 sm:block" />
 
-            <div className="space-y-8">
+            {/* MOVING ROCKET */}
+            <motion.div
+              animate={{ top: `${spaceshipProgress}%` }}
+              transition={{ duration: 0.9, ease: "easeInOut" }}
+              className="absolute left-5 z-30 hidden -translate-x-1/2 sm:block"
+            >
+              <div className="rounded-full border border-pink-200/25 bg-pink-300/10 p-3 shadow-[0_0_35px_rgba(244,114,182,0.65)] backdrop-blur-xl">
+                <Rocket className="h-6 w-6 rotate-90 text-pink-100" />
+              </div>
+            </motion.div>
+
+            <div className="space-y-8 pl-0 sm:pl-16">
               {plans.map((plan, index) => {
                 const isPast = new Date(plan.date) < today;
                 const isNext = nextPlan?._id === plan._id;
+                const canInteract = canInteractWithPlan(plan.date);
 
                 return (
                   <motion.article
@@ -207,50 +257,70 @@ setPlans((prev) =>
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: index * 0.06 }}
-                    className={`relative overflow-hidden rounded-[2rem] border bg-white/[0.045] backdrop-blur-2xl ${
+                    className={`relative overflow-hidden rounded-[2rem] border bg-white/[0.055] backdrop-blur-2xl ${
                       isNext
-                        ? "border-cyan-300/30 shadow-[0_0_60px_rgba(34,211,238,0.14)]"
+                        ? "border-pink-300/35 shadow-[0_0_70px_rgba(236,72,153,0.18)]"
                         : "border-white/10"
                     }`}
                   >
+                    {/* NODE DOT */}
+                    <div className="absolute -left-[52px] top-10 hidden h-4 w-4 rounded-full border border-pink-200/30 bg-[#12071f] shadow-[0_0_20px_rgba(244,114,182,0.7)] sm:block">
+                      <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-300" />
+                    </div>
+
                     <div className="grid gap-0 md:grid-cols-[260px_1fr]">
+                      {/* IMAGE */}
                       <div className="relative h-64 md:h-full">
                         <img
                           src={plan.image}
                           alt={plan.title}
                           className="h-full w-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent md:bg-gradient-to-r" />
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent md:bg-gradient-to-r" />
 
                         <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/75 backdrop-blur-xl">
                           Mission {index + 1}
                         </div>
+
+                        {isNext && (
+                          <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-pink-200/20 bg-pink-300/10 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-pink-100 backdrop-blur-xl">
+                            <Star className="h-3.5 w-3.5" />
+                            Next stop
+                          </div>
+                        )}
                       </div>
 
+                      {/* DETAILS */}
                       <div className="p-6 sm:p-7">
                         <div className="mb-4 flex flex-wrap items-center gap-3">
-                          <span className="flex items-center gap-2 rounded-full border border-cyan-200/10 bg-cyan-300/10 px-3 py-1 text-xs text-cyan-100/80">
+                          <span className="flex items-center gap-2 rounded-full border border-pink-200/15 bg-pink-300/10 px-3 py-1 text-xs text-pink-100/85">
                             <CalendarDays className="h-3.5 w-3.5" />
                             {formatDate(plan.date)}
                           </span>
 
                           {plan.isRecurring && (
-                            <span className="rounded-full border border-emerald-200/10 bg-emerald-300/10 px-3 py-1 text-xs text-emerald-100/80">
+                            <span className="rounded-full border border-cyan-200/15 bg-cyan-300/10 px-3 py-1 text-xs text-cyan-100/80">
                               Recurring
                             </span>
                           )}
 
                           {plan.completed ? (
-                            <span className="rounded-full border border-green-200/10 bg-green-300/10 px-3 py-1 text-xs text-green-100/80">
+                            <span className="rounded-full border border-green-200/15 bg-green-300/10 px-3 py-1 text-xs text-green-100/85">
                               Completed
                             </span>
+                          ) : !canInteract ? (
+                            <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-white/45">
+                              <Lock className="h-3 w-3" />
+                              Locked
+                            </span>
                           ) : isPast ? (
-                            <span className="rounded-full border border-orange-200/10 bg-orange-300/10 px-3 py-1 text-xs text-orange-100/80">
+                            <span className="rounded-full border border-orange-200/15 bg-orange-300/10 px-3 py-1 text-xs text-orange-100/85">
                               Awaiting Review
                             </span>
                           ) : (
-                            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-white/60">
-                              Upcoming
+                            <span className="rounded-full border border-fuchsia-200/15 bg-fuchsia-300/10 px-3 py-1 text-xs text-fuchsia-100/85">
+                              Mission Day
                             </span>
                           )}
                         </div>
@@ -259,12 +329,12 @@ setPlans((prev) =>
                           {plan.title}
                         </h2>
 
-                        <p className="mt-3 text-sm leading-6 text-white/60">
+                        <p className="mt-3 text-sm leading-6 text-pink-50/65">
                           {plan.missionLine}
                         </p>
 
                         {plan.recurringText && (
-                          <p className="mt-2 text-xs uppercase tracking-[0.18em] text-emerald-100/50">
+                          <p className="mt-2 text-xs uppercase tracking-[0.18em] text-cyan-100/55">
                             {plan.recurringText}
                           </p>
                         )}
@@ -274,7 +344,7 @@ setPlans((prev) =>
                             href={plan.mapUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-cyan-100"
+                            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-pink-100"
                           >
                             <MapPin className="h-4 w-4" />
                             Open Map
@@ -288,15 +358,26 @@ setPlans((prev) =>
                                 review: plan.review,
                               })
                             }
-                            disabled={savingId === plan._id}
+                            disabled={savingId === plan._id || !canInteract}
                             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
-                              plan.completed
+                              !canInteract
+                                ? "cursor-not-allowed border-white/5 bg-white/[0.025] text-white/30"
+                                : plan.completed
                                 ? "border-green-300/20 bg-green-300/10 text-green-100"
-                                : "border-white/10 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]"
+                                : "border-pink-200/15 bg-pink-300/10 text-pink-100 hover:bg-pink-300/15"
                             }`}
                           >
-                            <CheckCircle2 className="h-4 w-4" />
-                            {plan.completed ? "Completed" : "Mark Complete"}
+                            {canInteract ? (
+                              <CheckCircle2 className="h-4 w-4" />
+                            ) : (
+                              <Lock className="h-4 w-4" />
+                            )}
+
+                            {!canInteract
+                              ? "Locked Until Date"
+                              : plan.completed
+                              ? "Completed"
+                              : "Mark Complete"}
                           </button>
                         </div>
 
@@ -307,6 +388,7 @@ setPlans((prev) =>
 
                           <textarea
                             value={plan.review || ""}
+                            disabled={!canInteract}
                             onChange={(e) =>
                               setPlans((prev) =>
                                 prev.map((item) =>
@@ -316,24 +398,28 @@ setPlans((prev) =>
                                 )
                               )
                             }
-                            onBlur={() =>
+                            onBlur={() => {
+                              if (!canInteract) return;
+
                               updatePlan(plan._id, {
                                 completed: plan.completed,
                                 review: plan.review,
-                              })
+                              });
+                            }}
+                            placeholder={
+                              canInteract
+                                ? "Write what happened here after the mission..."
+                                : "Review unlocks on the mission date..."
                             }
-                            placeholder="Write what happened here after the mission..."
-                            className="min-h-[90px] w-full resize-none rounded-2xl border border-white/10 bg-black/25 p-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-cyan-300/30"
+                            className={`min-h-[90px] w-full resize-none rounded-2xl border p-4 text-sm outline-none placeholder:text-white/30 ${
+                              canInteract
+                                ? "border-white/10 bg-black/25 text-white focus:border-pink-300/35"
+                                : "cursor-not-allowed border-white/5 bg-black/10 text-white/35"
+                            }`}
                           />
                         </div>
                       </div>
                     </div>
-
-                    {isNext && (
-                      <div className="absolute right-5 top-5 rounded-full border border-cyan-200/10 bg-cyan-300/10 p-2">
-                        <Star className="h-4 w-4 text-cyan-100" />
-                      </div>
-                    )}
                   </motion.article>
                 );
               })}

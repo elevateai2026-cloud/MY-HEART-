@@ -14,7 +14,6 @@ dotenv.config();
 
 const app = express();
 
-// CORS
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
@@ -22,30 +21,25 @@ app.use(
   })
 );
 
-// Body parser
 app.use(express.json());
 
-// Health check
 app.get("/", (req, res) => {
   res.json({
     message: "MoniVerse API is alive",
   });
 });
 
-// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/folders", folderRoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/future-plans", futureRoutes);
 
-// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     error: `Route not found: ${req.method} ${req.url}`,
   });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error("GLOBAL ERROR:", err);
 

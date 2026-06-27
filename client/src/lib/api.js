@@ -88,3 +88,14 @@ upload: (folderId, files) => {
   imageUrl: (fileId) =>
     `${BASE_URL}/api/files/image/${fileId}`,
 };
+// ── Future Plans ──────────────────────────────────────────
+export const futurePlansApi = {
+  list: () => request("/api/future-plans"),
+
+  update: (id, data) =>
+    request(`/api/future-plans/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }),
+};

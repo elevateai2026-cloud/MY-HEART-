@@ -1,10 +1,10 @@
 import express from "express";
 import FuturePlan from "../models/FuturePlan.js";
-import auth from "../middleware/auth.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
-router.get("/", auth, async (req, res) => {
+router.get("/", requireAuth, async (req, res) => {
   try {
     const plans = await FuturePlan.find().sort({ date: 1 });
 
@@ -20,7 +20,7 @@ router.get("/", auth, async (req, res) => {
   }
 });
 
-router.patch("/:id", auth, async (req, res) => {
+router.patch("/:id", requireAuth, async (req, res) => {
   try {
     const { completed, review } = req.body;
 

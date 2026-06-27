@@ -94,7 +94,7 @@ setPlans((prev) =>
       <section className="relative z-10 mx-auto max-w-6xl px-5 py-6">
         <header className="mb-10 flex items-center justify-between">
           <button
-            onClick={() => navigate(`/year/${slug}`)}
+           onClick={() => navigate(`/year/${slug}/home`)}
             className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs uppercase tracking-[0.2em] text-cyan-100/80 backdrop-blur-xl transition hover:bg-white/[0.08]"
           >
             <ArrowLeft className="h-4 w-4" />

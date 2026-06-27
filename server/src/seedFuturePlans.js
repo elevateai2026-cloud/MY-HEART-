@@ -1,6 +1,8 @@
-require("dotenv").config();
-const mongoose = require("mongoose");
-const FuturePlan = require("./models/FuturePlan");
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+import FuturePlan from "./models/FuturePlan.js";
+
+dotenv.config();
 
 const plans = [
   {
@@ -70,19 +72,21 @@ const plans = [
   },
 ];
 
-async function seedFuturePlans() {
+async function seed() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
 
     await FuturePlan.deleteMany();
+
     await FuturePlan.insertMany(plans);
 
-    console.log("Future plans seeded successfully");
+    console.log("✅ Future plans seeded");
+
     process.exit(0);
-  } catch (error) {
-    console.error("Future plan seed failed:", error);
+  } catch (err) {
+    console.error(err);
     process.exit(1);
   }
 }
 
-seedFuturePlans();
+seed();

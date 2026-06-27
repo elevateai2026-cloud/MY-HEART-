@@ -1,7 +1,16 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Compass, Mail, Image, Sparkles, Map, Star, Heart } from "lucide-react";
+import {
+  Compass,
+  Mail,
+  Image,
+  Sparkles,
+  Map,
+  Star,
+  Heart,
+  Rocket,
+} from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
 import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
 
@@ -9,62 +18,57 @@ export default function UniverseHome() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-const worlds = [
-  {
-    title: "Moments Planet",
-    subtitle: "folders of our universe",
-    path: "moments",
-    icon: Sparkles,
-    planet: "from-amber-400 via-orange-500 to-pink-500",
-    x: "50%",      // 90° (Top Center)
-    y: "10%",
-  },
- {
-    title: "Parallel Universe",
-    subtitle: "what if our stars chose differently",
-    path: "parallel-universe",
-    icon: Heart,
-    planet: "from-purple-500 via-indigo-500 to-fuchsia-600",
-    x: "84.6%",
-    y: "30%",
-  },
-  {
-    title: "Birthday Quest",
-    subtitle: "restore the stars",
-    path: "quiz",
-    icon: Map,
-    planet: "from-violet-500 via-fuchsia-500 to-pink-500",
-    x: "84.6%",    // 330° (Bottom Right)
-    y: "70%",
-  },
-  {
-    title: "Memory Timeline",
-    subtitle: "where our universe learned gravity",
-    path: "timeline",
-    icon: Compass,
-    planet: "from-orange-500 via-pink-500 to-red-500",
-    x: "50%",      // 270° (Bottom Center)
-    y: "90%",
-  },
-  {
-    title: "Letter Vault",
-    subtitle: "words hidden behind stars",
-    path: "letters",
-    icon: Mail,
-    planet: "from-indigo-500 via-purple-500 to-pink-500",
-    x: "15.4%",    // 210° (Bottom Left)
-    y: "70%",
-  },
-  {
-    title: "Gallery",
-    subtitle: "moments became galaxies",
-    path: "gallery",
-    icon: Image,
-    planet: "from-cyan-400 via-indigo-500 to-purple-600",
-    x: "15.4%",    // 150° (Top Left)
-    y: "30%",
-  },
-];
+  const worlds = [
+    {
+      title: "Moments Planet",
+      subtitle: "folders of our universe",
+      path: "moments",
+      icon: Sparkles,
+      planet: "from-amber-400 via-orange-500 to-pink-500",
+    },
+    {
+      title: "Parallel Universe",
+      subtitle: "what if our stars chose differently",
+      path: "parallel-universe",
+      icon: Heart,
+      planet: "from-purple-500 via-indigo-500 to-fuchsia-600",
+    },
+    {
+      title: "Birthday Quest",
+      subtitle: "restore the stars",
+      path: "quiz",
+      icon: Map,
+      planet: "from-violet-500 via-fuchsia-500 to-pink-500",
+    },
+    {
+      title: "Future Orbit",
+      subtitle: "where our stars will travel next",
+      path: "future-plans",
+      icon: Rocket,
+      planet: "from-emerald-400 via-teal-500 to-cyan-500",
+    },
+    {
+      title: "Memory Timeline",
+      subtitle: "where our universe learned gravity",
+      path: "timeline",
+      icon: Compass,
+      planet: "from-orange-500 via-pink-500 to-red-500",
+    },
+    {
+      title: "Letter Vault",
+      subtitle: "words hidden behind stars",
+      path: "letters",
+      icon: Mail,
+      planet: "from-indigo-500 via-purple-500 to-pink-500",
+    },
+    {
+      title: "Gallery",
+      subtitle: "moments became galaxies",
+      path: "gallery",
+      icon: Image,
+      planet: "from-cyan-400 via-indigo-500 to-purple-600",
+    },
+  ];
 
   const stars = [
     { top: "12%", left: "15%", size: 2, delay: 0.2 },
@@ -81,9 +85,14 @@ const worlds = [
     { top: "90%", left: "45%", size: 2, delay: 1.1 },
   ];
 
+  const orbitSize = 540;
+  const orbitRadius = orbitSize / 2;
+  const planetRadius = 270;
+
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#04020b] text-white">
       <GlobalMusicPlayer1 />
+
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#170b33_0%,#080312_48%,#020106_100%)]" />
 
       <div className="absolute left-[15%] top-[12%] h-[28vw] w-[28vw] rounded-full bg-pink-600/10 blur-[120px]" />
@@ -112,14 +121,15 @@ const worlds = [
         />
       ))}
 
-     <header className="relative z-30 flex w-full items-center justify-between px-4 pt-5 sm:px-6 md:px-8">
-  <div className="flex items-center gap-2 rounded-full border border-orange-300/10 bg-white/[0.04] px-3.5 py-2 text-[10px] uppercase tracking-[0.24em] text-orange-100/70 backdrop-blur-xl">
-    <Star className="h-3 w-3 text-orange-200" />
-    MoniVerse Navigation
-  </div>
+      <header className="relative z-30 flex w-full items-center justify-between px-4 pt-5 sm:px-6 md:px-8">
+        <div className="flex items-center gap-2 rounded-full border border-orange-300/10 bg-white/[0.04] px-3.5 py-2 text-[10px] uppercase tracking-[0.24em] text-orange-100/70 backdrop-blur-xl">
+          <Star className="h-3 w-3 text-orange-200" />
+          MoniVerse Navigation
+        </div>
 
-  <LogoutButton />
-</header>
+        <LogoutButton />
+      </header>
+
       <section className="relative z-20 flex h-[78vh] w-full items-center justify-center pt-20">
         <div className="absolute h-[540px] w-[540px] rounded-full border border-white/5" />
         <div className="absolute h-[420px] w-[420px] rounded-full border border-pink-300/5" />
@@ -132,6 +142,7 @@ const worlds = [
         >
           <div className="absolute -inset-6 rounded-full bg-orange-400/20 blur-3xl" />
           <Star className="relative mb-2 h-6 w-6 text-orange-200" />
+
           <span className="relative text-[12px] font-medium uppercase tracking-[0.22em] text-orange-100">
             Choose
           </span>
@@ -150,16 +161,22 @@ const worlds = [
         >
           <div className="absolute inset-0 rounded-full border border-dashed border-white/8" />
 
-          {worlds.map((world) => {
+          {worlds.map((world, index) => {
             const Icon = world.icon;
+            const angle = -90 + (index * 360) / worlds.length;
+
+            const x =
+              orbitRadius + planetRadius * Math.cos((angle * Math.PI) / 180);
+            const y =
+              orbitRadius + planetRadius * Math.sin((angle * Math.PI) / 180);
 
             return (
               <div
                 key={world.title}
                 className="absolute"
                 style={{
-                  left: world.x,
-                  top: world.y,
+                  left: `${x}px`,
+                  top: `${y}px`,
                   transform: "translate(-50%, -50%)",
                 }}
               >
@@ -181,16 +198,20 @@ const worlds = [
                     <div
                       className={`absolute inset-0 rounded-full bg-gradient-to-br ${world.planet}`}
                     />
+
                     <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.28),transparent_18%),radial-gradient(circle_at_70%_80%,rgba(0,0,0,0.35),transparent_38%)]" />
+
                     <div className="absolute -inset-3 rounded-full bg-orange-300/0 blur-2xl transition group-hover:bg-orange-300/20" />
 
                     <div className="relative z-10 flex flex-col items-center px-3 opacity-100">
                       <div className="mb-2 rounded-full border border-white/15 bg-black/20 p-2">
                         <Icon className="h-5 w-5 text-white" />
                       </div>
+
                       <h3 className="text-[13px] font-medium leading-tight text-white">
                         {world.title}
                       </h3>
+
                       <p className="mt-1 text-[9px] font-light leading-tight text-white/70">
                         {world.subtitle}
                       </p>

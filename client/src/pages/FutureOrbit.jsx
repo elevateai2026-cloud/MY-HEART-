@@ -9,6 +9,7 @@ import {
   Heart,
   Lock,
   MapPin,
+  Pencil,
   Rocket,
   Sparkles,
   Star,
@@ -24,6 +25,7 @@ export default function FutureOrbit() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
+  const [editingReviewId, setEditingReviewId] = useState(null);
 
   const today = new Date();
 
@@ -250,6 +252,9 @@ export default function FutureOrbit() {
                 const isPast = new Date(plan.date) < today;
                 const isNext = nextPlan?._id === plan._id;
                 const canInteract = canInteractWithPlan(plan.date);
+                const hasReview = Boolean(plan.review?.trim());
+                const isReviewEditing =
+                  canInteract && (!hasReview || editingReviewId === plan._id);
 
                 return (
                   <motion.article
@@ -382,13 +387,43 @@ export default function FutureOrbit() {
                         </div>
 
                         <div className="mt-6">
-                          <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/35">
-                            Mission Review
-                          </label>
+                          <div className="mb-2 flex items-center justify-between gap-3">
+                            <label
+                              htmlFor={`review-${plan._id}`}
+                              className="block text-xs uppercase tracking-[0.2em] text-white/35"
+                            >
+                              Mission Review
+                            </label>
+
+                            {canInteract && hasReview && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingReviewId((currentId) =>
+                                    currentId === plan._id ? null : plan._id
+                                  )
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-full border border-pink-200/15 bg-pink-300/10 px-3 py-1.5 text-xs text-pink-100 transition hover:bg-pink-300/15"
+                                aria-label={
+                                  isReviewEditing
+                                    ? "Lock mission review"
+                                    : "Edit mission review"
+                                }
+                              >
+                                {isReviewEditing ? (
+                                  <Lock className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Pencil className="h-3.5 w-3.5" />
+                                )}
+                                {isReviewEditing ? "Lock" : "Edit"}
+                              </button>
+                            )}
+                          </div>
 
                           <textarea
+                            id={`review-${plan._id}`}
                             value={plan.review || ""}
-                            disabled={!canInteract}
+                            disabled={!isReviewEditing}
                             onChange={(e) =>
                               setPlans((prev) =>
                                 prev.map((item) =>
@@ -398,13 +433,17 @@ export default function FutureOrbit() {
                                 )
                               )
                             }
-                            onBlur={() => {
-                              if (!canInteract) return;
+                            onBlur={async () => {
+                              if (!isReviewEditing) return;
 
-                              updatePlan(plan._id, {
+                              await updatePlan(plan._id, {
                                 completed: plan.completed,
                                 review: plan.review,
                               });
+
+                              if (plan.review?.trim()) {
+                                setEditingReviewId(null);
+                              }
                             }}
                             placeholder={
                               canInteract
@@ -412,7 +451,7 @@ export default function FutureOrbit() {
                                 : "Review unlocks on the mission date..."
                             }
                             className={`min-h-[90px] w-full resize-none rounded-2xl border p-4 text-sm outline-none placeholder:text-white/30 ${
-                              canInteract
+                              isReviewEditing
                                 ? "border-white/10 bg-black/25 text-white focus:border-pink-300/35"
                                 : "cursor-not-allowed border-white/5 bg-black/10 text-white/35"
                             }`}

@@ -98,4 +98,48 @@ export const futurePlansApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     }),
+
+  uploadMedia: (id, { photos, video }, onProgress) => {
+    const form = new FormData();
+    photos.forEach((photo) => form.append("photos", photo));
+    if (video) form.append("video", video);
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${BASE_URL}/api/future-plans/${id}/media`);
+      xhr.setRequestHeader("Authorization", `Bearer ${getToken()}`);
+
+      xhr.upload.addEventListener("progress", (event) => {
+        if (event.lengthComputable && onProgress) {
+          onProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      });
+
+      xhr.addEventListener("load", () => {
+        let payload;
+
+        try {
+          payload = JSON.parse(xhr.responseText || "{}");
+        } catch {
+          payload = {};
+        }
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(payload);
+          return;
+        }
+
+        reject(new Error(payload.error || `Upload failed: ${xhr.status}`));
+      });
+
+      xhr.addEventListener("error", () =>
+        reject(new Error("Network error while uploading mission media"))
+      );
+      xhr.addEventListener("abort", () =>
+        reject(new Error("Mission media upload was cancelled"))
+      );
+
+      xhr.send(form);
+    });
+  },
 };

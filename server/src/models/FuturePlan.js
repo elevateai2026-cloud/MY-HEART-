@@ -1,5 +1,51 @@
 import mongoose from "mongoose";
 
+const missionMediaSchema = new mongoose.Schema(
+  {
+    url: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    publicId: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    originalName: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    mimeType: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    bytes: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    width: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    height: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    duration: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+  },
+  { _id: false }
+);
+
 const futurePlanSchema = new mongoose.Schema(
   {
     title: {
@@ -46,6 +92,20 @@ const futurePlanSchema = new mongoose.Schema(
     review: {
       type: String,
       default: "",
+    },
+
+    photos: {
+      type: [missionMediaSchema],
+      default: [],
+      validate: {
+        validator: (photos) => photos.length === 0 || (photos.length >= 5 && photos.length <= 10),
+        message: "A mission gallery must contain between 5 and 10 photos",
+      },
+    },
+
+    video: {
+      type: missionMediaSchema,
+      default: null,
     },
   },
   { timestamps: true }

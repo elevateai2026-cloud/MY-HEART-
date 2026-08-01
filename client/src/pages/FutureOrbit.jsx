@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { futurePlansApi } from "../lib/api";
+import MissionMedia from "../components/MissionMedia";
 import GlobalMusicPlayer8 from "../musicplayer/GlobalMusicPlayer8";
 
 export default function FutureOrbit() {
@@ -29,19 +30,24 @@ export default function FutureOrbit() {
 
   const today = new Date();
 
-  const fetchPlans = async () => {
-    try {
-      const res = await futurePlansApi.list();
-      setPlans(res.plans || []);
-    } catch (error) {
-      console.error("Failed to fetch future plans:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchPlans();
+    let cancelled = false;
+
+    futurePlansApi
+      .list()
+      .then((res) => {
+        if (!cancelled) setPlans(res.plans || []);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch future plans:", error);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const canInteractWithPlan = (date) => {
@@ -54,9 +60,9 @@ export default function FutureOrbit() {
     return planDate <= todayOnly;
   };
 
-  const nextPlan = useMemo(() => {
-    return plans.find((plan) => new Date(plan.date) >= today && !plan.completed);
-  }, [plans]);
+  const nextPlan = plans.find(
+    (plan) => new Date(plan.date) >= today && !plan.completed
+  );
 
   const completedCount = plans.filter((plan) => plan.completed).length;
 
@@ -457,6 +463,20 @@ export default function FutureOrbit() {
                             }`}
                           />
                         </div>
+
+                        <MissionMedia
+                          plan={plan}
+                          canInteract={canInteract}
+                          onUploaded={(updatedPlan) =>
+                            setPlans((previousPlans) =>
+                              previousPlans.map((previousPlan) =>
+                                previousPlan._id === updatedPlan._id
+                                  ? updatedPlan
+                                  : previousPlan
+                              )
+                            )
+                          }
+                        />
                       </div>
                     </div>
                   </motion.article>

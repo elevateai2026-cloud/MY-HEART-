@@ -10,6 +10,8 @@ import {
   Lock,
   MapPin,
   Pencil,
+  Plus,
+  X,
   Rocket,
   Sparkles,
   Star,
@@ -27,6 +29,18 @@ export default function FutureOrbit() {
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
   const [editingReviewId, setEditingReviewId] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [creatingPlan, setCreatingPlan] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [newPlan, setNewPlan] = useState({
+    title: "",
+    date: "",
+    mapUrl: "",
+    image: "",
+    missionLine: "",
+    isRecurring: false,
+    recurringText: "",
+  });
 
   const today = new Date();
 
@@ -90,6 +104,60 @@ export default function FutureOrbit() {
     });
   };
 
+  const createPlan = async (event) => {
+    event.preventDefault();
+    setCreateError("");
+
+    if (!newPlan.title.trim() || !newPlan.date || !newPlan.mapUrl.trim() ||
+        !newPlan.image.trim() || !newPlan.missionLine.trim()) {
+      setCreateError("Title, date, map, image, and mission line are required.");
+      return;
+    }
+
+    const selectedDate = new Date(`${newPlan.date}T00:00:00`);
+    const todayOnly = new Date();
+    todayOnly.setHours(0, 0, 0, 0);
+
+    if (Number.isNaN(selectedDate.getTime()) || selectedDate < todayOnly) {
+      setCreateError("Choose today or a future date.");
+      return;
+    }
+
+    try {
+      setCreatingPlan(true);
+
+      const res = await futurePlansApi.create({
+        title: newPlan.title.trim(),
+        date: selectedDate.toISOString(),
+        mapUrl: newPlan.mapUrl.trim(),
+        image: newPlan.image.trim(),
+        missionLine: newPlan.missionLine.trim(),
+        isRecurring: newPlan.isRecurring,
+        recurringText: newPlan.isRecurring ? newPlan.recurringText.trim() : "",
+      });
+
+      setPlans((prev) =>
+        [...prev, res.plan].sort((a, b) => new Date(a.date) - new Date(b.date))
+      );
+
+      setNewPlan({
+        title: "",
+        date: "",
+        mapUrl: "",
+        image: "",
+        missionLine: "",
+        isRecurring: false,
+        recurringText: "",
+      });
+      setShowCreateModal(false);
+    } catch (error) {
+      console.error("Failed to create future plan:", error);
+      setCreateError(error.message || "Failed to create future plan.");
+    } finally {
+      setCreatingPlan(false);
+    }
+  };
+
   const updatePlan = async (id, data) => {
     try {
       setSavingId(id);
@@ -150,9 +218,23 @@ export default function FutureOrbit() {
             Back
           </button>
 
-          <div className="flex items-center gap-2 rounded-full border border-pink-300/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.24em] text-pink-100/75 backdrop-blur-xl">
-            <Heart className="h-3.5 w-3.5 text-pink-200" />
-            Future Orbit
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCreateError("");
+                setShowCreateModal(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-pink-200/15 bg-pink-300/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-pink-100 transition hover:bg-pink-300/20"
+            >
+              <Plus className="h-4 w-4" />
+              Add Orbit
+            </button>
+
+            <div className="flex items-center gap-2 rounded-full border border-pink-300/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.24em] text-pink-100/75 backdrop-blur-xl">
+              <Heart className="h-3.5 w-3.5 text-pink-200" />
+              Future Orbit
+            </div>
           </div>
         </header>
 
@@ -485,6 +567,160 @@ export default function FutureOrbit() {
             </div>
           </div>
         )}
+
+        {showCreateModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !creatingPlan) {
+                setShowCreateModal(false);
+              }
+            }}
+          >
+            <motion.form
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              onSubmit={createPlan}
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-pink-200/15 bg-[#12071f]/95 p-6 shadow-[0_0_100px_rgba(236,72,153,0.25)] backdrop-blur-2xl sm:p-8"
+            >
+              <div className="mb-6 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-pink-100/45">
+                    New coordinate
+                  </p>
+                  <h2 className="mt-2 text-2xl font-semibold text-white">
+                    Add Future Orbit
+                  </h2>
+                  <p className="mt-2 text-sm text-pink-50/55">
+                    Create the next mission without touching the seed file.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={creatingPlan}
+                  onClick={() => setShowCreateModal(false)}
+                  className="rounded-full border border-white/10 bg-white/[0.05] p-2 text-white/60 transition hover:bg-white/10 hover:text-white"
+                  aria-label="Close add future orbit"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  ["title", "Mission title", "e.g. Sunset Cafe", "text"],
+                  ["date", "Mission date", "", "date"],
+                  ["mapUrl", "Google Maps URL", "https://maps.app.goo.gl/...", "url"],
+                  ["image", "Image URL / public path", "/future/L.png", "text"],
+                ].map(([name, label, placeholder, type]) => (
+                  <label key={name} className="block">
+                    <span className="mb-2 block text-xs uppercase tracking-[0.18em] text-white/40">
+                      {label}
+                    </span>
+                    <input
+                      type={type}
+                      required
+                      value={newPlan[name]}
+                      onChange={(event) =>
+                        setNewPlan((prev) => ({
+                          ...prev,
+                          [name]: event.target.value,
+                        }))
+                      }
+                      placeholder={placeholder}
+                      className="w-full rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-pink-300/35"
+                    />
+                  </label>
+                ))}
+
+                <label className="block sm:col-span-2">
+                  <span className="mb-2 block text-xs uppercase tracking-[0.18em] text-white/40">
+                    Mission line
+                  </span>
+                  <textarea
+                    required
+                    value={newPlan.missionLine}
+                    onChange={(event) =>
+                      setNewPlan((prev) => ({
+                        ...prev,
+                        missionLine: event.target.value,
+                      }))
+                    }
+                    placeholder="A short description of what this coordinate means..."
+                    className="min-h-[90px] w-full resize-none rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-pink-300/35"
+                  />
+                </label>
+
+                <label className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={newPlan.isRecurring}
+                    onChange={(event) =>
+                      setNewPlan((prev) => ({
+                        ...prev,
+                        isRecurring: event.target.checked,
+                        recurringText: event.target.checked
+                          ? prev.recurringText
+                          : "",
+                      }))
+                    }
+                    className="h-4 w-4 accent-pink-400"
+                  />
+                  <span className="text-sm text-pink-50/75">
+                    This is a recurring orbit
+                  </span>
+                </label>
+
+                {newPlan.isRecurring && (
+                  <label className="block sm:col-span-2">
+                    <span className="mb-2 block text-xs uppercase tracking-[0.18em] text-white/40">
+                      Recurring text
+                    </span>
+                    <input
+                      type="text"
+                      value={newPlan.recurringText}
+                      onChange={(event) =>
+                        setNewPlan((prev) => ({
+                          ...prev,
+                          recurringText: event.target.value,
+                        }))
+                      }
+                      placeholder="Every 2nd Wednesday of each month"
+                      className="w-full rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-pink-300/35"
+                    />
+                  </label>
+                )}
+              </div>
+
+              {createError && (
+                <p className="mt-4 rounded-2xl border border-red-300/15 bg-red-300/10 px-4 py-3 text-sm text-red-100">
+                  {createError}
+                </p>
+              )}
+
+              <div className="mt-6 flex flex-wrap justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={creatingPlan}
+                  onClick={() => setShowCreateModal(false)}
+                  className="rounded-full border border-white/10 bg-white/[0.05] px-5 py-2.5 text-sm text-white/70 transition hover:bg-white/10"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingPlan}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition hover:bg-pink-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Plus className="h-4 w-4" />
+                  {creatingPlan ? "Adding..." : "Add Orbit"}
+                </button>
+              </div>
+            </motion.form>
+          </div>
+        )}
+
       </section>
     </main>
   );

@@ -92,6 +92,13 @@ upload: (folderId, files) => {
 export const futurePlansApi = {
   list: () => request("/api/future-plans"),
 
+  create: (data) =>
+    request("/api/future-plans", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }),
+
   update: (id, data) =>
     request(`/api/future-plans/${id}`, {
       method: "PATCH",

@@ -130,6 +130,77 @@ async function uploadMissionMedia(files, planId) {
   };
 }
 
+router.post("/", requireAuth, async (req, res) => {
+  try {
+    const {
+      title,
+      date,
+      mapUrl,
+      image,
+      missionLine,
+      isRecurring = false,
+      recurringText = "",
+    } = req.body || {};
+
+    if (
+      !title?.trim() ||
+      !date ||
+      !mapUrl?.trim() ||
+      !image?.trim() ||
+      !missionLine?.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Title, date, map URL, image, and mission line are required",
+      });
+    }
+
+    const planDate = new Date(date);
+
+    if (Number.isNaN(planDate.getTime())) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid mission date",
+      });
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const selectedDate = new Date(planDate);
+    selectedDate.setHours(0, 0, 0, 0);
+
+    if (selectedDate < today) {
+      return res.status(400).json({
+        success: false,
+        error: "A future orbit cannot be created in the past",
+      });
+    }
+
+    const plan = await FuturePlan.create({
+      title: title.trim(),
+      date: planDate,
+      mapUrl: mapUrl.trim(),
+      image: image.trim(),
+      missionLine: missionLine.trim(),
+      isRecurring: Boolean(isRecurring),
+      recurringText: Boolean(isRecurring) ? String(recurringText).trim() : "",
+    });
+
+    res.status(201).json({
+      success: true,
+      plan,
+    });
+  } catch (error) {
+    console.error("Failed to create future plan:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Failed to create future plan",
+    });
+  }
+});
+
 router.get("/", requireAuth, async (req, res) => {
   try {
     const plans = await FuturePlan.find().sort({ date: 1 });

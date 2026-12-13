@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -18,32 +18,16 @@ import {
 
 function StarField({ color }) {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {[...Array(30)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            width: Math.random() * 2 + 1,
-            height: Math.random() * 2 + 1,
-            top: `${Math.random() * 100}%`,
-            left: `${Math.random() * 100}%`,
-            background:
-              i % 5 === 0
-                ? color
-                : "rgba(255,255,255,0.4)",
-          }}
-          animate={{
-            opacity: [0.1, 0.8, 0.1],
-            scale: [0.8, 1.2, 0.8],
-          }}
-          transition={{
-            duration: 2 + Math.random() * 4,
-            delay: Math.random() * 5,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {Array.from({ length: 18 }, (_, i) => (
+        <span key={i} className="absolute rounded-full" style={{
+          width: 1 + i % 3,
+          height: 1 + i % 3,
+          top: `${(i * 47 + 10) % 97}%`,
+          left: `${(i * 67 + 12) % 98}%`,
+          opacity: 0.18 + (i % 3) * 0.12,
+          background: i % 5 === 0 ? color : "#eee0fc",
+        }} />
       ))}
     </div>
   );
@@ -289,34 +273,15 @@ function PhaseLegend({ events }) {
 // MAIN PORTAL
 // ─────────────────────────────────────────────────────────────
 
-export default function EventPortal({
-  activeEvent,
-  onClose,
-}) {
-  if (!activeEvent) return null;
+export default function EventPortal({ activeEvent, onClose }) {
+  return activeEvent ? <EventArchive key={activeEvent.id} activeEvent={activeEvent} onClose={onClose} /> : null;
+}
 
-  const isBranching =
-    activeEvent.type === "branching";
-
-  const [selectedBranchId, setSelectedBranchId] =
-    useState(
-      isBranching
-        ? activeEvent.branches?.[0]?.id
-        : null
-    );
-
-  useEffect(() => {
-    if (
-      isBranching &&
-      activeEvent.branches?.length > 0
-    ) {
-      setSelectedBranchId(
-        activeEvent.branches[0].id
-      );
-    } else {
-      setSelectedBranchId(null);
-    }
-  }, [activeEvent.id, isBranching]);
+function EventArchive({ activeEvent, onClose }) {
+  const isBranching = activeEvent.type === "branching";
+  const [selectedBranchId, setSelectedBranchId] = useState(
+    isBranching ? activeEvent.branches?.[0]?.id : null
+  );
 
   const currentBranch = isBranching
     ? activeEvent.branches.find(
@@ -364,23 +329,10 @@ export default function EventPortal({
         >
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <motion.span
-                className="h-2 w-2 rounded-full"
-                style={{
-                  background: currentThemeColor,
-                }}
-                animate={{
-                  boxShadow: [
-                    `0 0 6px ${currentThemeColor}`,
-                    `0 0 20px ${currentThemeColor}`,
-                    `0 0 6px ${currentThemeColor}`,
-                  ],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                }}
-              />
+              <span className="h-2 w-2 rounded-full" style={{
+                background: currentThemeColor,
+                boxShadow: `0 0 8px ${currentThemeColor}`,
+              }} />
 
               <p
                 className="font-mono text-[9px] uppercase tracking-[0.42em]"
@@ -430,6 +382,7 @@ export default function EventPortal({
 
           <button
             onClick={onClose}
+            aria-label="Close timeline"
             className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
           >
             <X size={16} />
@@ -605,20 +558,9 @@ export default function EventPortal({
         {/* ───────────────── TIMELINE ───────────────── */}
 
         <div className="relative">
-          {/* ANIMATED CONNECTOR */}
-
-          <motion.div
-            animate={{
-              opacity: [0.05, 0.12, 0.05],
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-            }}
-            className="pointer-events-none absolute left-0 top-4 bottom-4 hidden w-px md:block"
-            style={{
-              background: `linear-gradient(to bottom, transparent, ${currentThemeColor}, transparent)`,
-            }}
+          <div aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-4 bottom-4 hidden w-px opacity-15 md:block"
+            style={{ background: `linear-gradient(to bottom, transparent, ${currentThemeColor}, transparent)` }}
           />
 
           <div className="space-y-4 md:pl-6">

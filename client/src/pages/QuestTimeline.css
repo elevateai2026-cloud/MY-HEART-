@@ -1,0 +1,76 @@
+.moni-journey{--journey-ink:#fff0d8;--journey-muted:#dec8e6;--journey-gold:#f2cf94;position:relative;isolation:isolate;height:100svh;overflow-x:hidden;overflow-y:auto;background:#0d0717;color:var(--journey-ink);font-family:Georgia,"Times New Roman",serif}
+.moni-journey::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#10091a55,#0f071bdb),url("/moniverse/world-picker/purple-observatory.webp") center/cover no-repeat;pointer-events:none}
+.moni-journey :is(button,a,[tabindex]):focus-visible{outline:2px solid #ffdda4;outline-offset:4px}
+.moni-journey-bar{display:flex;align-items:center;justify-content:space-between;padding:1rem clamp(.9rem,3vw,3rem);min-height:4rem;position:relative;z-index:20}
+.moni-journey-back,.moni-timeline-index button{background:#170e23df;border:1px solid #deb17982;border-radius:999px;color:#ffdead;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font:inherit;font-size:.9rem;padding:.35rem .85rem;min-height:42px;cursor:pointer;transition:background .2s,color .2s}
+.moni-journey-back:hover,.moni-timeline-index button:hover{color:#fff2ce;background:#32203d}
+.moni-journey-back svg,.moni-timeline-index svg{width:1rem;height:1rem;stroke-width:1.65}
+.moni-journey-wordmark{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;color:#f3c887;font-size:.72rem;letter-spacing:.23em;text-transform:uppercase;white-space:nowrap}
+.moni-journey-wordmark svg{width:1.15rem;height:1.15rem;filter:drop-shadow(0 0 5px #e9ba778d)}
+.moni-journey-bar>button:last-child:not(.moni-journey-back){position:static;min-height:42px;color:#ffe2b5;border-color:#ddb27c82;background:#170d24d9}
+.moni-journey-kicker{font-size:clamp(.65rem,1vw,.8rem);text-transform:uppercase;letter-spacing:.31em;color:var(--journey-gold)}
+.moni-timeline-hero{padding:clamp(1rem,4vh,2.4rem) 1rem 3rem;text-align:center;background:radial-gradient(ellipse at 50% 59%,#3114406b,transparent 65%)}
+.moni-timeline-emblem{display:grid;place-items:center;width:3.6rem;height:3.6rem;margin:0 auto .95rem;border-radius:50%;border:1px solid #f8cc89a4;box-shadow:0 0 0 4px #e5b77929,inset 0 0 16px #e3b5812a,0 0 36px #d173c238;color:#ffe2a7;background:#24132f}
+.moni-timeline-emblem svg{width:1.8rem;height:1.8rem}
+.moni-timeline-hero h1{font-weight:400;font-size:clamp(2.55rem,6vw,5.4rem);letter-spacing:-.043em;line-height:1.03;margin:.38rem 0 .74rem;text-shadow:0 0 22px #7f42775c}
+.moni-timeline-hero>p:not(.moni-journey-kicker){font-family:system-ui,sans-serif;color:var(--journey-muted);max-width:34rem;line-height:1.65;margin:0 auto;font-size:clamp(.91rem,1.18vw,1.04rem)}
+.moni-timeline-index{display:flex;justify-content:center;align-items:center;gap:.72rem;margin-top:1.2rem;flex-wrap:wrap}
+.moni-timeline-index>span{padding:.4rem .68rem;border-block:1px solid #dbad734c;text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#f4c791}
+.moni-timeline-index button{min-height:2.35rem;font-size:.76rem}
+.moni-timeline-archive{position:relative;width:min(100% - 2rem,67rem);margin:0 auto;padding-bottom:5.8rem}
+.moni-timeline-list{list-style:none;padding:0;margin:0;display:grid;gap:1.2rem}
+.moni-timeline-track{position:absolute;top:0;bottom:6rem;left:50%;width:1px;background:#d3a46d5c;pointer-events:none}
+.moni-timeline-track>div{height:100%;transform-origin:top;background:linear-gradient(#fff3c6,#d498ff,#f6ba7e);box-shadow:0 0 10px #f9cb71}
+.moni-timeline-entry{--memory-accent:#f0bc8c;position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:4.8rem}
+.moni-timeline-entry[data-phase="warm"],.moni-timeline-entry[data-phase="festival"]{--memory-accent:#ffb579}
+.moni-timeline-entry[data-phase="love"]{--memory-accent:#ffa8cf}
+.moni-timeline-entry[data-phase="shadow"],.moni-timeline-entry[data-phase="collapse"]{--memory-accent:#ccb0fb}
+.moni-timeline-entry[data-phase="distance"],.moni-timeline-entry[data-phase="rebuild"]{--memory-accent:#9fe5d6}
+.moni-timeline-pin{position:absolute;display:grid;place-items:center;left:50%;top:1.34rem;transform:translateX(-50%);width:2.4rem;height:2.4rem;border:1px solid var(--memory-accent);border-radius:50%;box-shadow:0 0 0 4px #2b1834,0 0 20px #e78ed14d;background:#281436;color:var(--memory-accent);z-index:1}
+.moni-timeline-pin svg{width:1.14rem;height:1.14rem;stroke-width:1.55}
+.moni-timeline-entry[data-side="right"] article{grid-column:2}
+.moni-timeline-paper{position:relative;padding:1.24rem 1.4rem;border:1px solid #dbae747a;border-radius:1.05rem;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--memory-accent) 13%,transparent),transparent 63%),linear-gradient(135deg,#2b1634f5,#190f29f2);box-shadow:inset 0 0 0 4px #edc89011,0 12px 28px #08030f6b}
+.moni-timeline-paper::before{content:"";position:absolute;right:-1.3rem;top:2.55rem;width:1.3rem;height:1px;background:linear-gradient(90deg,#d9a66e8e,transparent)}
+.moni-timeline-entry[data-side="right"] .moni-timeline-paper::before{left:-1.3rem;right:auto;transform:rotate(180deg)}
+.moni-timeline-tags{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.55rem;color:var(--memory-accent);text-transform:uppercase;letter-spacing:.15em;font-size:.66rem}
+.moni-timeline-tags span:first-child{border:1px solid #d4a36e79;background:#190c26;border-radius:99px;color:#ffdeb1;padding:.22rem .48rem;white-space:nowrap}
+.moni-timeline-paper h2{font-size:clamp(1.35rem,2.35vw,2.1rem);font-weight:400;letter-spacing:-.018em;margin:0;line-height:1.12}
+.moni-timeline-subtitle{color:var(--memory-accent);font-style:italic;font-size:.96rem;margin:.34rem 0 0}
+.moni-timeline-story{font:400 .94rem/1.66 system-ui,sans-serif;color:#ebddec;margin:.72rem 0}
+.moni-timeline-paper blockquote{border-left:1px solid var(--memory-accent);margin:.7rem 0 0;padding:.25rem 0 .22rem .73rem;color:#f6d2ac;font-size:.91rem;font-style:italic}
+.moni-timeline-end{position:relative;width:min(100%,24rem);margin:3rem auto 0;text-align:center;padding:1.55rem 1rem;border:1px solid #deae757d;border-radius:1.3rem;background:radial-gradient(ellipse at 50% 15%,#4a244d,#1b112c 80%);box-shadow:inset 0 0 0 4px #edc89013;color:#ffe9bd}
+.moni-timeline-end svg{margin:0 auto .5rem;color:#f5c979}.moni-timeline-end h2{font-size:1.75rem;font-weight:400;margin:0}.moni-timeline-end p{color:#e1bb95;font-size:.68rem;text-transform:uppercase;letter-spacing:.22em;margin:.45rem 0 0}
+@media(max-width:730px){.moni-journey-wordmark{display:none}.moni-timeline-track{left:.85rem}.moni-timeline-list{gap:1rem}.moni-timeline-entry{display:block;margin-left:2.45rem}.moni-timeline-pin{left:-1.6rem;width:1.72rem;height:1.72rem;top:1.35rem}.moni-timeline-pin svg{width:.85rem;height:.85rem}.moni-timeline-paper{padding:1rem .93rem}.moni-timeline-paper::before,.moni-timeline-entry[data-side="right"] .moni-timeline-paper::before{left:-.8rem;right:auto;width:.8rem;top:2.18rem;transform:rotate(180deg)}.moni-timeline-hero{padding-bottom:2.1rem}.moni-timeline-end{margin-top:1.55rem}}
+.moni-birthday-quest{display:flex;flex-direction:column}
+.moni-birthday-quest::before{background:linear-gradient(180deg,#10061b2e,#10061bb8),url("/moniverse/world-picker/purple-observatory.webp") center/cover no-repeat}
+.moni-quest-radiance{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(.2 + var(--restored-light,.0) * .6);transition:opacity .65s ease;background:radial-gradient(ellipse at 50% 51%,#be6e723b,transparent 68%)}
+.moni-quest-stage{display:grid;place-items:center;flex:1;width:100%;padding:1.6rem 1rem 5.2rem}
+.moni-quest-stage>div{justify-self:center;min-width:0}
+.moni-quest-title{font:400 clamp(2.35rem,6.5vw,4.7rem)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.05em;margin:.6rem 0;color:#ffe6be;text-shadow:0 3px 22px #dd795d60}
+.moni-quest-description{font:400 clamp(.91rem,1.45vw,1.04rem)/1.62 system-ui,sans-serif;color:#eed8e7;max-width:30rem;margin:.4rem 0 0}
+.moni-quest-compass{position:relative;display:grid;place-items:center;width:clamp(5.4rem,17svh,9.2rem);aspect-ratio:1;margin:1.1rem 0 1.25rem;border-radius:50%;color:#f9c783;border:2px solid #d7a56fa6;background:radial-gradient(circle,#4b264c,#231333 70%);box-shadow:0 0 0 4px #9e6e6b47,0 0 0 6px #ffc88764,0 0 2.1rem #d884b157,inset 0 0 0 6px #1b1029,inset 0 0 0 7px #e6b06d7d}
+.moni-quest-compass::before,.moni-quest-compass::after{content:"";position:absolute;inset:-.75rem;border:1px dashed #ffc88773;border-radius:50%;pointer-events:none}
+.moni-quest-compass::after{inset:-1.25rem;border-style:solid;opacity:.38;transform:rotate(-22deg) scaleY(.81)}
+.moni-quest-compass>.moni-card-compass{width:61%;height:61%;margin:0}
+.moni-quest-primary{display:inline-flex;justify-content:center;align-items:center;gap:.45rem;min-height:44px;padding:.54rem 1.3rem;border-radius:999px;border:1px solid #ffe4a8;background:linear-gradient(112deg,#bc864a,#ffe4a3 48%,#cd9257);color:#29190e;box-shadow:inset 0 0 0 2px #ffdb9b55,0 0 23px #f5b97230;cursor:pointer;font:700 .82rem/1.18 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;transition:filter .2s}
+.moni-quest-primary:hover{filter:brightness(1.11)}
+.moni-quest-panel{padding:clamp(1rem,3.8vw,1.75rem);border:1px solid #e9b779a1;border-radius:1.35rem;isolation:isolate;background:radial-gradient(ellipse at 100% 8%,#6c3b675e,transparent 56%),linear-gradient(135deg,#2c1641f5,#1d112cf9);box-shadow:inset 0 0 0 4px #e8c38c1a,0 14px 40px #080212b2}
+.moni-quest-question{text-align:center;font:400 clamp(1.3rem,3vw,2.15rem)/1.18 Georgia,"Times New Roman",serif;color:#ffe6b9;padding:0 .3rem;margin:0}
+.moni-quest-question:focus{outline:none}
+.moni-quest-option{min-height:44px;padding:.53rem .82rem;border-color:#e2b58266;border-radius:.72rem;background:#201130c7;color:#ffe9ce;font:400 .97rem/1.3 system-ui,sans-serif;transition:background .2s,border-color .2s}
+.moni-quest-option:not(:disabled):hover{background:#492856;border-color:#f1c17ca8}
+.moni-quest-option[data-state="correct"]{background:#6f4c325e;border-color:#f7c478;color:#fff0bc}
+.moni-quest-option[data-state="wrong"]{background:#572e5b8e;border-color:#ce92ea;color:#f7d7ff}
+.moni-quest-proceed{min-height:40px;padding:.38rem .7rem;font-size:.69rem}
+.moni-quest-progress p{color:#e5c9ec}
+.moni-final-surprise{background:linear-gradient(180deg,#0d061b53,#0d061bec),url("/moniverse/world-picker/purple-observatory.webp") center/cover no-repeat}
+.moni-final-surprise :is(button,a):focus-visible{outline:2px solid #ffdb9d;outline-offset:4px}
+.moni-final-surprise .moni-final-boot-panel{border:1px solid #d7a97682;border-radius:1.45rem;background:linear-gradient(145deg,#331c48e9,#1c112ce9);box-shadow:inset 0 0 0 4px #ffdca71c,0 0 36px #d681c746;padding:clamp(1rem,3vw,1.7rem)}
+.moni-final-controls{position:absolute;left:50%;bottom:max(1.2rem,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 1.7rem);z-index:50;padding:.55rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.42rem;border:1px solid #dfb27c7c;border-radius:1.3rem;background:#190c27e8;box-shadow:0 7px 30px #030108ad}
+.moni-final-controls button{min-height:44px;padding:.42rem .76rem;border:1px solid #e2b67e73;border-radius:.7rem;background:#3b244688;color:#ffe4bc;letter-spacing:.065em}
+.moni-final-controls button:first-child{background:linear-gradient(115deg,#c78b4e,#ffe3a6,#d39a5a);color:#241609;border-color:#ffe6ad}
+.moni-final-controls button:hover{filter:brightness(1.18)}
+@media(max-width:420px){.moni-quest-stage{padding-top:1.35rem}.moni-final-controls button{padding-inline:.53rem;font-size:.66rem}}
+@media(prefers-reduced-motion:reduce){.moni-journey *,.moni-final-surprise *{scroll-behavior:auto!important}.moni-quest-radiance{transition:none}.moni-journey .animate-pulse,.moni-final-surprise .animate-pulse{animation:none}}
+.moni-final-video-fallback{height:100%;display:grid;place-items:center;padding:1rem 1rem 5rem}
+.moni-final-video-fallback video{width:min(100%,54rem);max-height:calc(100svh - 9rem);object-fit:contain;border:1px solid #dbaa7d87;border-radius:1rem;box-shadow:0 0 0 4px #d9a56825,0 6px 46px #080309;aspect-ratio:16/9;background:#100a1a}

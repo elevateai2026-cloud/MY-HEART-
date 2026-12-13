@@ -1,29 +1,10 @@
-import React, { useRef, useState } from "react";
+import { useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-  AnimatePresence,
-} from "framer-motion";
-import {
-  ArrowLeft,
-  Sparkles,
-  Heart,
-  Compass,
-  Moon,
-  Sun,
-  Stars,
-  ShieldAlert,
-  Gift,
-  Train,
-  Flower2,
-  MessageCircle,
-  Orbit,
-} from "lucide-react";
+import { motion, useScroll, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowDown, Sparkles, Heart, Compass, Moon, Sun, Stars, ShieldAlert, Gift, Train, Flower2, MessageCircle, Orbit } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
 import GlobalMusicPlayer7 from "../musicplayer/GlobalMusicPlayer7";
+import "./QuestTimeline.css";
 
 const MEMORIES = [
   {
@@ -268,348 +249,48 @@ const MEMORIES = [
   },
 ];
 
-const PHASE_STYLES = {
-  beginning: {
-    bg: "from-indigo-950/30 via-black to-black",
-    card: "from-indigo-500/12 via-white/[0.035] to-purple-500/10",
-    border: "border-indigo-300/20",
-    glow: "shadow-[0_0_45px_rgba(129,140,248,0.13)]",
-    tag: "bg-indigo-400/10 text-indigo-200 border-indigo-300/20",
-    dot: "bg-indigo-200",
-  },
-  warm: {
-    bg: "from-orange-950/25 via-black to-black",
-    card: "from-orange-500/14 via-white/[0.035] to-pink-500/10",
-    border: "border-orange-300/20",
-    glow: "shadow-[0_0_45px_rgba(251,146,60,0.13)]",
-    tag: "bg-orange-400/10 text-orange-200 border-orange-300/20",
-    dot: "bg-orange-200",
-  },
-  collapse: {
-    bg: "from-red-950/25 via-[#050107] to-black",
-    card: "from-red-500/12 via-white/[0.025] to-purple-800/12",
-    border: "border-red-300/20",
-    glow: "shadow-[0_0_55px_rgba(239,68,68,0.16)]",
-    tag: "bg-red-400/10 text-red-200 border-red-300/20",
-    dot: "bg-red-200",
-  },
-  distance: {
-    bg: "from-cyan-950/20 via-black to-black",
-    card: "from-cyan-500/10 via-white/[0.03] to-blue-800/10",
-    border: "border-cyan-300/20",
-    glow: "shadow-[0_0_45px_rgba(34,211,238,0.12)]",
-    tag: "bg-cyan-400/10 text-cyan-200 border-cyan-300/20",
-    dot: "bg-cyan-200",
-  },
-  rebuild: {
-    bg: "from-emerald-950/20 via-black to-black",
-    card: "from-emerald-500/12 via-white/[0.03] to-orange-500/10",
-    border: "border-emerald-300/20",
-    glow: "shadow-[0_0_45px_rgba(52,211,153,0.13)]",
-    tag: "bg-emerald-400/10 text-emerald-200 border-emerald-300/20",
-    dot: "bg-emerald-200",
-  },
-  love: {
-    bg: "from-pink-950/25 via-black to-black",
-    card: "from-pink-500/14 via-white/[0.035] to-rose-500/12",
-    border: "border-pink-300/20",
-    glow: "shadow-[0_0_45px_rgba(244,114,182,0.14)]",
-    tag: "bg-pink-400/10 text-pink-200 border-pink-300/20",
-    dot: "bg-pink-200",
-  },
-  shadow: {
-    bg: "from-purple-950/25 via-black to-black",
-    card: "from-purple-600/12 via-white/[0.025] to-slate-900/20",
-    border: "border-purple-300/20",
-    glow: "shadow-[0_0_45px_rgba(168,85,247,0.13)]",
-    tag: "bg-purple-400/10 text-purple-200 border-purple-300/20",
-    dot: "bg-purple-200",
-  },
-  festival: {
-    bg: "from-fuchsia-950/20 via-black to-black",
-    card: "from-fuchsia-500/12 via-white/[0.035] to-orange-500/10",
-    border: "border-fuchsia-300/20",
-    glow: "shadow-[0_0_45px_rgba(217,70,239,0.13)]",
-    tag: "bg-fuchsia-400/10 text-fuchsia-200 border-fuchsia-300/20",
-    dot: "bg-fuchsia-200",
-  },
-  future: {
-    bg: "from-slate-900 via-black to-black",
-    card: "from-white/[0.06] via-white/[0.03] to-indigo-500/10",
-    border: "border-white/15",
-    glow: "shadow-[0_0_45px_rgba(255,255,255,0.08)]",
-    tag: "bg-white/10 text-white/75 border-white/15",
-    dot: "bg-white",
-  },
-};
-
-const stars = [
-  { top: "6%", left: "12%", size: 1, delay: 0.2 },
-  { top: "14%", left: "82%", size: 2, delay: 1.1 },
-  { top: "24%", left: "25%", size: 1.5, delay: 0.7 },
-  { top: "38%", left: "91%", size: 1, delay: 1.9 },
-  { top: "48%", left: "8%", size: 2, delay: 1.4 },
-  { top: "63%", left: "78%", size: 1.5, delay: 0.5 },
-  { top: "76%", left: "18%", size: 1, delay: 2.3 },
-  { top: "88%", left: "64%", size: 2.5, delay: 1.8 },
-  { top: "92%", left: "35%", size: 1.4, delay: 0.9 },
-];
-
 export default function MemoryTimeline() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const containerRef = useRef(null);
-  const [activePhase, setActivePhase] = useState("beginning");
+  const scrollRef = useRef(null);
+  const endRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ container:scrollRef });
 
-  const { scrollYProgress } = useScroll({
-    container: containerRef,
-  });
-
-  const scaleY = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  const nebulaY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const collapseScale = useTransform(scrollYProgress, [0.32, 0.52, 0.72], [1, 1.25, 1]);
-  const collapseOpacity = useTransform(scrollYProgress, [0.35, 0.5, 0.68], [0, 0.55, 0]);
-
-  const currentStyle = PHASE_STYLES[activePhase] || PHASE_STYLES.beginning;
-
-  return (
-    <main
-      ref={containerRef}
-      className="relative h-screen w-screen overflow-y-auto overflow-x-hidden scroll-smooth bg-black text-white selection:bg-orange-400/20"
-    >
-      <GlobalMusicPlayer7 />
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activePhase}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8 }}
-          className={`fixed inset-0 -z-40 bg-gradient-to-b ${currentStyle.bg}`}
-        />
-      </AnimatePresence>
-
-      <motion.div
-        style={{ y: nebulaY }}
-        className="pointer-events-none fixed inset-0 -z-30 opacity-70 mix-blend-screen"
-      >
-        <div className="absolute left-[10%] top-[12%] h-[420px] w-[420px] rounded-full bg-orange-500/10 blur-[130px]" />
-        <div className="absolute right-[8%] top-[35%] h-[520px] w-[520px] rounded-full bg-pink-500/10 blur-[150px]" />
-        <div className="absolute bottom-[10%] left-[18%] h-[460px] w-[460px] rounded-full bg-indigo-500/10 blur-[150px]" />
-      </motion.div>
-
-      <div className="pointer-events-none fixed inset-0 -z-20 opacity-40">
-        {stars.map((star) => (
-          <motion.span
-            key={`${star.top}-${star.left}`}
-            className="absolute rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]"
-            style={{
-              top: star.top,
-              left: star.left,
-              width: star.size,
-              height: star.size,
-            }}
-            animate={{ opacity: [0.15, 0.9, 0.15], scale: [1, 1.8, 1] }}
-            transition={{
-              duration: 2.8 + star.size,
-              repeat: Infinity,
-              delay: star.delay,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-
-      <motion.div
-        style={{ opacity: collapseOpacity, scale: collapseScale }}
-        className="pointer-events-none fixed left-1/2 top-1/2 z-0 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.42),rgba(168,85,247,0.18)_35%,transparent_70%)] blur-2xl md:h-[560px] md:w-[560px]"
-      />
-
-      <header className="relative z-20 px-4 pb-16 pt-5 text-center sm:px-6 md:pt-8">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <button
-            onClick={() => navigate(`/year/${slug}/home`)}
-            className="group flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs text-white/55 backdrop-blur-xl transition hover:border-orange-300/30 hover:text-orange-200"
-          >
-            <ArrowLeft size={15} className="transition group-hover:-translate-x-0.5" />
-            Return Core
-          </button>
-
-          <div className="flex items-center gap-3">
-
-  <LogoutButton />
-</div>
-
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-          className="mx-auto mt-16 max-w-3xl"
-        >
-          <p className="text-[10px] uppercase tracking-[0.38em] text-orange-100/55">
-            some universes begin accidentally
-          </p>
-
-          <h1 className="mt-5 bg-gradient-to-b from-white via-white to-white/35 bg-clip-text text-4xl font-extralight tracking-tight text-transparent sm:text-5xl md:text-7xl">
-            Memory Timeline
-          </h1>
-
-          <p className="mx-auto mt-5 max-w-xl text-sm font-light leading-relaxed tracking-wide text-white/50 sm:text-base">
-            A living archive of two people slowly becoming gravity for each other.
-            Every collapse, every repair, every soft orbit preserved here.
-          </p>
-        </motion.div>
-      </header>
-
-      <section className="relative z-10 mx-auto max-w-6xl px-4 pb-36 sm:px-6">
-        <div className="pointer-events-none absolute bottom-0 left-5 top-0 w-[1px] bg-white/10 md:left-1/2">
-          <motion.div
-            style={{
-              scaleY,
-              transformOrigin: "top",
-            }}
-            className="h-full w-full bg-gradient-to-b from-indigo-300 via-red-300 via-emerald-300 to-orange-200 shadow-[0_0_22px_rgba(251,146,60,0.45)]"
-          />
-        </div>
-
-        <div className="space-y-14 md:space-y-20">
-          {MEMORIES.map((memory, index) => {
-            const Icon = memory.icon;
-            const isEven = index % 2 === 0;
-            const style = PHASE_STYLES[memory.phase];
-
-            return (
-              <div key={memory.id} className="relative">
-                <motion.div
-                  onViewportEnter={() => setActivePhase(memory.phase)}
-                  viewport={{ amount: 0.38 }}
-                  className="absolute left-5 top-8 z-20 -translate-x-1/2 md:left-1/2"
-                >
-                  <motion.div
-                    animate={{
-                      scale: [1, 1.35, 1],
-                      boxShadow: [
-                        "0 0 0 rgba(255,255,255,0)",
-                        "0 0 24px rgba(255,255,255,0.45)",
-                        "0 0 0 rgba(255,255,255,0)",
-                      ],
-                    }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    className={`h-3.5 w-3.5 rounded-full border border-white/50 ${style.dot}`}
-                  />
-                </motion.div>
-
-                <div
-                  className={`w-full pl-12 md:w-1/2 md:pl-0 ${
-                    isEven ? "md:pr-14 md:text-right" : "md:ml-auto md:pl-14"
-                  }`}
-                >
-                  <motion.article
-                    initial={{ opacity: 0, y: 36, x: isEven ? -22 : 22 }}
-                    whileInView={{ opacity: 1, y: 0, x: 0 }}
-                    viewport={{ once: true, amount: 0.28 }}
-                    transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -5, scale: 1.01 }}
-                    className={`group relative overflow-hidden rounded-3xl border ${style.border} bg-gradient-to-br ${style.card} p-5 backdrop-blur-2xl ${style.glow} transition-all duration-500 sm:p-6 md:p-7`}
-                  >
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(255,255,255,0.12),transparent_30%)] opacity-60" />
-                    <div className="pointer-events-none absolute -bottom-14 -right-14 h-36 w-36 rounded-full bg-white/[0.04] blur-2xl transition group-hover:bg-white/[0.07]" />
-
-                    {memory.phase === "collapse" && (
-                      <motion.div
-                        animate={{
-                          opacity: [0.18, 0.42, 0.18],
-                          scale: [1, 1.08, 1],
-                        }}
-                        transition={{ duration: 2.7, repeat: Infinity }}
-                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.18),transparent_55%)]"
-                      />
-                    )}
-
-                    <div
-                      className={`relative flex flex-wrap items-center gap-2 ${
-                        isEven ? "md:justify-end" : ""
-                      }`}
-                    >
-                      <span className="rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.24em] text-white/45">
-                        {memory.arc}
-                      </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.22em] ${style.tag}`}
-                      >
-                        {memory.label}
-                      </span>
-                    </div>
-
-                    <div
-                      className={`relative mt-4 flex items-center gap-3 ${
-                        isEven ? "md:flex-row-reverse" : ""
-                      }`}
-                    >
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05]">
-                        <Icon className="h-5 w-5 text-white/80" />
-                      </div>
-
-                      <div>
-                        <h2 className="text-lg font-light tracking-wide text-white sm:text-xl">
-                          {memory.title}
-                        </h2>
-                        <p className="mt-1 text-xs font-light tracking-[0.12em] text-white/40">
-                          {memory.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p className="relative mt-4 text-sm font-light leading-relaxed text-white/68">
-                      {memory.description}
-                    </p>
-
-                    <div className="relative mt-5 rounded-2xl border border-white/10 bg-black/20 px-4 py-3">
-                      <p className="text-xs font-light italic leading-relaxed text-white/45">
-                        “{memory.quote}”
-                      </p>
-                    </div>
-                  </motion.article>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <motion.section
-          initial={{ opacity: 0, y: 36 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.9 }}
-          onViewportEnter={() => setActivePhase("future")}
-          className="mx-auto mt-28 max-w-md text-center"
-        >
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.035] p-8 backdrop-blur-2xl shadow-[0_0_50px_rgba(255,255,255,0.06)]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.12),transparent_60%)]" />
-
-            <div className="relative">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-orange-200/20 bg-orange-300/10">
-                <div className="h-2 w-2 rounded-full bg-orange-200 animate-ping" />
-              </div>
-
-              <h2 className="mt-5 text-2xl font-extralight tracking-[0.18em] text-white/85">
-                To be continued...
-              </h2>
-
-              <p className="mt-3 text-[10px] uppercase tracking-[0.35em] text-orange-100/45">
-                next memory loading
-              </p>
-            </div>
-          </div>
-        </motion.section>
+  return <main ref={scrollRef} className="moni-journey moni-memory-timeline">
+    <GlobalMusicPlayer7 />
+    <header className="moni-journey-bar">
+      <button type="button" className="moni-journey-back" onClick={() => navigate(`/year/${slug}/home`)}><ArrowLeft aria-hidden="true"/>Return Core</button>
+      <span className="moni-journey-wordmark"><Sparkles aria-hidden="true"/>MoniVerse Archive</span>
+      <LogoutButton />
+    </header>
+    <header className="moni-timeline-hero">
+      <div className="moni-timeline-emblem" aria-hidden="true"><Orbit /></div>
+      <p className="moni-journey-kicker">Some universes begin accidentally</p>
+      <h1>Memory Timeline</h1>
+      <p>A living archive of two people slowly becoming gravity for each other. Every collapse, every repair, every soft orbit preserved here.</p>
+      <div className="moni-timeline-index"><span>{MEMORIES.length} recorded arcs</span><button type="button" onClick={() => {endRef.current?.scrollIntoView({behavior:reduceMotion?"instant":"smooth",block:"center"});endRef.current?.focus({preventScroll:true});}}>To be continued <ArrowDown aria-hidden="true" /></button></div>
+    </header>
+    <section className="moni-timeline-archive" aria-label="Memory timeline arcs">
+      <div className="moni-timeline-track" aria-hidden="true"><motion.div style={{scaleY:scrollYProgress}}/></div>
+      <ol className="moni-timeline-list">
+        {MEMORIES.map((memory,index)=>{
+          const Icon=memory.icon;
+          return <li className="moni-timeline-entry" key={memory.id} data-phase={memory.phase} data-side={index%2===0?"left":"right"}>
+            <span className="moni-timeline-pin" aria-hidden="true"><Icon/></span>
+            <motion.article className="moni-timeline-paper" initial={reduceMotion?false:{opacity:0,y:12}} whileInView={reduceMotion?undefined:{opacity:1,y:0}} viewport={{once:true,amount:.14}} transition={{duration:.42,ease:"easeOut"}}>
+              <div className="moni-timeline-tags"><span>{memory.arc}</span><span>{memory.label}</span></div>
+              <h2>{memory.title}</h2>
+              <p className="moni-timeline-subtitle">{memory.subtitle}</p>
+              <p className="moni-timeline-story">{memory.description}</p>
+              <blockquote>“{memory.quote}”</blockquote>
+            </motion.article>
+          </li>;
+        })}
+      </ol>
+      <section className="moni-timeline-end" tabIndex={-1} ref={endRef}>
+        <Sparkles aria-hidden="true"/><h2>To be continued...</h2><p>next memory loading</p>
       </section>
-    </main>
-  );
+    </section>
+  </main>;
 }

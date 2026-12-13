@@ -1,11 +1,11 @@
-import React, {
+import {
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "framer-motion";
 
 import { Canvas, useFrame } from "@react-three/fiber";
 
@@ -23,12 +23,14 @@ import {
   Square,
   Volume2,
   VolumeX,
+  Music2,
   RefreshCw,
   Radio,
   Cpu,
   Compass,
   ShieldAlert,
 } from "lucide-react";
+import "./QuestTimeline.css";
 
 /*
   FINAL SURPRISE - FULL FIXED VERSION
@@ -51,11 +53,22 @@ import {
   emotionally dramatic hologram menus.
 */
 
+function resetMedia(media) {
+  media.pause();
+  media.currentTime = 0;
+}
+
+function setMediaAudio(media, muted, volume) {
+  media.muted = muted;
+  media.volume = volume;
+}
+
 function HologramVideo({
   playVideo,
   stopSignal,
   videoMuted,
   videoVolume,
+  reducedMotion,
 }) {
   const hologramRef = useRef();
 
@@ -114,18 +127,14 @@ function HologramVideo({
   useEffect(() => {
     if (!stopSignal) return;
 
-    video.pause();
-
-    video.currentTime = 0;
+    resetMedia(video);
   }, [stopSignal, video]);
 
   /*
     Handle Mute + Volume
   */
   useEffect(() => {
-    video.muted = videoMuted;
-
-    video.volume = videoVolume;
+    setMediaAudio(video, videoMuted, videoVolume);
   }, [videoMuted, videoVolume, video]);
 
   /*
@@ -143,7 +152,7 @@ function HologramVideo({
     Rotate ONLY hologram
   */
   useFrame(() => {
-    if (!hologramRef.current) return;
+    if (reducedMotion || !hologramRef.current) return;
 
     hologramRef.current.rotation.y += 0.003;
 
@@ -154,7 +163,7 @@ function HologramVideo({
     <Float
       speed={1.5}
       rotationIntensity={0}
-      floatIntensity={0.5}
+      floatIntensity={reducedMotion ? 0 : 0.5}
     >
       <group>
         {/* ROTATING HOLOGRAM */}
@@ -187,7 +196,20 @@ function HologramVideo({
   );
 }
 
+function canRenderHologram() {
+  try {
+    const probe = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat:true });
+    probe?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(probe);
+  } catch {
+    return false;
+  }
+}
+
 export default function FinalSurprise() {
+  const reducedMotion = useReducedMotion();
+  const [renderHologram] = useState(canRenderHologram);
+  const fallbackVideo = useRef(null);
   const [bootStage, setBootStage] =
     useState(0);
 
@@ -198,7 +220,7 @@ export default function FinalSurprise() {
     useState(false);
 
   const [stopSignal, setStopSignal] =
-    useState(false);
+    useState(0);
 
   const [videoMuted, setVideoMuted] =
     useState(false);
@@ -213,6 +235,7 @@ export default function FinalSurprise() {
   */
   useEffect(() => {
     const timers = [];
+    const background = bgMusicRef.current;
 
     timers.push(
       setTimeout(() => setBootStage(1), 1200)
@@ -235,9 +258,7 @@ export default function FinalSurprise() {
     return () => {
       timers.forEach(clearTimeout);
 
-      if (bgMusicRef.current) {
-        bgMusicRef.current.pause();
-      }
+      background?.pause();
     };
   }, []);
 
@@ -255,6 +276,7 @@ export default function FinalSurprise() {
   */
   const handlePlay = async () => {
     setPlayVideo(true);
+    fallbackVideo.current?.play().catch(() => {});
 
     try {
       if (bgMusicRef.current) {
@@ -270,8 +292,9 @@ export default function FinalSurprise() {
   */
   const handleStop = () => {
     setPlayVideo(false);
+    if (fallbackVideo.current) resetMedia(fallbackVideo.current);
 
-    setStopSignal((prev) => !prev);
+    setStopSignal((prev) => prev + 1);
 
     if (bgMusicRef.current) {
       bgMusicRef.current.pause();
@@ -288,7 +311,7 @@ export default function FinalSurprise() {
   };
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-[#030207]">
+    <MotionConfig reducedMotion="user"><div className="moni-final-surprise relative h-[100svh] w-full overflow-hidden">
       {/* BACKGROUND MUSIC */}
       <audio
         ref={bgMusicRef}
@@ -304,7 +327,7 @@ export default function FinalSurprise() {
 
       {/* MAIN CANVAS */}
       <div className="absolute inset-0 z-0">
-        <Canvas
+        {renderHologram ? <Canvas dpr={[1,1.5]}
           camera={{
             position: [0, 0, 7],
             fov: 45,
@@ -332,7 +355,7 @@ export default function FinalSurprise() {
             count={1800}
             factor={4}
             fade
-            speed={1}
+            speed={reducedMotion ? 0 : 1}
           />
 
           {/* PARTICLES */}
@@ -340,7 +363,7 @@ export default function FinalSurprise() {
             count={60}
             scale={8}
             size={2}
-            speed={0.3}
+            speed={reducedMotion ? 0 : 0.3}
             color="#67e8f9"
           />
 
@@ -348,7 +371,7 @@ export default function FinalSurprise() {
             count={30}
             scale={6}
             size={2}
-            speed={0.2}
+            speed={reducedMotion ? 0 : 0.2}
             color="#c084fc"
           />
 
@@ -359,6 +382,7 @@ export default function FinalSurprise() {
               stopSignal={stopSignal}
               videoMuted={videoMuted}
               videoVolume={1}
+              reducedMotion={reducedMotion}
             />
           )}
 
@@ -368,7 +392,9 @@ export default function FinalSurprise() {
             enablePan={false}
             autoRotate={false}
           />
-        </Canvas>
+        </Canvas> : bootFinished && <div className="moni-final-video-fallback">
+          <video ref={fallbackVideo} src="/videos/moni-message.mp4" muted={videoMuted} playsInline loop preload="metadata" aria-label="Final surprise video"/>
+        </div>}
       </div>
 
       {/* LOADING SCREEN */}
@@ -379,20 +405,20 @@ export default function FinalSurprise() {
             initial={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              filter: "blur(20px)",
+              filter: reducedMotion ? undefined : "blur(20px)",
             }}
-            transition={{ duration: 1.2 }}
+            transition={{ duration: reducedMotion ? .15 : 1.2 }}
             className="absolute inset-0 z-50 flex items-center justify-center bg-[#030207]/95 px-6"
           >
-            <div className="w-full max-w-md space-y-8">
+            <div className="moni-final-boot-panel w-full max-w-md space-y-8">
               {/* CENTER ICON */}
               <div className="flex justify-center">
                 <motion.div
                   animate={{
-                    opacity: [0.4, 1, 0.4],
+                    opacity: reducedMotion ? 1 : [0.4, 1, 0.4],
                   }}
                   transition={{
-                    repeat: Infinity,
+                    repeat: reducedMotion ? 0 : Infinity,
                     duration: 2.5,
                   }}
                   className="flex h-14 w-14 items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-950/20"
@@ -477,7 +503,7 @@ export default function FinalSurprise() {
 
       {/* BUTTONS */}
       {bootFinished && (
-        <div className="absolute bottom-10 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center justify-center gap-4">
+        <div className="moni-final-controls" aria-label="Playback controls">
           {/* PLAY */}
           <button
             onClick={handlePlay}
@@ -501,6 +527,7 @@ export default function FinalSurprise() {
             onClick={() =>
               setVideoMuted(!videoMuted)
             }
+            aria-pressed={!videoMuted}
             className="flex items-center gap-2 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-6 py-3 text-xs uppercase tracking-[0.25em] text-fuchsia-300 transition hover:border-fuchsia-400 hover:bg-fuchsia-400/10"
           >
             {videoMuted ? (
@@ -510,6 +537,11 @@ export default function FinalSurprise() {
             )}
 
             Video Audio
+          </button>
+
+          <button type="button" onClick={() => setMusicMuted(value => !value)} aria-pressed={!musicMuted}
+            className="flex items-center gap-2 text-xs uppercase">
+            <Music2 className="h-4 w-4" aria-hidden="true" /> Music
           </button>
 
           {/* REPLAY */}
@@ -522,6 +554,6 @@ export default function FinalSurprise() {
           </button>
         </div>
       )}
-    </div>
+    </div></MotionConfig>
   );
 }

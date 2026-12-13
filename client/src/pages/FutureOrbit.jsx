@@ -5,7 +5,6 @@ import {
   CalendarDays,
   CheckCircle2,
   ExternalLink,
-  Heart,
   Lock,
   MapPin,
   Pencil,
@@ -189,43 +188,23 @@ export default function FutureOrbit() {
     <main className="future-orbit-page">
       <GlobalMusicPlayer8 paused={Boolean(activeVideo)} />
       <section className="future-shell">
-        {/* HEADER */}
-        <header className="future-header flex items-center justify-between gap-2">
-          <button
-            onClick={() => navigate(`/year/${slug}/home`)}
-            className="flex items-center gap-2 rounded-full border border-pink-200/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.2em] text-pink-100/80 backdrop-blur-xl transition hover:bg-white/[0.09]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back</span>
+        <header className="future-header">
+          <button type="button" className="future-nav-button future-core"
+            onClick={() => navigate(`/year/${slug}/home`)}>
+            <ArrowLeft size={16} aria-hidden="true" /> Return core
           </button>
-
-          <div className="flex items-center gap-2">
-{isAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                setCreateError("");
-                setShowCreateModal(true);
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-pink-200/15 bg-pink-300/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-pink-100 transition hover:bg-pink-300/20"
-            >
-              <Plus className="h-4 w-4" />
-              Add Orbit
-            </button>
-)}
-
-            <div className="flex items-center gap-2 rounded-full border border-pink-300/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.24em] text-pink-100/75 backdrop-blur-xl">
-              <Heart className="h-3.5 w-3.5 text-pink-200" />
-              Future Orbit
-            </div>
-          </div>
+          <div className="future-wordmark"><Sparkles size={17} aria-hidden="true" /> <span>MoniVerse navigation</span></div>
+          {isAdmin && <button type="button" className="future-nav-button future-add-orbit"
+            onClick={() => { setCreateError(""); setShowCreateModal(true); }}>
+            <Plus size={16} aria-hidden="true" /> Add Orbit
+          </button>}
         </header>
 
         <div className="future-hero">
           <div>
-            <div className="future-eyebrow"><Sparkles aria-hidden="true" size={15} /> Love mission roadmap</div>
-            <h1>Places we haven’t reached yet, but the universe already knows.</h1>
-            <p className="future-description">A soft little space route of future dates, cafés, rooftops, markets, and memories waiting to happen.</p>
+            <div className="future-eyebrow">Future Orbit</div>
+            <h1>Places the universe already knows.</h1>
+            <p className="future-description">Future dates, cafés, rooftops and memories waiting to happen.</p>
           </div>
           <section className="future-summary" aria-label="Orbit progress">
             <div className="future-summary-title">
@@ -267,7 +246,7 @@ export default function FutureOrbit() {
                   canEdit && (!hasReview || editingReviewId === plan._id);
 
                 return (
-                  <article key={plan._id} className={`future-mission ${isNext ? "future-mission--next" : ""}`}>
+                  <article key={plan._id} data-wave={index < 3 ? index : undefined} className={`future-mission ${isNext ? "future-mission--next" : ""}`}>
                     <div className="future-mission-grid">
                       <div className="future-mission-cover">
                         <img
@@ -280,7 +259,7 @@ export default function FutureOrbit() {
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent md:bg-gradient-to-r" />
 
-                        <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-white/75 backdrop-blur-xl">
+                        <div className="future-mission-index">
                           Mission {index + 1}
                         </div>
 
@@ -345,7 +324,7 @@ export default function FutureOrbit() {
                             href={plan.mapUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-pink-100"
+                            className="future-map-link"
                           >
                             <MapPin className="h-4 w-4" />
                             Open Map

@@ -1,292 +1,109 @@
-import {
-  useMemo,
-  useState,
-  lazy,
-  Suspense,
-} from "react";
-
-import { AnimatePresence, motion } from "framer-motion";
-
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { MotionConfig, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Orbit, Sparkles } from "lucide-react";
 import { memoryArchive } from "../data/memoryArchive";
-import CinematicLoader from "../components/CinematicLoader";
 import GlobalMusicPlayer2 from "../musicplayer/GlobalMusicPlayer2";
+import "./ParallelUniverse.css";
 
-/* ──────────────────────────────────────────────
-   Lazy Loaded Heavy Components
-────────────────────────────────────────────── */
-const MultiverseCanvas = lazy(() =>
-  import("../components/MultiverseCanvas")
-);
+const MultiverseCanvas = lazy(() => import("../components/MultiverseCanvas"));
+const EventPortal = lazy(() => import("../components/EventPortal"));
 
-const EventPortal = lazy(() =>
-  import("../components/EventPortal")
-);
+const worlds = [
+  { id: "canon", image: "moments.webp", color: "#ffc680" },
+  { id: "utopian", image: "future-plans.webp", color: "#82e6e3" },
+  { id: "dystopian", image: "quiz.webp", color: "#dc9afa" },
+];
+
+class ObservatoryBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed
+      ? <div className="parallel-canvas-loading" role="status">The 3D view is unavailable. Use the timeline cards below.</div>
+      : this.props.children;
+  }
+}
+
+function TimelineDialog({ timeline, onClose }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const modal = dialog.current;
+    const trigger = document.activeElement;
+    modal.showModal();
+    return () => {
+      modal.close();
+      trigger?.focus?.({ preventScroll: true });
+    };
+  }, []);
+  return <dialog ref={dialog} className="parallel-dialog" aria-label={timeline.title}
+    onCancel={event => { event.preventDefault(); onClose(); }}>
+    <Suspense fallback={<div className="parallel-dialog-loading">
+      <p role="status">Opening the timeline…</p>
+      <button type="button" onClick={onClose}>Close timeline</button>
+    </div>}>
+      <EventPortal activeEvent={timeline} onClose={onClose} />
+    </Suspense>
+  </dialog>;
+}
 
 export default function ParallelUniverse() {
-  const [isLoaded, setIsLoaded] = useState(false);
-
+  const { slug } = useParams();
   const [selectedId, setSelectedId] = useState(null);
-
-  /* ──────────────────────────────────────────────
-     Stable Timeline References
-  ────────────────────────────────────────────── */
-  const timelines = useMemo(
-    () => Object.values(memoryArchive),
-    []
-  );
-
-  const activeEvent = useMemo(
-    () =>
-      timelines.find((timeline) => timeline.id === selectedId) ??
-      null,
-    [selectedId, timelines]
-  );
-
-  /* ──────────────────────────────────────────────
-     Stable Floating Particles
-  ────────────────────────────────────────────── */
-  const floatingDots = useMemo(
-    () =>
-      [...Array(14)].map(() => ({
-        size: Math.random() * 2 + 0.8,
-        top: Math.random() * 100,
-        left: Math.random() * 100,
-        duration: 3 + Math.random() * 5,
-        delay: Math.random() * 4,
-      })),
-    []
-  );
-
-  return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#020104] text-white">
-       <GlobalMusicPlayer2 />
-
-      {/* ──────────────────────────────────────────────
-         Background Layer
-      ────────────────────────────────────────────── */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#170d30_0%,#07030f_50%,#010104_100%)]" />
-
-      {/* Ambient Glow Orbs */}
-      <div className="pointer-events-none absolute left-[8%] top-[10%] h-[28vw] w-[28vw] rounded-full bg-fuchsia-600/10 blur-[120px]" />
-
-      <div className="pointer-events-none absolute bottom-[5%] right-[10%] h-[30vw] w-[30vw] rounded-full bg-indigo-600/10 blur-[130px]" />
-
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-500/5 blur-[140px]" />
-
-      {/* ──────────────────────────────────────────────
-         Loader
-      ────────────────────────────────────────────── */}
-      <AnimatePresence mode="wait">
-        {!isLoaded && (
-          <CinematicLoader
-            onComplete={() => setIsLoaded(true)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* ──────────────────────────────────────────────
-         Main Experience
-      ────────────────────────────────────────────── */}
-      {isLoaded && (
-        <>
-          {/* ──────────────────────────────────────────────
-             WebGL Canvas
-          ────────────────────────────────────────────── */}
-          <Suspense
-            fallback={
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-10 w-10 animate-spin rounded-full border border-purple-500/20 border-t-fuchsia-400" />
-              </div>
-            }
-          >
-            <MultiverseCanvas
-              activeId={selectedId}
-              onNodeSelect={setSelectedId}
-              data={memoryArchive}
-            />
-          </Suspense>
-
-          {/* ──────────────────────────────────────────────
-             Top Left HUD
-          ────────────────────────────────────────────── */}
-          <header className="absolute left-5 top-5 z-40 md:left-8 md:top-8">
-            <motion.div
-              initial={{ opacity: 0, x: -18 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{
-                duration: 1.1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="pointer-events-none select-none"
-            >
-              <div className="inline-flex items-center gap-3 rounded-full border border-cyan-400/10 bg-black/30 px-5 py-3 backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
-
-                <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.9)]" />
-
-                <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-100">
-                  Time & Space Experiment Laboratory
-                </span>
-              </div>
-
-              <p className="mt-4 max-w-[320px] font-mono text-[10px] uppercase tracking-[0.16em] leading-relaxed text-cyan-100/40">
-                Exploring fractured timelines and emotional echoes
-                across parallel dimensions.
-              </p>
-            </motion.div>
-          </header>
-
-          {/* ──────────────────────────────────────────────
-             Top Right Laboratory Panel
-          ────────────────────────────────────────────── */}
-          <motion.aside
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              delay: 0.45,
-              duration: 1,
-            }}
-            className="absolute right-5 top-5 z-40 hidden md:block"
-          >
-            <div className="w-[220px] rounded-2xl border border-white/[0.06] bg-black/30 p-4 backdrop-blur-2xl shadow-[0_0_30px_rgba(168,85,247,0.06)]">
-
-              {/* Header */}
-              <div className="mb-6 flex items-center justify-between">
-
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">
-                    Laboratory Status
-                  </p>
-
-                  <h3 className="mt-2 text-sm font-semibold text-white">
-                    Multiverse Monitoring
-                  </h3>
-                </div>
-
-                <div className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(74,222,128,0.9)]" />
-              </div>
-
-              {/* Stats */}
-              <div className="space-y-5">
-
-                {/* Stability */}
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-                    Timeline Stability
-                  </p>
-
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/5">
-                    <div className="h-full w-[38%] rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-400" />
-                  </div>
-
-                  <p className="mt-2 text-xs text-fuchsia-300">
-                    Fragmented State Detected
-                  </p>
-                </div>
-
-                {/* Universes */}
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-                    Parallel Universes
-                  </p>
-
-                  <p className="mt-2 text-3xl font-light tracking-wide text-cyan-300">
-                    {timelines.length}
-                  </p>
-                </div>
-
-              </div>
-            </div>
-          </motion.aside>
-
-          {/* ──────────────────────────────────────────────
-             Bottom Protocol Hint
-          ────────────────────────────────────────────── */}
-          <AnimatePresence>
-            {!selectedId && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 15 }}
-                transition={{
-                  duration: 1.2,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="absolute bottom-8 left-1/2 z-30 w-[92%] max-w-lg -translate-x-1/2"
-              >
-                <div className="rounded-3xl border border-white/[0.06] bg-black/30 px-6 py-5 text-center backdrop-blur-2xl shadow-[0_0_40px_rgba(168,85,247,0.08)]">
-
-                  <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.30em] text-fuchsia-400/70">
-                    Divergence Protocol
-                  </p>
-
-                  <p className="text-sm leading-relaxed text-zinc-400">
-                    Three universes. Same memories.
-                    Different emotional outcomes.
-                  </p>
-
-                  <div className="mt-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-zinc-600">
-
-                    <span>Observe</span>
-
-                    <div className="h-px flex-1 bg-white/10" />
-
-                    <span>Select</span>
-
-                    <div className="h-px flex-1 bg-white/10" />
-
-                    <span>Expand</span>
-
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* ──────────────────────────────────────────────
-             Timeline Portal Overlay
-          ────────────────────────────────────────────── */}
-          <AnimatePresence mode="wait">
-            {selectedId && (
-              <Suspense fallback={null}>
-                <EventPortal
-                  key={selectedId}
-                  activeEvent={activeEvent}
-                  onClose={() => setSelectedId(null)}
-                />
-              </Suspense>
-            )}
-          </AnimatePresence>
-
-          {/* ──────────────────────────────────────────────
-             Floating Atmospheric Dust
-          ────────────────────────────────────────────── */}
-          <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-            {floatingDots.map((dot, i) => (
-              <motion.div
-                key={i}
-                className="absolute rounded-full bg-white"
-                style={{
-                  width: `${dot.size}px`,
-                  height: `${dot.size}px`,
-                  top: `${dot.top}%`,
-                  left: `${dot.left}%`,
-                }}
-                animate={{
-                  opacity: [0.08, 0.8, 0.08],
-                  scale: [1, 1.6, 1],
-                }}
-                transition={{
-                  duration: dot.duration,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: dot.delay,
-                }}
-              />
-            ))}
-          </div>
-
-        </>
-      )}
+  const [useCanvas, setUseCanvas] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const activeEvent = selectedId ? memoryArchive[selectedId] : null;
+  return <MotionConfig reducedMotion="user">
+    <main className="parallel-observatory">
+      <GlobalMusicPlayer2 />
+      <nav className="parallel-top" aria-label="World navigation">
+        <Link to={`/year/${slug}/home`}><ArrowLeft size={15} aria-hidden="true" /> Return Core</Link>
+        <span><Sparkles size={14} aria-hidden="true"/> MONIVERSE</span>
+      </nav>
+      <header className="parallel-intro">
+        <p className="parallel-kicker">Time &amp; Space Experiment Laboratory</p>
+        <h1>Parallel Universe</h1>
+        <p className="parallel-subtitle">Three universes. Same memories. Different emotional outcomes.</p>
+      </header>
+      <section className="parallel-route" aria-label="Timeline observatory">
+        <div className="parallel-protocol">
+          <span className="parallel-lab"><span aria-hidden="true"/> Divergence Protocol</span>
+          <button
+            type="button"
+            className="parallel-simulation"
+            onClick={() => setUseCanvas(value => !value)}
+            aria-describedby={reducedMotion ? "parallel-motion-note" : undefined}
+            aria-pressed={useCanvas && !reducedMotion}
+            disabled={Boolean(reducedMotion)}
+          ><Orbit size={16} aria-hidden="true" />{useCanvas && !reducedMotion ? "Close 3D observatory" : "Open 3D observatory"}</button>
+        </div>
+        {reducedMotion && <p className="parallel-motion-note" id="parallel-motion-note">3D motion is off while Reduce Motion is enabled.</p>}
+        {useCanvas && !reducedMotion && !activeEvent && <div className="parallel-canvas" aria-label="Interactive 3D observatory">
+          <ObservatoryBoundary><Suspense fallback={<div className="parallel-canvas-loading" role="status">Aligning the observatory…</div>}>
+            <MultiverseCanvas activeId={selectedId} onNodeSelect={setSelectedId} data={memoryArchive}/>
+          </Suspense></ObservatoryBoundary>
+        </div>}
+        <div className="parallel-grid">
+          {worlds.map(({id,image,color},index) => {
+            const timeline = memoryArchive[id];
+            return <button key={id} type="button" className="parallel-world" style={{"--parallel-tint":color,"--parallel-index":index}} onClick={() => setSelectedId(id)}>
+              <span className="parallel-world-art" aria-hidden="true"><img src={`/moniverse/world-picker/${image}`} decoding="async" alt=""/></span>
+              <span className="parallel-world-caption">
+                <span className="parallel-world-id">TIMELINE 0{index + 1}</span>
+                <strong>{timeline.title}</strong>
+                <span className="parallel-world-desc">{timeline.subtitle}</span>
+                <span className="parallel-open">Open archive <ArrowRight size={15} aria-hidden="true"/></span>
+              </span>
+            </button>;
+          })}
+        </div>
+        <div className="parallel-status" aria-label="Laboratory status">
+          <span>Multiverse Monitoring</span>
+          <span>Timeline Stability · Fragmented State Detected</span>
+          <span>{worlds.length} Parallel Universes</span>
+        </div>
+      </section>
+      {activeEvent && <TimelineDialog key={activeEvent.id} timeline={activeEvent} onClose={() => setSelectedId(null)}/>}
     </main>
-  );
+  </MotionConfig>;
 }

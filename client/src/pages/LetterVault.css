@@ -1,0 +1,56 @@
+.letter-vault-page{--vault-ink:#fff0d5;--vault-gold:#e9bb7d;--vault-hair:#d9a96e79;position:relative;isolation:isolate;min-height:100svh;background:#100817;color:var(--vault-ink);font-family:Georgia,"Times New Roman",serif}
+.vault-sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#1d091735,#10071838),url("/moniverse/celestial-nebula.webp") center/cover no-repeat,#130c20;pointer-events:none}
+.vault-shell{width:min(100%,1760px);margin-inline:auto;padding:clamp(.9rem,2.3svh,1.55rem) clamp(1rem,3.7vw,4rem) 4.35rem}
+.vault-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.7rem}
+.vault-nav-control{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.45rem;width:max-content;color:#ffe8c3;padding:.4rem .9rem;border-radius:999px;border:1px solid var(--vault-hair);background:#1b0b1be8;font-size:.77rem;letter-spacing:.075em;text-transform:uppercase;transition:background .18s,border-color .18s}
+.vault-nav-control:last-child{justify-self:end}
+.vault-nav-control:hover,.vault-audio button:hover{background:#3f2144;border-color:#ffdca7}
+.vault-nav-control svg{width:1em;height:1em}
+.vault-brand{display:inline-flex;align-items:center;gap:.55rem;white-space:nowrap;color:#f8dbac;font-size:.8rem;letter-spacing:.3em;text-transform:uppercase}
+.vault-brand svg{width:1.45rem;height:1.45rem;fill:#f4c791;color:#fbd7a1;filter:drop-shadow(0 0 7px #e69b6d7a)}
+.vault-audio button{display:grid;place-items:center;position:fixed;z-index:8;cursor:pointer;border:1px solid #d9a96ea6;border-radius:50%;background:#261225e8;color:#fff0d5;bottom:1.15rem;right:clamp(.9rem,2.45vw,2.4rem);height:2.75rem;width:2.75rem}
+.vault-audio button svg{color:#ffddab;width:1.15rem;height:1.15rem}
+.letter-vault-page button:focus-visible,.vault-reader button:focus-visible{outline:2px solid #ffdc9f;outline-offset:3px}
+.vault-intro{position:relative;padding:clamp(1.6rem,4.5svh,2.85rem) clamp(.1rem,1vw,.65rem) clamp(1.1rem,3.75svh,2.15rem);overflow:hidden}
+.vault-eyebrow{display:flex;align-items:center;gap:.7rem;color:#ffe0ae;font-size:clamp(.7rem,1vw,.93rem);font-weight:500;letter-spacing:.28em;text-transform:uppercase;margin:0 0 .55rem}
+.vault-eyebrow::before,.vault-eyebrow::after{content:"";width:1.7rem;height:1px;background:linear-gradient(90deg,#ffe1a900,#eab777d9)}
+.vault-eyebrow::after{transform:scaleX(-1)}
+.vault-intro h1{position:relative;z-index:1;color:#fff0d4;text-shadow:0 2px 18px #080312e8;font-size:clamp(2.06rem,4.7vw,4.45rem);line-height:1.055;font-weight:400;letter-spacing:-.022em;margin:0;text-wrap:balance}
+.vault-crescent{position:absolute;right:3.5%;top:14%;width:clamp(8rem,21vw,24rem);color:#ffd6a0;opacity:.89;filter:drop-shadow(0 0 17px #ed774e55)}
+.vault-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.85rem,1.5vw,1.45rem)}
+.vault-envelope{min-width:0;animation:vault-arrival .42s ease-out both;animation-delay:calc(var(--vault-order) * 34ms);--tone:52,19,52;--orb:136,46,99;--envelope-hue:0deg}
+.vault-tone-ember{--tone:58,20,13;--orb:142,54,38}.vault-tone-amethyst{--tone:47,18,63;--orb:122,51,170;--envelope-hue:17deg}.vault-tone-sapphire{--tone:16,31,57;--orb:40,81,154;--envelope-hue:20deg}.vault-tone-rose{--tone:62,18,35;--orb:169,55,100;--envelope-hue:-13deg}.vault-tone-honey{--tone:53,31,15;--orb:155,93,40}.vault-tone-teal{--tone:12,37,49;--orb:39,113,133;--envelope-hue:16deg}.vault-tone-emerald{--tone:14,42,34;--orb:32,126,98;--envelope-hue:28deg}.vault-tone-orchid{--tone:60,14,67;--orb:147,50,153;--envelope-hue:-12deg}
+.vault-letter-card{width:100%;min-height:clamp(12.2rem,25.3svh,16.6rem);isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:.8rem;overflow:hidden;padding:clamp(1rem,1.56vw,1.55rem);border:1px solid #dbac73ba;border-radius:1.1rem;box-shadow:inset 0 0 32px #d77d4922,0 11px 30px #0b0518b8;background:radial-gradient(ellipse at 80% 36%,rgba(var(--orb),.42),transparent 68%),linear-gradient(145deg,rgba(var(--tone),.94),#190c22f4 83%);text-align:left;color:var(--vault-ink);cursor:pointer;transition:border-color .22s,box-shadow .22s,transform .22s}
+.vault-letter-card::before{content:"";position:absolute;z-index:-2;inset:0;opacity:.23;background:url("/moniverse/celestial-nebula.webp") 15% 40%/cover;mix-blend-mode:screen;pointer-events:none}
+.vault-letter-card::after{content:"";position:absolute;z-index:-1;right:-2%;bottom:-9%;width:49%;height:88%;background:url("/moniverse/vault/sealed-letter.webp") right bottom/contain no-repeat;opacity:.9;filter:hue-rotate(var(--envelope-hue)) drop-shadow(0 7px 9px #080414b0);pointer-events:none;transition:transform .3s ease,opacity .3s ease}
+.vault-letter-card:hover,.vault-letter-card:focus-visible{transform:translateY(-3px);border-color:#ffdfa1;box-shadow:inset 0 0 32px #e99a5633,0 12px 30px #170b2add,0 0 18px rgba(var(--orb),.42)}
+.vault-letter-card:hover::after,.vault-letter-card:focus-visible::after{transform:translate(-2%,-2%) scale(1.05);opacity:1}
+.letter-vault-page .moni-card-decoration,.vault-reader .moni-card-decoration{border-color:#deb37c52;z-index:-1}
+.letter-vault-page .moni-card-corner,.vault-reader .moni-card-corner{width:1.85rem}
+.letter-vault-page .moni-card-watermark,.vault-reader .moni-card-watermark{display:none}
+.vault-letter-top,.vault-orbit{display:flex;align-items:center;gap:.6rem}
+.vault-person{display:grid;place-items:center;flex:none;width:clamp(2.15rem,3.2vw,3.05rem);aspect-ratio:1;border-radius:50%;border:1px solid #e2b278a8;background:#190b1aaa;color:#ffe0b1}
+.vault-person svg{width:48%;height:48%;stroke-width:1.5}
+.vault-identity{display:grid;gap:.15rem;min-width:0}
+.vault-identity strong{font-size:clamp(1.12rem,1.7vw,1.67rem);font-weight:400;line-height:1.1}
+.vault-identity small{color:#f4d1bc;font-size:clamp(.57rem,.73vw,.75rem);letter-spacing:.13em;text-transform:uppercase}
+.vault-status-icon{margin-left:auto;width:1rem;height:1rem;color:#ffe0b2;flex:none;stroke-width:1.65}
+.vault-letter-body{display:grid;justify-items:start;gap:.63rem}
+.vault-signal{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:.2rem .65rem;border:1px solid #e3af717a;border-radius:999px;color:#ffe1c3;background:#341127c4;font-size:clamp(.55rem,.82vw,.75rem);letter-spacing:.105em;line-height:1.35;text-transform:uppercase}
+.vault-letter-title{max-width:100%;padding-right:18%;font-size:clamp(1.02rem,1.57vw,1.52rem);line-height:1.16;text-shadow:0 2px 12px #090511,0 1px 4px #110616}
+.vault-orbit{width:62%;max-width:100%;border-top:1px solid #e4af6b60;padding-top:.45rem;color:#ffdab6;font-size:clamp(.7rem,1.03vw,.91rem);letter-spacing:.06em}
+.vault-orbit svg{width:1em;height:1em;stroke-width:1.6}
+.vault-toast{position:fixed;z-index:1000;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 2rem);color:#ffdeb0}
+.vault-toast:not(:empty){display:flex;align-items:center;gap:.5rem;border:1px solid #deb17aaa;padding:.56rem .85rem;border-radius:999px;background:#2b1329}
+.vault-reader{--vault-ink:#fff0d5;position:fixed;inset:0;margin:auto;width:min(92vw,43rem);max-height:84dvh;color:var(--vault-ink);background:transparent;border:0;border-radius:1.2rem;overscroll-behavior:contain;overflow:auto;padding:0;font-family:Georgia,"Times New Roman",serif}
+.vault-reader::backdrop{background:#0b071bea;backdrop-filter:blur(5px)}
+.vault-reader-panel{position:relative;isolation:isolate;padding:clamp(1.3rem,4.5vw,2.7rem);border:1px solid #e7af73a8;border-radius:inherit;background:radial-gradient(ellipse at top right,#57274975,transparent 62%),linear-gradient(145deg,#32142d,#170e29 80%);box-shadow:inset 0 0 40px #d7815530}
+.vault-reader[open]{animation:vault-arrival .21s ease-out both}
+.vault-reader-close{position:absolute;right:1rem;top:1rem;width:2.45rem;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1px solid #e8ac7590;background:#211025;color:#ffe1b0}
+.vault-reader-panel h2{font-size:clamp(1.55rem,4.7vw,2.4rem);font-weight:400;color:#ffe5be;margin:.7rem 2rem .3rem 0}
+.vault-reader-from{margin:0 0 1.1rem;color:#eec7b6;font-size:.95rem;font-style:italic}
+.vault-reader-content{white-space:pre-wrap;overflow-wrap:break-word;font-size:1.07rem;line-height:1.65;color:#fff0e0;border-top:1px solid #daa36b60;padding-top:1.15rem}
+@keyframes vault-arrival{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:940px){.vault-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vault-crescent{opacity:.48}.vault-letter-card{min-height:12rem}}
+@media(max-width:590px){.vault-brand{font-size:0;gap:0}.vault-brand svg{width:1.35rem;height:1.35rem}.vault-nav{gap:.3rem}.vault-nav-control{font-size:.64rem;gap:.35rem;padding:.35rem .62rem}.vault-grid{grid-template-columns:1fr}.vault-intro h1{text-wrap:wrap;max-width:15ch}.vault-crescent{top:22%;right:0}.vault-letter-card{min-height:10.95rem}.vault-letter-card::after{width:49%;right:-.7%;bottom:-11%}.vault-audio button{bottom:.85rem;right:.85rem}}
+@media(prefers-reduced-motion:reduce){.vault-envelope,.vault-reader[open]{animation:none}.vault-letter-card,.vault-letter-card::after,.vault-nav-control{transition:none}.vault-letter-card:hover,.vault-letter-card:focus-visible{transform:none}.vault-reader::backdrop{backdrop-filter:none}}

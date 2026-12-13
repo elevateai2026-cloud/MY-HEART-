@@ -1,13 +1,15 @@
 // pages/MomentsPlanet/MomentsPlanet.jsx
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "framer-motion";
 import {
   Plus, Upload, Trash2, ArrowLeft, Image, Sparkles, Edit2, CheckSquare, Square, X,
   RefreshCw, Loader2,Download,
 } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
 import { useMoniAccess } from "../lib/moni-access";
 import { foldersApi, filesApi } from "../lib/api";
 import GlobalMusicPlayer3 from "../musicplayer/GlobalMusicPlayer3";
+import "./MomentsPlanet.css";
 
 // ─── Colour palette cycling for new folders ───────────────
 const FOLDER_COLORS = [
@@ -27,6 +29,8 @@ function nextColor() {
 
 export default function MomentsPlanet() {
   const access=useMoniAccess();
+  const { slug } = useParams();
+  const reducedMotion = useReducedMotion();
   const isAdmin=access.role==="admin";
   // ── Core state ────────────────────────────────────────────
   const [folders, setFolders]               = useState([]);
@@ -40,7 +44,7 @@ export default function MomentsPlanet() {
 
   // ── Loading / error state ─────────────────────────────────
   const [loadingFolders, setLoadingFolders] = useState(true);
-  const [loadingFiles, setLoadingFiles]     = useState(false);
+  const [loadedFolderId, setLoadedFolderId] = useState(null);
   const [uploading, setUploading]           = useState(false);
   const [error, setError]                   = useState(null);
 
@@ -53,6 +57,7 @@ export default function MomentsPlanet() {
   folderStack.length > 0
     ? folderStack[folderStack.length - 1]
     : null;
+  const loadingFiles = currentFolderId !== loadedFolderId;
 
 const activeFolder =
   folders.find((f) => f.id === currentFolderId) || null;
@@ -105,8 +110,6 @@ const sortedFiles = [...currentFiles].sort((a, b) => {
   // Load all folders on mount
   useEffect(() => {
     let cancelled = false;
-    setLoadingFolders(true);
-    setError(null);
 
     foldersApi.list()
       .then((data) => {
@@ -124,14 +127,8 @@ const sortedFiles = [...currentFiles].sort((a, b) => {
 
   // Load files whenever we enter a folder
   useEffect(() => {
-    if (!currentFolderId) {
-      setCurrentFiles([]);
-      return;
-    }
-
+    if (!currentFolderId) return;
     let cancelled = false;
-    setLoadingFiles(true);
-    setError(null);
 
     filesApi.list(currentFolderId)
       .then((data) => {
@@ -141,7 +138,7 @@ const sortedFiles = [...currentFiles].sort((a, b) => {
         if (!cancelled) setError(err.message);
       })
       .finally(() => {
-        if (!cancelled) setLoadingFiles(false);
+        if (!cancelled) setLoadedFolderId(currentFolderId);
       });
 
     return () => { cancelled = true; };
@@ -267,8 +264,7 @@ console.log("Folder created response:", folder);
       await foldersApi.delete(id);
       setFolders((prev) => prev.filter((f) => f.id !== id));
      if (folderStack.includes(id)) {
-  setFolderStack([]);
-  setCurrentFiles([]);
+  navigateFolders([]);
 }
     } catch (err) {
       alert(`Failed to delete folder: ${err.message}`);
@@ -371,46 +367,51 @@ const handleFileUpload = async (e) => {
   };
 
   // ── Navigate back to folder list ──────────────────────────
-  const exitFolder = useCallback(() => {
-  setFolderStack((prev) => prev.slice(0, -1));
-  setCurrentFiles([]);
-  setSelectedFileIds([]);
-  setDeleteMode(false);
-}, []);
+  const navigateFolders = useCallback((nextStack) => {
+    setFolderStack(nextStack);
+    setLoadedFolderId(null);
+    setCurrentFiles([]);
+    setSelectedFileIds([]);
+    setDeleteMode(false);
+    setError(null);
+  }, []);
+  const exitFolder = useCallback(() => navigateFolders(prev => prev.slice(0, -1)), [navigateFolders]);
 
   // ════════════════════════════════════════════════════════
   //  RENDER
   // ════════════════════════════════════════════════════════
 
   return (
-    <div className="relative min-h-screen w-full bg-[#02000a] text-slate-100 overflow-x-hidden overflow-y-auto font-sans antialiased selection:bg-purple-500/40">
+    <MotionConfig reducedMotion="user">
+    <div className="moments-observatory">
      <GlobalMusicPlayer3 />
-      {/* 🌌 Background */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-1/4 left-1/4 w-[45rem] h-[45rem] bg-gradient-to-tr from-purple-900/15 to-indigo-900/0 rounded-full blur-[140px] animate-pulse duration-[10s]" />
-        <div className="absolute bottom-1/4 right-1/4 w-[50rem] h-[50rem] bg-gradient-to-br from-pink-900/10 to-blue-900/0 rounded-full blur-[160px] animate-pulse duration-[14s]" />
-        <div className="absolute inset-0 bg-[radial-gradient(#ffffff12_1.5px,transparent_1.5px)] [background-size:32px_32px] opacity-90" />
-      </div>
-
-      {/* 🧭 Header */}
-      <header className="relative z-20 max-w-6xl mx-auto px-6 pt-6">
-        <div className="backdrop-blur-xl bg-white/[0.03] border border-white/10 rounded-2xl px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shadow-[0_0_50px_-12px_rgba(168,85,247,0.2)]">
-
-          <div className="flex items-center gap-4 cursor-pointer group" onClick={exitFolder}>
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-pink-500 animate-spin [animation-duration:20s] shadow-[0_0_20px_rgba(168,85,247,0.5)] group-hover:scale-110 transition-transform" />
-            <div>
-              <h1 className="text-xl font-black tracking-wider uppercase bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-200 to-purple-400 drop-shadow-sm">
-                Moments Planet
-              </h1>
-              <p className="text-[10px] text-indigo-300/40 font-mono tracking-widest uppercase mt-0.5">
-                Universe Memory Core
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3 items-center">
+      <div className="moments-shell">
+      <nav className="moments-nav" aria-label="World navigation">
+        <Link to={`/year/${slug}/home`}><ArrowLeft size={15} aria-hidden="true"/>Return Core</Link>
+        <span><Sparkles size={14} aria-hidden="true"/> MONIVERSE</span>
+      </nav>
+      <header className="moments-intro">
+        <div className="moments-emblem" aria-hidden="true"/>
+        <div>
+          <p>Universe Memory Core</p>
+          <h1>Moments Planet</h1>
+          <span>A quiet archive for the memories we keep.</span>
+        </div>
+      </header>
+      <section className="moments-toolbar" aria-label="Memory archive controls">
+        <div className="moments-location">
+          {currentFolderId ? <nav aria-label="Folder breadcrumb">
+            <button type="button" onClick={() => navigateFolders([])}>All Planets</button>
+            {folderPath.map((folder,index) => <span key={folder.id}><i aria-hidden="true">/</i>{index < folderPath.length - 1 ?
+              <button type="button" onClick={() => navigateFolders(folderStack.slice(0,index+1))}>{folder.name}</button> :
+              <span aria-current="page">{folder.name}</span>}</span>)}
+          </nav> : <span>Memory archive</span>}
+          {activeFolder && <small>{activeFolder.fileCount} saved {activeFolder.fileCount === 1 ? "crystal" : "crystals"}</small>}
+        </div>
+          <div className="moments-tools">
 
         <select
+  aria-label="Sort memories"
   value={sortBy}
   onChange={(e) => setSortBy(e.target.value)}
   className="
@@ -446,7 +447,8 @@ const handleFileUpload = async (e) => {
 {isAdmin && (
             <button
               onClick={createFolder}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-200 text-sm font-medium transition-all hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+              type="button"
+              className="moments-action moments-action-primary"
             >
               <Plus size={16} /> Create Planet
             </button>
@@ -455,11 +457,8 @@ const handleFileUpload = async (e) => {
             <button
               onClick={triggerUpload}
               disabled={!currentFolderId || uploading}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
-                currentFolderId && !uploading
-                  ? "bg-indigo-500/20 hover:bg-indigo-500/30 border-indigo-500/40 text-indigo-200 hover:shadow-[0_0_15px_rgba(99,102,241,0.3)]"
-                  : "bg-white/5 border-white/5 text-slate-500 cursor-not-allowed"
-              }`}
+              type="button"
+              className="moments-action"
             >
               {uploading
                 ? <><Loader2 size={16} className="animate-spin" /> Uploading…</>
@@ -471,6 +470,9 @@ const handleFileUpload = async (e) => {
 
             <button
               onClick={() => { setDeleteMode(!deleteMode); setSelectedFileIds([]); }}
+              type="button"
+              aria-label="Toggle delete mode"
+              aria-pressed={deleteMode}
               className={`p-2.5 rounded-xl border transition-all ${
                 deleteMode
                   ? "bg-red-500/20 border-red-500/50 text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.3)]"
@@ -481,8 +483,7 @@ const handleFileUpload = async (e) => {
             </button>
 </>)}
           </div>
-        </div>
-      </header>
+      </section>
 
       {/* Hidden file input */}
       <input
@@ -495,13 +496,13 @@ const handleFileUpload = async (e) => {
       />
 
       {/* 🌌 Main */}
-      <main className="relative z-10 max-w-6xl mx-auto px-6 py-12">
+      <main className="moments-content">
 
         {/* Global error banner */}
         {error && (
           <div className="mb-6 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center justify-between">
             <span>{error}</span>
-            <button onClick={() => setError(null)}><X size={14} /></button>
+            <button type="button" aria-label="Dismiss error" onClick={() => setError(null)}><X size={14} /></button>
           </div>
         )}
 
@@ -514,7 +515,7 @@ const handleFileUpload = async (e) => {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: reducedMotion ? 0 : .22 }}
             >
               {loadingFolders ? (
                 <div className="flex flex-col items-center justify-center py-32 gap-4 text-indigo-300/50">
@@ -526,41 +527,38 @@ const handleFileUpload = async (e) => {
                   <Sparkles className="mx-auto text-indigo-400/40 mb-3 animate-pulse" size={32} />
                   <h3 className="text-slate-300 font-semibold mb-1">No Planets Yet</h3>
                   <p className="text-xs text-slate-500 px-6">
-                    Use "Create Planet" to launch your first cosmic folder into existence.
+                    {isAdmin ? 'Use "Create Planet" to launch your first cosmic folder into existence.' : "Your planets will appear here when they are ready."}
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="moments-folder-grid">
                   {sortedFolders.map((folder, index) => (
                     <motion.div
                       key={folder.id}
-                      onClick={() =>
-  setFolderStack((prev) => [...prev, folder.id])
-}
-                      whileHover={{ scale: 1.02, translateY: -4 }}
-                      animate={{ y: [0, -6, 0] }}
-                      transition={{ y: { repeat: Infinity, duration: 4 + index, ease: "easeInOut" } }}
-                      className={`relative p-6 rounded-2xl backdrop-blur-md bg-white/[0.02] border ${
+                      initial={{ opacity: 0, y: reducedMotion ? 0 : 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: reducedMotion ? 0 : .22, delay: reducedMotion ? 0 : Math.min(index,4) * .045 }}
+                      className={`moments-folder relative group ${
                         deleteMode
                           ? "border-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.1)]"
                           : "border-white/10"
-                      } hover:border-indigo-500/30 cursor-pointer overflow-hidden group transition-all duration-300`}
+                      }`}
                     >
                       <div
                         className="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"
                         style={{ background: `radial-gradient(circle, ${folder.glow} 0%, transparent 75%)` }}
                       />
 
-                      <div className="flex items-center gap-5 relative z-10">
+                      <button type="button" className="moments-folder-open flex items-center gap-4 relative z-10" onClick={() => navigateFolders(prev => [...prev,folder.id])}>
                         <div
-                          className={`relative w-16 h-16 shrink-0 rounded-full bg-gradient-to-tr ${folder.color}`}
+                          className={`moments-orb relative bg-gradient-to-tr ${folder.color}`}
                           style={{ boxShadow: `inset -8px -8px 16px rgba(0,0,0,0.8), 0 0 25px ${folder.glow}` }}
                         >
                           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-5 border border-white/20 rounded-full rotate-[-12deg]" />
                         </div>
 
                         <div className="space-y-1 flex-1 min-w-0">
-                          <h2 className="text-lg font-bold text-slate-100 truncate group-hover:text-indigo-200 transition-colors">
+                          <h2 className="moments-folder-name truncate">
                             {folder.name}
                           </h2>
                           <p className="text-xs font-mono text-indigo-200/60">
@@ -568,7 +566,7 @@ const handleFileUpload = async (e) => {
                           </p>
                           <p className="text-[10px] text-slate-500">Materialized: {folder.date}</p>
                         </div>
-                      </div>
+                      </button>
 
 {isAdmin && (
                       <div className="mt-5 pt-4 border-t border-white/5 flex justify-between items-center relative z-10">
@@ -614,7 +612,7 @@ const handleFileUpload = async (e) => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.02 }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: reducedMotion ? 0 : .22 }}
             >
               {/* Sub-header */}
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
@@ -658,23 +656,14 @@ const handleFileUpload = async (e) => {
                 <>
                   {/* Nested folders */}
                   {visibleFolders.length > 0 && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                    <div className="moments-folder-grid mb-6">
                       {sortedFolders.map((folder, index) => (
                         <motion.div
                           key={folder.id}
-                          onClick={() =>
-                            setFolderStack((prev) => [...prev, folder.id])
-                          }
-                          whileHover={{ scale: 1.02, translateY: -4 }}
-                          animate={{ y: [0, -6, 0] }}
-                          transition={{
-                            y: {
-                              repeat: Infinity,
-                              duration: 4 + index,
-                              ease: "easeInOut",
-                            },
-                          }}
-                          className="relative p-6 rounded-2xl backdrop-blur-md bg-white/[0.02] border border-white/10 hover:border-indigo-500/30 cursor-pointer overflow-hidden group transition-all duration-300"
+                      initial={{ opacity: 0, y: reducedMotion ? 0 : 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: reducedMotion ? 0 : .22, delay: reducedMotion ? 0 : Math.min(index,4) * .045 }}
+                          className="moments-folder relative group"
                         >
                           <div
                             className="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"
@@ -683,9 +672,9 @@ const handleFileUpload = async (e) => {
                             }}
                           />
 
-                          <div className="flex items-center gap-5 relative z-10">
+                          <button type="button" className="moments-folder-open flex items-center gap-4 relative z-10" onClick={() => navigateFolders(prev => [...prev,folder.id])}>
                             <div
-                              className={`relative w-16 h-16 shrink-0 rounded-full bg-gradient-to-tr ${folder.color}`}
+                              className={`moments-orb relative bg-gradient-to-tr ${folder.color}`}
                               style={{
                                 boxShadow: `inset -8px -8px 16px rgba(0,0,0,0.8), 0 0 25px ${folder.glow}`,
                               }}
@@ -694,7 +683,7 @@ const handleFileUpload = async (e) => {
                             </div>
 
                             <div className="space-y-1 flex-1 min-w-0">
-                              <h2 className="text-lg font-bold text-slate-100 truncate group-hover:text-indigo-200 transition-colors">
+                              <h2 className="moments-folder-name truncate">
                                 {folder.name}
                               </h2>
 
@@ -703,7 +692,7 @@ const handleFileUpload = async (e) => {
                                 {folder.fileCount !== 1 ? "s" : ""}
                               </p>
                             </div>
-                          </div>
+                          </button>
                         </motion.div>
                       ))}
                     </div>
@@ -727,27 +716,32 @@ const handleFileUpload = async (e) => {
                     </div>
                   ) : (
                     currentFiles.length > 0 && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                      <div className="moments-file-grid">
                         {sortedFiles.map((file, idx) => {
                           const isSelected = selectedFileIds.includes(file.id);
 
                           return (
                             <motion.div
                               key={file.id}
-                              animate={{ y: [0, -4, 0] }}
-                              transition={{
-                                repeat: Infinity,
-                                duration: 4 + (idx % 3),
-                                ease: "easeInOut",
-                              }}
+                              initial={{ opacity: 0, y: reducedMotion ? 0 : 5 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: reducedMotion ? 0 : .2, delay: reducedMotion ? 0 : Math.min(idx,4) * .04 }}
                               onClick={isAdmin ? () => toggleFileSelection(file.id) : undefined}
-                              className={`relative p-4 rounded-2xl bg-gradient-to-b from-white/[0.03] to-transparent border ${
+                              onKeyDown={isAdmin && deleteMode ? event => {
+                                if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                                  event.preventDefault(); toggleFileSelection(file.id);
+                                }
+                              } : undefined}
+                              tabIndex={isAdmin && deleteMode ? 0 : undefined}
+                              role={isAdmin && deleteMode ? "group" : undefined}
+                              aria-label={isAdmin && deleteMode ? `${file.name}${isSelected ? ", selected" : ", not selected"}` : undefined}
+                              className={`moments-file relative group ${
                                 isSelected
                                   ? "border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.3)] bg-indigo-500/[0.03]"
                                   : deleteMode
                                   ? "border-red-500/30 hover:border-red-500"
                                   : "border-white/10 hover:border-indigo-500/30"
-                              } transition-all duration-300 cursor-pointer group`}
+                              }`}
                             >
                               <div className="absolute top-3 left-3 z-10">
                                 {isSelected ? (
@@ -769,6 +763,7 @@ const handleFileUpload = async (e) => {
                                   alt={file.name}
                                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                   loading="lazy"
+                                  decoding="async"
                                 />
 
                                 <div className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 backdrop-blur-md text-indigo-300 border border-white/5">
@@ -861,6 +856,7 @@ const handleFileUpload = async (e) => {
           )}
         </AnimatePresence>
       </main>
+      </div>
 
       {/* ⚠️ Confirm delete modal */}
       <AnimatePresence>
@@ -911,5 +907,6 @@ const handleFileUpload = async (e) => {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

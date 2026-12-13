@@ -4,6 +4,7 @@ import { MotionConfig, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Orbit, RotateCcw, Sparkles } from "lucide-react";
 import { memoryArchive } from "../data/memoryArchive";
 import ParallelAlignment from "../components/ParallelAlignment";
+import ParallelMotionCanvas from "../components/ParallelMotionCanvas";
 import GlobalMusicPlayer2 from "../musicplayer/GlobalMusicPlayer2";
 import "./ParallelUniverse.css";
 
@@ -11,9 +12,9 @@ const MultiverseCanvas = lazy(() => import("../components/MultiverseCanvas"));
 const EventPortal = lazy(() => import("../components/EventPortal"));
 
 const worlds = [
-  { id: "canon", image: "canon.webp", color: "#ffc680" },
-  { id: "utopian", image: "radiant.webp", color: "#82e6e3" },
-  { id: "dystopian", image: "fractured.webp", color: "#dc9afa" },
+  { id: "canon", image: "canon-alpha.webp", color: "#ffc680" },
+  { id: "utopian", image: "radiant-alpha.webp", color: "#82e6e3" },
+  { id: "dystopian", image: "fractured-alpha.webp", color: "#dc9afa" },
 ];
 
 class ObservatoryBoundary extends Component {
@@ -118,7 +119,8 @@ export default function ParallelUniverse() {
                 return <button key={id} type="button" className={`parallel-world parallel-world-${id}`} style={{"--parallel-tint":color,"--parallel-index":index}} onClick={()=>setSelectedId(id)}>
                   <span className="parallel-world-art" aria-hidden="true">
                     <i/>
-                    <img src={`/moniverse/parallel/${image}`} width="640" height="560" decoding="async" alt=""/>
+                    <img src={`/moniverse/parallel/${image}`} width="640" height="520" decoding="async" alt=""/>
+                    {!reducedMotion&&<ParallelMotionCanvas type="galaxy" index={index} className="parallel-galaxy-dust"/>}
                   </span>
                   <span className="parallel-world-caption">
                     <strong>{timeline.title}</strong>

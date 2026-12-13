@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const textureUrl = "/moniverse/earth-surface.webp";
+const textureUrl = "/moniverse/earth-celestial.avif";
 const tilt = -0.26;
 const rotateTime = 38_000;
 
@@ -23,7 +23,7 @@ function getProjection(size) {
         pixel: (y * size + x) * 4,
         u: Math.atan2(tx, z) / (2 * Math.PI) + .5,
         v: .5 - Math.asin(Math.min(1, Math.max(-1, ty))) / Math.PI,
-        light: .29 + .82 * Math.max(0, -.51 * a + .47 * b + .71 * z),
+        light: .23 + .94 * Math.max(0, -.48 * a + .44 * b + .76 * z),
         alpha: Math.round(255 * Math.min(1, (1 - r) * size / 2)),
       });
     }
@@ -33,12 +33,13 @@ function getProjection(size) {
 
 export default function SpinningEarth({ paused }) {
   const canvasRef = useRef(null);
-  const angleRef = useRef(.16);
+  const angleRef = useRef(.858);
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas.getContext("2d");
     if (!context) return;
-    const size = canvas.width;
+    const size = canvas.clientWidth > 400 ? 560 : canvas.clientWidth > 250 ? 440 : 320;
+    canvas.width = canvas.height = size;
     const frame = context.createImageData(size, size);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const img = new Image();
@@ -47,12 +48,16 @@ export default function SpinningEarth({ paused }) {
     function draw() {
       const { data, width, height } = texture;
       for (const { pixel, u, v, light, alpha } of points) {
-        const sx = Math.floor(((u + angleRef.current) % 1) * width);
+        const texX = ((u + angleRef.current) % 1) * width;
+        const x = Math.floor(texX);
+        const blend = texX - x;
         const sy = Math.min(height - 1, Math.floor(v * height));
-        const sample = (sy * width + sx) * 4;
-        frame.data[pixel] = data[sample] * light;
-        frame.data[pixel + 1] = data[sample + 1] * light * .97;
-        frame.data[pixel + 2] = data[sample + 2] * (light * .99 + .045);
+        const row = sy * width;
+        const sample = (row + x) * 4;
+        const adjacent = (row + (x === width - 1 ? 0 : x + 1)) * 4;
+        frame.data[pixel] = (data[sample] + (data[adjacent] - data[sample]) * blend) * light;
+        frame.data[pixel + 1] = (data[sample + 1] + (data[adjacent + 1] - data[sample + 1]) * blend) * light * .98;
+        frame.data[pixel + 2] = (data[sample + 2] + (data[adjacent + 2] - data[sample + 2]) * blend) * (light + .018);
         frame.data[pixel + 3] = alpha;
       }
       context.putImageData(frame, 0, 0);
@@ -89,6 +94,10 @@ export default function SpinningEarth({ paused }) {
       draw();
       syncPlayback();
     };
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = "/moniverse/earth-surface.webp";
+    };
     img.src = textureUrl;
     motion.addEventListener("change", syncPlayback);
     document.addEventListener("visibilitychange", syncPlayback);
@@ -96,6 +105,7 @@ export default function SpinningEarth({ paused }) {
       closed = true;
       cancelAnimationFrame(raf);
       img.onload = null;
+      img.onerror = null;
       motion.removeEventListener("change", syncPlayback);
       document.removeEventListener("visibilitychange", syncPlayback);
     };

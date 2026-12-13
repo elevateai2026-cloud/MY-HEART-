@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Navigate,useNavigate } from "react-router-dom";
-import { Eye,EyeOff,Pause,Play,Shield,Sparkle } from "lucide-react";
+import { ArrowRight,Eye,EyeOff,LockKeyhole,Pause,Play,Shield,Sparkle,UserRound } from "lucide-react";
+import CelestialCardDecoration,{ CelestialCompass } from "../components/CelestialCardDecoration";
 import SpinningEarth from "../components/SpinningEarth";
 import { accessApi } from "../lib/api";
 import "./MoniverseChapters.css";
+import "./CelestialSignIn.css";
 
 export default function YearLogin(){
   const navigate=useNavigate();
@@ -44,14 +46,16 @@ export default function YearLogin(){
         <p>Birthdays, love notes, and everything in between.</p>
       </section>
       <section className="moni-login-card" aria-labelledby="moni-login-heading">
+        <CelestialCardDecoration />
+        <CelestialCompass />
         <p className="moni-eyebrow">Private universe</p>
         <h2 id="moni-login-heading">{admin?"Admin sign-in":"Welcome to MoniVerse"}</h2>
         <p className="moni-login-subtitle">{admin?"Sign in to manage this universe.":"Sign in to find your occasions."}</p>
         <form onSubmit={submit}>
-          <label>Username<input name="username" required readOnly={admin} disabled={busy} maxLength={40} autoComplete="username" value={admin?"admin":username} onChange={e=>setUsername(e.target.value)}/></label>
-          <label>Password<span className="moni-password-field"><input required name="password" disabled={busy} autoComplete="current-password" type={show?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" aria-label={show?"Hide password":"Show password"} onClick={()=>setShow(p=>!p)}>{show?<EyeOff/>:<Eye/>}</button></span></label>
+          <label>Username<span className="moni-engraved-field"><UserRound aria-hidden="true"/><input name="username" required readOnly={admin} disabled={busy} maxLength={40} autoComplete="username" value={admin?"admin":username} onChange={e=>setUsername(e.target.value)}/></span></label>
+          <label>Password<span className="moni-engraved-field moni-password-field"><LockKeyhole aria-hidden="true"/><input required name="password" disabled={busy} autoComplete="current-password" type={show?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" aria-label={show?"Hide password":"Show password"} onClick={()=>setShow(p=>!p)}>{show?<EyeOff/>:<Eye/>}</button></span></label>
           {error&&<p role="alert" className="moni-login-error">{error}</p>}
-          <button className="moni-enter" disabled={busy} type="submit">{busy?"Signing in…":"Enter MoniVerse"}</button>
+          <button className="moni-enter" disabled={busy} type="submit">{busy?"Signing in…":"Enter MoniVerse"}{!busy&&<ArrowRight aria-hidden="true"/>}</button>
         </form>
         <button type="button" disabled={busy} className="moni-admin-link" onClick={()=>{setAdmin(v=>!v);setPassword("");setError("");}}><Shield aria-hidden="true"/>{admin?"Back to member sign-in":"Admin sign-in"}</button>
         <p className="moni-invite-note">By invitation only</p>

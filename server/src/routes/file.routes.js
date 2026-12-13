@@ -3,7 +3,7 @@ import multer from "multer";
 import { Readable } from "stream";
 import { FileEntry } from "../models/FileEntry.js";
 import { Folder } from "../models/Folder.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireAdmin, requireWorld } from "../middleware/auth.js";
 import cloudinary from "../config/cloudinary.js";
 
 import { usingSupabase } from "../supabase/config.js";
@@ -51,7 +51,7 @@ function uploadToCloudinary(buffer, folder, mimetype) {
 router.use(requireAuth);
 
 // GET /api/files/:folderId — list files in a folder
-router.get("/:folderId", async (req, res) => {
+router.get("/:folderId", requireWorld("moments"), async (req, res) => {
   try {
     const folder = await Folder.findOne({
       _id: req.params.folderId,
@@ -61,7 +61,7 @@ router.get("/:folderId", async (req, res) => {
 
     const files = await FileEntry.find({ folderId: folder._id }).sort({ createdAt: -1 });
 
-    const urls=await displayUrls(files.map(f=>f.url));
+    const urls=await displayUrls(files.map(f=>f.url), req.identity.role);
     res.json(
       files.map((f,i) => ({
         id: f._id,
@@ -78,7 +78,7 @@ router.get("/:folderId", async (req, res) => {
 });
 
 // POST /api/files/:folderId — upload multiple files to Cloudinary
-router.post("/:folderId", parseUpload, async (req, res) => {
+router.post("/:folderId", requireWorld("moments"), parseUpload, async (req, res) => {
   try {
     const folder = await Folder.findOne({
       _id: req.params.folderId,
@@ -122,7 +122,7 @@ router.post("/:folderId", parseUpload, async (req, res) => {
       })
     );
 
-    const urls=await displayUrls(uploadedFiles.map(f=>f.url));
+    const urls=await displayUrls(uploadedFiles.map(f=>f.url), req.identity.role);
     return res.json(uploadedFiles.map((f,i)=>({...f,url:urls[i]})));
   } catch (err) {
     console.error(err);
@@ -130,7 +130,7 @@ router.post("/:folderId", parseUpload, async (req, res) => {
   }
 });
 // DELETE /api/files/bulk/:folderId — bulk delete (before /:fileEntryId)
-router.delete("/bulk/:folderId", async (req, res) => {
+router.delete("/bulk/:folderId", requireAdmin, async (req, res) => {
   try {
     const { fileIds } = req.body;
     if (!Array.isArray(fileIds) || fileIds.length === 0) {
@@ -165,7 +165,7 @@ router.delete("/bulk/:folderId", async (req, res) => {
 });
 
 // PATCH /api/files/:fileEntryId — rename file
-router.patch("/:fileEntryId", async (req, res) => {
+router.patch("/:fileEntryId", requireAdmin, async (req, res) => {
   try {
     const { name } = req.body;
 
@@ -209,7 +209,7 @@ router.patch("/:fileEntryId", async (req, res) => {
 
 
 // DELETE /api/files/:fileEntryId — delete single file (after /bulk)
-router.delete("/:fileEntryId", async (req, res) => {
+router.delete("/:fileEntryId", requireAdmin, async (req, res) => {
   try {
     const fileEntry = await FileEntry.findById(req.params.fileEntryId).populate("folderId");
     if (!fileEntry || fileEntry.folderId?.yearId !== req.yearId) {

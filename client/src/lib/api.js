@@ -67,7 +67,7 @@ export const filesApi = {
         uploaded.push(...batch);
       } catch (error) {
         if (uploaded.length) {
-          throw new Error(`${uploaded.length} files uploaded before an error. Refresh the folder before retrying the remaining files. ${error.message}`);
+          throw new Error(`${uploaded.length} files uploaded before an error. Refresh the folder before retrying the remaining files. ${error.message}`, {cause:error});
         }
         throw error;
       }
@@ -156,4 +156,23 @@ export const futurePlansApi = {
       xhr.send(form);
     });
   },
+};
+
+export const accessApi = {
+  options: async (signal) => {
+    const r=await fetch(`${BASE_URL}/api/auth/options`,{signal,cache:"no-store"});
+    return r.ok?r.json():{rolesEnabled:false};
+  },
+  verify: async (signal) => {
+    const r=await fetch(`${BASE_URL}/api/auth/verify`,{headers:{Authorization:`Bearer ${getToken()}`},signal,cache:"no-store"});
+    if(r.status===401||r.status===403)return null;
+    if(!r.ok)throw new Error("Could not verify your access");
+    return r.json();
+  },
+};
+
+export const usersApi = {
+  list: (signal)=>request("/api/admin/users",{signal}),
+  create: (body)=>request("/api/admin/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),
+  update: (id,body)=>request(`/api/admin/users/${encodeURIComponent(id)}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),
 };

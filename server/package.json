@@ -9,7 +9,8 @@
     "start": "node src/index.js",
     "seed": "node src/seed.js",
     "seed:future": "node src/seedFuturePlans.js",
-    "supabase:prepare": "node src/supabase/prepare.js"
+    "supabase:prepare": "node src/supabase/prepare.js",
+    "admin:hash": "node src/access/hash-admin.js"
   },
   "keywords": [],
   "author": "",

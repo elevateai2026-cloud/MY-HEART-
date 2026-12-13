@@ -6,17 +6,20 @@ import {
   Mail,
   Image,
   Sparkles,
+  Sparkle,
   Map,
   Star,
   Heart,
   Rocket,
 } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
+import { useMoniAccess } from "../lib/moni-access";
 import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
 
 export default function UniverseHome() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const access=useMoniAccess();
 
   const worlds = [
     {
@@ -68,7 +71,7 @@ export default function UniverseHome() {
       icon: Image,
       planet: "from-cyan-400 via-indigo-500 to-purple-600",
     },
-  ];
+  ].filter(world=>access.role==="admin"||access.worlds.includes(world.path));
 
   const stars = [
     { top: "12%", left: "15%", size: 2, delay: 0.2 },
@@ -127,6 +130,12 @@ export default function UniverseHome() {
           MoniVerse Navigation
         </div>
 
+        {access.role==="admin"&&access.rolesEnabled && (
+          <button type="button" onClick={()=>navigate(`/year/${slug}/users`)}
+            className="fixed right-[8.15rem] top-4 z-[999] inline-flex min-h-9 items-center gap-2.5 rounded-full border border-[#dfa963] bg-[#160d19]/70 px-4 py-1.5 text-sm text-[#ffda9b] backdrop-blur-xl transition hover:bg-[#332017] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffcc84]">
+            <Sparkle className="size-4" aria-hidden="true"/> Users
+          </button>
+        )}
         <LogoutButton />
       </header>
 
@@ -150,7 +159,7 @@ export default function UniverseHome() {
             A World
           </span>
           <span className="relative mt-1 text-[8px] tracking-[0.18em] text-orange-200/55">
-            tap a planet
+            {worlds.length?"tap a planet":"No worlds enabled"}
           </span>
         </motion.div>
 

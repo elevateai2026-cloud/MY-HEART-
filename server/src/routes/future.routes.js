@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import FuturePlan from "../models/FuturePlan.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireAdmin, requireWorld } from "../middleware/auth.js";
 import cloudinary from "../config/cloudinary.js";
 
 import { usingSupabase } from "../supabase/config.js";
@@ -140,7 +140,7 @@ async function uploadMissionMedia(files, planId) {
   };
 }
 
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {
     const {
       title,
@@ -212,13 +212,13 @@ router.post("/", requireAuth, async (req, res) => {
   }
 });
 
-router.get("/", requireAuth, async (req, res) => {
+router.get("/", requireAuth, requireWorld("future-plans"), async (req, res) => {
   try {
     const plans = await FuturePlan.find(scope(req)).sort({ date: 1 });
 
     res.json({
       success: true,
-      plans: await displayPlans(plans),
+      plans: await displayPlans(plans, req.identity.role),
     });
   } catch (error) {
     res.status(500).json({
@@ -231,6 +231,7 @@ router.get("/", requireAuth, async (req, res) => {
 router.post(
   "/:id/media",
   requireAuth,
+  requireAdmin,
   missionMediaUpload,
   async (req, res) => {
     const photoFiles = req.files?.photos || [];
@@ -327,7 +328,7 @@ router.post(
   }
 );
 
-router.patch("/:id", requireAuth, async (req, res) => {
+router.patch("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { completed, review } = req.body;
 

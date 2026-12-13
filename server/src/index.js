@@ -8,11 +8,13 @@ import { connectDB } from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import folderRoutes from "./routes/folder.routes.js";
 import fileRoutes from "./routes/file.routes.js";
+import usersRoutes from "./routes/users.routes.js";
 import futureRoutes from "./routes/future.routes.js";
 
 dotenv.config();
 
 const app = express();
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
 
 app.use(
   cors({
@@ -37,6 +39,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin/users", usersRoutes);
 app.use("/api/folders", folderRoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/future-plans", futureRoutes);

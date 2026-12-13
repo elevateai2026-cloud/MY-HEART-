@@ -2,7 +2,7 @@
 import express from "express";
 import { Folder } from "../models/Folder.js";
 import { FileEntry } from "../models/FileEntry.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireAdmin, requireWorld } from "../middleware/auth.js";
 import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.js";
 import { usingSupabase } from "../supabase/config.js";
@@ -29,7 +29,7 @@ async function getAllNestedFolderIds(folderId) {
 router.use(requireAuth);
 
 /// GET /api/folders — list all folders for this year
-router.get("/", async (req, res) => {
+router.get("/", requireWorld("moments"), async (req, res) => {
   try {
     const folders = await Folder.find({
       yearId: req.yearId,
@@ -60,7 +60,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireAdmin, async (req, res) => {
   try {
     console.log("POST /api/folders body:", req.body);
     console.log("Authenticated yearId:", req.yearId);
@@ -122,7 +122,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.patch("/:id", async (req, res) => {
+router.patch("/:id", requireAdmin, async (req, res) => {
   try {
     const { name, color, glow } = req.body;
     
@@ -173,7 +173,7 @@ const folder = await Folder.findOneAndUpdate(
   }
 });
 /// DELETE /api/folders/:id — delete folder and all its files from Cloudinary
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const folder = await Folder.findOne({ _id: req.params.id, yearId: req.yearId });
     if (!folder) return res.status(404).json({ error: "Folder not found" });

@@ -17,6 +17,7 @@ import {
   Star,
 } from "lucide-react";
 
+import { useMoniAccess } from "../lib/moni-access";
 import { futurePlansApi } from "../lib/api";
 import MissionMedia from "../components/MissionMedia";
 import GlobalMusicPlayer8 from "../musicplayer/GlobalMusicPlayer8";
@@ -24,6 +25,7 @@ import GlobalMusicPlayer8 from "../musicplayer/GlobalMusicPlayer8";
 export default function FutureOrbit() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const isAdmin=useMoniAccess().role==="admin";
 
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -219,6 +221,7 @@ export default function FutureOrbit() {
           </button>
 
           <div className="flex items-center gap-2">
+{isAdmin && (
             <button
               type="button"
               onClick={() => {
@@ -230,6 +233,7 @@ export default function FutureOrbit() {
               <Plus className="h-4 w-4" />
               Add Orbit
             </button>
+)}
 
             <div className="flex items-center gap-2 rounded-full border border-pink-300/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.24em] text-pink-100/75 backdrop-blur-xl">
               <Heart className="h-3.5 w-3.5 text-pink-200" />
@@ -340,9 +344,10 @@ export default function FutureOrbit() {
                 const isPast = new Date(plan.date) < today;
                 const isNext = nextPlan?._id === plan._id;
                 const canInteract = canInteractWithPlan(plan.date);
+                const canEdit = isAdmin && canInteract;
                 const hasReview = Boolean(plan.review?.trim());
                 const isReviewEditing =
-                  canInteract && (!hasReview || editingReviewId === plan._id);
+                  canEdit && (!hasReview || editingReviewId === plan._id);
 
                 return (
                   <motion.article
@@ -451,7 +456,7 @@ export default function FutureOrbit() {
                                 review: plan.review,
                               })
                             }
-                            disabled={savingId === plan._id || !canInteract}
+                            disabled={savingId === plan._id || !canEdit}
                             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
                               !canInteract
                                 ? "cursor-not-allowed border-white/5 bg-white/[0.025] text-white/30"
@@ -483,7 +488,7 @@ export default function FutureOrbit() {
                               Mission Review
                             </label>
 
-                            {canInteract && hasReview && (
+                            {canEdit && hasReview && (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -548,7 +553,7 @@ export default function FutureOrbit() {
 
                         <MissionMedia
                           plan={plan}
-                          canInteract={canInteract}
+                          canInteract={canEdit}
                           onUploaded={(updatedPlan) =>
                             setPlans((previousPlans) =>
                               previousPlans.map((previousPlan) =>
@@ -568,7 +573,7 @@ export default function FutureOrbit() {
           </div>
         )}
 
-        {showCreateModal && (
+        {isAdmin && showCreateModal && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
             onMouseDown={(event) => {

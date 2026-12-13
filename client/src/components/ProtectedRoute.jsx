@@ -1,11 +1,47 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
+import { accessApi } from "../lib/api";
+import { worldNames } from "../lib/moni-access";
 
+const worldSet=new Set(worldNames.map(([id])=>id));
 export default function ProtectedRoute() {
-  const token = localStorage.getItem("moniverseToken");
-
-  if (!token) {
-    return <Navigate to="/" replace />;
+  const {pathname}=useLocation();
+  const {slug}=useParams();
+  const token=localStorage.getItem("moniverseToken");
+  const [result,setResult]=useState(null);
+  useEffect(()=>{
+    if(!token)return;
+    const controller=new AbortController();
+    async function refresh(){
+      try{
+        const data=await accessApi.verify(controller.signal);
+        if(controller.signal.aborted)return;
+        if(!data){
+          localStorage.removeItem("moniverseToken");
+          localStorage.removeItem("moniverseYearSlug");
+        }
+        setResult({pathname,token,data});
+      }catch{
+        if(!controller.signal.aborted)setResult({pathname,token,error:true});
+      }
+    }
+    refresh();
+    const timer=setInterval(refresh,30000);
+    window.addEventListener("focus",refresh);
+    return ()=>{controller.abort();clearInterval(timer);window.removeEventListener("focus",refresh);};
+  },[token,pathname]);
+  if(!token)return <Navigate to="/" replace/>;
+  if(result?.pathname!==pathname||result?.token!==token)return <main className="grid min-h-screen place-items-center bg-[#100719] text-[#ead1f6]" aria-busy="true">Checking your access…</main>;
+  if(result.error)return <main className="grid min-h-screen place-items-center bg-[#100719] text-[#ead1f6]"><button onClick={()=>window.location.reload()}>Could not verify access. Try again</button></main>;
+  const identity=result.data;
+  if(!identity?.valid)return <Navigate to="/" replace/>;
+  const base=`/year/${encodeURIComponent(identity.yearSlug)}/home`;
+  if(identity.yearSlug!==slug)return <Navigate to={base} replace/>;
+  const page=pathname.replace(/\/+$/,"").split("/").at(-1).toLowerCase();
+  if(page==="users" && (identity.role!=="admin"||!identity.rolesEnabled))return <Navigate to={base} replace/>;
+  if(identity.role==="member"){
+    const required=page==="final"?"quiz":page;
+    if(page==="landing"||worldSet.has(required)&&!identity.worlds.includes(required))return <Navigate to={base} replace/>;
   }
-
-  return <Outlet />;
+  return <Outlet context={identity}/>;
 }

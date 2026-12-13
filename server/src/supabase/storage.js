@@ -47,13 +47,13 @@ export async function removeOriginal(id) {
   if(!id?.startsWith("sb:")) throw new Error("No verified Supabase media reference");
   await (await request("DELETE","/object/"+currentBucket(),JSON.stringify({prefixes:[key(id)]}),"application/json")).json();
 }
-export async function displayUrls(values) {
+export async function displayUrls(values, role="admin") {
   if(!usingSupabase())return values;
   const paths=[...new Set(values.flatMap(value=>value?.startsWith("supabase://")?[key(value)]:[]))];
   const urls=new Map();
   for(let i=0;i<paths.length;i+=100){
     const batch=paths.slice(i,i+100);
-    const result=await (await request("POST","/object/sign/"+currentBucket(),JSON.stringify({paths:batch,expiresIn:21600}),"application/json")).json();
+    const result=await (await request("POST","/object/sign/"+currentBucket(),JSON.stringify({paths:batch,expiresIn:role==="member"?300:21600}),"application/json")).json();
     for(const item of result){
       if(item.error || !item.signedURL?.startsWith("/object/sign/"))throw new Error("Could not sign Moni media");
       urls.set(item.path,root()+"/storage/v1"+item.signedURL);
@@ -62,9 +62,9 @@ export async function displayUrls(values) {
   }
   return values.map(v=>v?.startsWith("supabase://")?urls.get(key(v)):v);
 }
-export async function displayPlans(documents) {
+export async function displayPlans(documents,role="admin") {
   if(!usingSupabase())return documents;
-  const urls=await displayUrls(documents.flatMap(p=>[p.image,...(p.photos??[]).map(f=>f.url),...(p.video?[p.video.url]:[])]));
+  const urls=await displayUrls(documents.flatMap(p=>[p.image,...(p.photos??[]).map(f=>f.url),...(p.video?[p.video.url]:[])]),role);
   let i=0;
   return documents.map(p=>({...p,image:urls[i++],photos:(p.photos??[]).map(f=>({...f,url:urls[i++]})),video:p.video?{...p.video,url:urls[i++]}:null}));
 }

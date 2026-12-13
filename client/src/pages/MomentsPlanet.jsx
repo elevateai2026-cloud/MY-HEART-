@@ -5,6 +5,7 @@ import {
   Plus, Upload, Trash2, ArrowLeft, Image, Sparkles, Edit2, CheckSquare, Square, X,
   RefreshCw, Loader2,Download,
 } from "lucide-react";
+import { useMoniAccess } from "../lib/moni-access";
 import { foldersApi, filesApi } from "../lib/api";
 import GlobalMusicPlayer3 from "../musicplayer/GlobalMusicPlayer3";
 
@@ -25,6 +26,8 @@ function nextColor() {
 }
 
 export default function MomentsPlanet() {
+  const access=useMoniAccess();
+  const isAdmin=access.role==="admin";
   // ── Core state ────────────────────────────────────────────
   const [folders, setFolders]               = useState([]);
   const [folderStack, setFolderStack] = useState([]);
@@ -440,12 +443,14 @@ const handleFileUpload = async (e) => {
   </option>
 </select>
 
+{isAdmin && (
             <button
               onClick={createFolder}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-200 text-sm font-medium transition-all hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]"
             >
               <Plus size={16} /> Create Planet
             </button>
+)}
 
             <button
               onClick={triggerUpload}
@@ -461,6 +466,7 @@ const handleFileUpload = async (e) => {
                 : <><Upload size={16} /> Inject Crystal</>}
             </button>
 
+{isAdmin && (<>
             <div className="h-6 w-px bg-white/10 hidden sm:block mx-1" />
 
             <button
@@ -473,6 +479,7 @@ const handleFileUpload = async (e) => {
             >
               <Trash2 size={16} />
             </button>
+</>)}
           </div>
         </div>
       </header>
@@ -563,6 +570,7 @@ const handleFileUpload = async (e) => {
                         </div>
                       </div>
 
+{isAdmin && (
                       <div className="mt-5 pt-4 border-t border-white/5 flex justify-between items-center relative z-10">
                        <button
   onClick={(e) => {
@@ -582,7 +590,7 @@ const handleFileUpload = async (e) => {
                         >
                           <Edit2 size={12} /> Rename
                         </button>
-                        {deleteMode && (
+                        {isAdmin && deleteMode && (
                           <button
                             onClick={(e) => triggerFolderDelete(e, folder.id, folder.name)}
                             className="text-xs px-2 py-1 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30 border border-red-500/30 transition-all"
@@ -591,6 +599,7 @@ const handleFileUpload = async (e) => {
                           </button>
                         )}
                       </div>
+)}
                     </motion.div>
                   ))}
                 </div>
@@ -731,7 +740,7 @@ const handleFileUpload = async (e) => {
                                 duration: 4 + (idx % 3),
                                 ease: "easeInOut",
                               }}
-                              onClick={() => toggleFileSelection(file.id)}
+                              onClick={isAdmin ? () => toggleFileSelection(file.id) : undefined}
                               className={`relative p-4 rounded-2xl bg-gradient-to-b from-white/[0.03] to-transparent border ${
                                 isSelected
                                   ? "border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.3)] bg-indigo-500/[0.03]"
@@ -810,6 +819,7 @@ const handleFileUpload = async (e) => {
 >
   <Download size={10} />
 </button>
+{isAdmin && (
                                     <button
                                       onClick={(e) =>
                                         renameFile(e, file.id)
@@ -824,8 +834,9 @@ const handleFileUpload = async (e) => {
                                     >
                                       <Edit2 size={10} />
                                     </button>
+)}
 
-                                    {deleteMode && (
+                                    {isAdmin && deleteMode && (
                                       <button
                                         onClick={(e) =>
                                           deleteSingleFile(e, file.id)

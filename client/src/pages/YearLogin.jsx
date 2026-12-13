@@ -11,11 +11,20 @@ import {
   Heart,
   Moon,
 } from "lucide-react";
+import { accessApi } from "../lib/api";
 import GlobalMusicPlayer from "../musicplayer/GlobalMusicPlayer";
 
 export default function YearLogin() {
   const navigate = useNavigate();
 
+  const [roleOptions,setRoleOptions]=useState(false);
+  const [mode,setMode]=useState("admin");
+  const [username,setUsername]=useState("");
+  useEffect(()=>{
+    const c=new AbortController();
+    accessApi.options(c.signal).then(x=>setRoleOptions(x.rolesEnabled)).catch(()=>{});
+    return ()=>c.abort();
+  },[]);
   const [birthdayId, setBirthdayId] = useState("");
   const [secretCode, setSecretCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,7 +34,7 @@ export default function YearLogin() {
  const handleSubmit = async (e) => {
   e.preventDefault();
 
-  if (!birthdayId.trim() || !secretCode.trim()) {
+  if (!birthdayId.trim() || !secretCode.trim() || (mode==="member"&&!username.trim())) {
     setError("Both stars are needed to open MoniVerse.");
     return;
   }
@@ -35,7 +44,7 @@ export default function YearLogin() {
 
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/api/auth/login`,
+      `${import.meta.env.VITE_API_URL || "http://localhost:4000"}/api/auth/login`,
       {
         method: "POST",
         headers: {
@@ -44,6 +53,7 @@ export default function YearLogin() {
         body: JSON.stringify({
           yearId: birthdayId.trim(),
           password: secretCode,
+          ...(mode==="member"?{username:username.trim()}:{}),
         }),
       }
     );
@@ -71,7 +81,7 @@ export default function YearLogin() {
     localStorage.setItem("moniverseToken", data.token);
     localStorage.setItem("moniverseYearSlug", slug);
 
-    navigate(`/year/${slug}/landing`, {
+    navigate(`/year/${slug}/${data.role==="member"?"home":"landing"}`, {
       replace: true,
     });
   } catch (err) {
@@ -171,7 +181,7 @@ useEffect(() => {
                     Access key
                   </p>
                   <p className="mt-1 text-xs text-white/65">
-                    Only Moni gets this door.
+                    {roleOptions ? "Sign in to your MoniVerse account." : "Only Moni gets this door."}
                   </p>
                 </div>
 
@@ -184,6 +194,9 @@ useEffect(() => {
                 </motion.div>
               </div>
 
+              {roleOptions && <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-black/25 p-1" aria-label="Sign-in type">
+                {["admin","member"].map(role => <button key={role} type="button" aria-pressed={mode===role} disabled={isLoading} className={`rounded-lg px-3 py-2 text-xs ${mode===role?"bg-fuchsia-300/20 text-white":"text-white/55"}`} onClick={()=>{setMode(role);setSecretCode("");setError("");}}>{role==="admin"?"Admin":"Member"}</button>)}
+              </div>}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="mb-1.5 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-white/45">
@@ -204,19 +217,23 @@ useEffect(() => {
                   </p>
                 </div>
 
+                {mode==="member" && <label className="block text-[10px] uppercase tracking-[0.2em] text-white/55">Username
+                  <input autoComplete="username" required maxLength={40} value={username} onChange={e=>setUsername(e.target.value)} disabled={isLoading} className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm normal-case tracking-normal text-white outline-none focus:border-purple-200/40"/>
+                </label>}
                 <div>
                   <label className="mb-1.5 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-white/45">
                     <KeyRound className="h-3 w-3 text-pink-200" />
-                    Secret Code
+                    {mode==="member"?"Password":"Secret Code"}
                   </label>
 
                  <div className="relative">
                    <input
+                      autoComplete="current-password"
                       value={secretCode}
                       onChange={(e) => setSecretCode(e.target.value)}
                       disabled={isLoading}
                       type={showPassword ? "text" : "password"}
-                      placeholder="The secret WORD that only we understand."
+                      placeholder={mode==="member"?"Password supplied by your admin":"Your admin secret code"}
                       className="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 pr-10 text-xs text-white placeholder:text-white/20 outline-none transition-all duration-300 focus:border-pink-200/40 focus:bg-black/50 focus:ring-2 focus:ring-pink-300/10 sm:text-sm"
                      />
 

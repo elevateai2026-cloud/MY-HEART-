@@ -1,133 +1,55 @@
-// src/routes/auth.routes.js
-
 import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { BirthdayYear } from "../models/BirthdayYear.js";
+import { db } from "../supabase/config.js";
+import { accessEnabled, adminStamp, capabilities } from "../access/roles.js";
+import { requireAuth } from "../middleware/auth.js";
 
-const router = express.Router();
+const router=express.Router();
+const attempts=new Map();
+const LIMIT=10, WINDOW=10*60*1000;
+const decoy="$2b$12$3niHbdMZ41OzhjUWOa.IL.G7Yr6r71l9NxX7fTbqPeYVCJAXYjWc2";
 
-router.post("/login", async (req, res) => {
-  const requestStart = Date.now();
-
-  try {
-    const { yearId, password } = req.body;
-
-    console.log("\n========== LOGIN ==========");
-    console.log("yearId:", yearId);
-
-    if (!yearId || !password) {
-      return res.status(400).json({
-        error: "yearId and password are required",
-      });
+router.post("/login",async(req,res)=>{
+  try{
+    const {yearId,password,username}=req.body??{};
+    if(typeof yearId!=="string"||yearId.length>80||!yearId.trim()||typeof password!=="string"||!password||Buffer.byteLength(password)>72||
+      (username!==undefined&&(typeof username!=="string"||username.length>40)))return res.status(400).json({error:"Provide a valid universe ID and password"});
+    const key=req.ip??"unknown";
+    const now=Date.now();
+    for(const [ip,state] of attempts){if(state.until<=now)attempts.delete(ip);}
+    if(!attempts.has(key)) {
+      if(attempts.size>=5000)return res.status(429).json({error:"Try again later"});
+      attempts.set(key,{until:now+WINDOW,count:0});
     }
-
-    // STEP 1 - DB lookup
-    const dbStart = Date.now();
-
-    const year = await BirthdayYear.findOne({
-      yearId: yearId.trim().toLowerCase(),
-      isActive: true,
-    }).lean();
-
-    console.log(
-      `DB lookup: ${Date.now() - dbStart}ms`
-    );
-
-    if (!year) {
-      return res.status(404).json({
-        error: "Universe not found",
-      });
+    const a=attempts.get(key);
+    if(++a.count>LIMIT){res.set("Retry-After",String(Math.ceil((a.until-now)/1000)));return res.status(429).json({error:"Too many sign-in attempts. Try again later."});}
+    const normalized=yearId.trim().toLowerCase();
+    const year=await BirthdayYear.findOne({yearId:normalized,isActive:true}).lean();
+    const memberLogin=typeof username==="string"&&username.trim()!=="";
+    let member=null;
+    const enabled=accessEnabled();
+    if(enabled&&memberLogin&&year){
+      member=(await db().query("SELECT id,password_hash,worlds,suspended,session_version FROM moni_app.member_accounts WHERE year_id=$1 AND username=$2",[year.yearId,username.trim().toLowerCase()])).rows[0];
     }
-
-    // STEP 2 - bcrypt compare
-    const bcryptStart = Date.now();
-
-    const isMatch = await bcrypt.compare(
-      password,
-      year.passwordHash
-    );
-
-    console.log(
-      `bcrypt compare: ${Date.now() - bcryptStart}ms`
-    );
-
-    if (!isMatch) {
-      return res.status(401).json({
-        error: "Invalid secret code",
-      });
-    }
-
-    // STEP 3 - JWT creation
-    const jwtStart = Date.now();
-
-    const token = jwt.sign(
-      {
-        yearId: year.yearId,
-        title: year.title,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "1y",
-      }
-    );
-
-    console.log(
-      `JWT sign: ${Date.now() - jwtStart}ms`
-    );
-
-    // TOTAL
-    console.log(
-      `TOTAL LOGIN TIME: ${Date.now() - requestStart}ms`
-    );
-
-    res.json({
-      token,
-      yearId: year.yearId,
-      yearSlug: year.yearSlug,
-      title: year.title,
-      theme: year.theme,
-    });
-  } catch (err) {
-    console.error("LOGIN ERROR:", err);
-
-    res.status(500).json({
-      error: "Server error",
-    });
-  }
+    const hash=memberLogin?member?.password_hash:(enabled?process.env.MONI_ADMIN_PASSWORD_HASH:year?.passwordHash);
+    const ok=await bcrypt.compare(password,hash||decoy);
+    if(!year||!hash||!ok||(memberLogin&&(!member||member.suspended)))return res.status(401).json({error:"Invalid sign-in or access unavailable"});
+    const identity={yearId:year.yearId,role:memberLogin?"member":"admin",worlds:member?.worlds};
+    const claims={yearId:year.yearId,title:year.title,role:identity.role};
+    if(enabled&&member) Object.assign(claims,{sub:member.id,version:member.session_version});
+    if(enabled&&!member) claims.adminStamp=adminStamp();
+    const token=jwt.sign(claims,process.env.JWT_SECRET,{algorithm:"HS256",expiresIn:enabled?"8h":"1y"});
+    res.json({token,yearId:year.yearId,yearSlug:year.yearSlug,title:year.title,theme:year.theme,...capabilities(identity)});
+  }catch {res.status(500).json({error:"Unable to sign in"});}
 });
-
-// GET /api/auth/verify
-router.get("/verify", (req, res) => {
-  const start = Date.now();
-
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader?.startsWith("Bearer ")) {
-    return res.status(401).json({
-      valid: false,
-    });
-  }
-
-  try {
-    const decoded = jwt.verify(
-      authHeader.split(" ")[1],
-      process.env.JWT_SECRET
-    );
-
-    console.log(
-      `VERIFY TIME: ${Date.now() - start}ms`
-    );
-
-    res.json({
-      valid: true,
-      yearId: decoded.yearId,
-    });
-  } catch {
-    res.status(401).json({
-      valid: false,
-    });
-  }
+router.get("/options",(_req,res)=>res.json({rolesEnabled:accessEnabled()}));
+router.get("/verify", requireAuth, async(req,res)=>{
+  try{
+    const year=await BirthdayYear.findOne({yearId:req.yearId,isActive:true}).lean();
+    if(!year)return res.status(401).json({valid:false});
+    res.json({valid:true,yearId:req.yearId,yearSlug:year.yearSlug,...capabilities(req.identity)});
+  }catch {res.status(503).json({valid:false});}
 });
-
 export default router;

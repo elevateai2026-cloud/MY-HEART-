@@ -1,6 +1,7 @@
 import { db, usingSupabase } from "../supabase/config.js";
 import { checkStorage } from "../supabase/storage.js";
 import mongoose from "mongoose";
+import { initAccounts } from "../access/roles.js";
 
 export async function connectDB() {
   try {
@@ -10,6 +11,7 @@ export async function connectDB() {
         if(r.rowCount!==1) throw new Error("Moni snapshot not imported");
       });
       await checkStorage();
+      await initAccounts();
       console.log("Supabase database and private Storage connected");
       return;
     }

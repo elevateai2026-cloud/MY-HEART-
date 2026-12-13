@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 
+import AdminUsers from "../pages/AdminUsers";
 import ProtectedRoute from "../components/ProtectedRoute";
 
 import { yearLoginRoute } from "./YearLogin/router";
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
     children: [
       landingPageRoute,
       universeHomeRoute,
+      { path:"/year/:slug/users", element:<AdminUsers/> },
       constellationGalleryRoute,
       memoryTimelineRoute,
       birthdayQuestRoute,

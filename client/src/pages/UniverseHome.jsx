@@ -1,6 +1,6 @@
-import { useState } from "react";
+import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Compass,
   Mail,
@@ -11,20 +11,15 @@ import {
   Star,
   Heart,
   Rocket,
-  Pause,
-  Play,
 } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
 import { useMoniAccess } from "../lib/moni-access";
 import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
-import "./UniverseOrbit.css";
 
 export default function UniverseHome() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const access = useMoniAccess();
-  const reduceMotion = useReducedMotion();
-  const [paused, setPaused] = useState(false);
+  const access=useMoniAccess();
 
   const worlds = [
     {
@@ -93,8 +88,12 @@ export default function UniverseHome() {
     { top: "90%", left: "45%", size: 2, delay: 1.1 },
   ];
 
+  const orbitSize = 540;
+  const orbitRadius = orbitSize / 2;
+  const planetRadius = 210;
+
   return (
-    <main className="moni-worlds-page relative overflow-hidden bg-[#04020b] text-white">
+    <main className="relative h-screen w-screen overflow-hidden bg-[#04020b] text-white">
       <GlobalMusicPlayer1 />
 
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#170b33_0%,#080312_48%,#020106_100%)]" />
@@ -115,10 +114,10 @@ export default function UniverseHome() {
             boxShadow:
               star.size > 2 ? "0 0 10px rgba(255,255,255,0.9)" : "none",
           }}
-          animate={reduceMotion ? {opacity: .6} : {opacity: [0.18, 1, 0.18], scale: [1, 1.8, 1]}}
+          animate={{ opacity: [0.18, 1, 0.18], scale: [1, 1.8, 1] }}
           transition={{
             duration: 3 + (index % 4),
-            repeat: reduceMotion ? 0 : Infinity,
+            repeat: Infinity,
             delay: star.delay,
             ease: "easeInOut",
           }}
@@ -131,51 +130,107 @@ export default function UniverseHome() {
           MoniVerse Navigation
         </div>
 
-        <div className="flex items-center gap-2">
-          {access.role === "admin" && access.rolesEnabled && (
-            <button type="button" onClick={() => navigate(`/year/${slug}/users`)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#dfa963] bg-[#160d19]/70 px-2.5 py-1.5 text-xs text-[#ffda9b] backdrop-blur-xl transition hover:bg-[#332017] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffcc84] sm:gap-2 sm:px-4 sm:text-sm">
-              <Sparkle className="size-3.5" aria-hidden="true" /> Users
-            </button>
-          )}
-          <LogoutButton inline />
-        </div>
-      </header>
-
-      <section className="moni-orbit-field relative z-20" aria-label="Worlds in MoniVerse">
-        <div className="moni-orbit-stage" data-paused={paused}>
-          <div className="moni-orbit-ring" aria-hidden="true" />
-          <div className="moni-orbit-center">
-            <Star aria-hidden="true" />
-            <strong>Choose a world</strong>
-            <span>{worlds.length ? "Tap a planet" : "No worlds enabled"}</span>
-          </div>
-          <div className="moni-orbit-track">
-            {worlds.map((world, index) => {
-              const Icon = world.icon;
-              const angle = (-90 + index * 360 / worlds.length) * Math.PI / 180;
-              return (
-                <div key={world.path} className="moni-world-position"
-                  style={{ left: `${50 + 37 * Math.cos(angle)}%`, top: `${50 + 37 * Math.sin(angle)}%` }}>
-                  <div className="moni-world-upright">
-                    <button type="button" className={`moni-orbit-world bg-gradient-to-br ${world.planet}`}
-                      onClick={() => navigate(`/year/${slug}/${world.path}`)} aria-label={world.title}>
-                      <Icon aria-hidden="true" />
-                      <span>{world.title}</span>
-                      <small>{world.subtitle}</small>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        {worlds.length > 0 && (
-          <button type="button" className="moni-orbit-toggle" onClick={() => setPaused(value => !value)}>
-            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-            {paused ? "Resume orbit" : "Pause orbit"}
+        {access.role==="admin"&&access.rolesEnabled && (
+          <button type="button" onClick={()=>navigate(`/year/${slug}/users`)}
+            className="fixed right-[8.15rem] top-4 z-[999] inline-flex min-h-9 items-center gap-2.5 rounded-full border border-[#dfa963] bg-[#160d19]/70 px-4 py-1.5 text-sm text-[#ffda9b] backdrop-blur-xl transition hover:bg-[#332017] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffcc84]">
+            <Sparkle className="size-4" aria-hidden="true"/> Users
           </button>
         )}
+        <LogoutButton />
+      </header>
+
+      <section className="relative z-20 flex h-[78vh] w-full items-center justify-center pt-20">
+        <div className="absolute h-[540px] w-[540px] rounded-full border border-white/5" />
+        <div className="absolute h-[420px] w-[420px] rounded-full border border-pink-300/5" />
+        <div className="absolute h-[300px] w-[300px] rounded-full border border-orange-300/5" />
+
+        <motion.div
+          animate={{ y: [0, -5, 0], scale: [1, 1.025, 1] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute z-40 flex h-40 w-40 flex-col items-center justify-center rounded-full border border-orange-200/25 bg-[#0b0614]/90 text-center shadow-[0_0_70px_rgba(249,115,22,0.32)] backdrop-blur-2xl"
+        >
+          <div className="absolute -inset-6 rounded-full bg-orange-400/20 blur-3xl" />
+          <Star className="relative mb-2 h-6 w-6 text-orange-200" />
+
+          <span className="relative text-[12px] font-medium uppercase tracking-[0.22em] text-orange-100">
+            Choose
+          </span>
+          <span className="relative text-[12px] font-medium uppercase tracking-[0.22em] text-orange-100">
+            A World
+          </span>
+          <span className="relative mt-1 text-[8px] tracking-[0.18em] text-orange-200/55">
+            {worlds.length?"tap a planet":"No worlds enabled"}
+          </span>
+        </motion.div>
+
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 65, repeat: Infinity, ease: "linear" }}
+          className="absolute h-[540px] w-[540px] rounded-full"
+        >
+          <div className="absolute inset-0 rounded-full border border-dashed border-white/8" />
+
+          {worlds.map((world, index) => {
+            const Icon = world.icon;
+            const angle = -90 + (index * 360) / worlds.length;
+
+            const x =
+              orbitRadius + planetRadius * Math.cos((angle * Math.PI) / 180);
+            const y =
+              orbitRadius + planetRadius * Math.sin((angle * Math.PI) / 180);
+
+            return (
+              <div
+                key={world.title}
+                className="absolute"
+                style={{
+                  left: `${x}px`,
+                  top: `${y}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <motion.button
+                  onClick={() => navigate(`/year/${slug}/${world.path}`)}
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="group relative block"
+                >
+                  <motion.div
+                    animate={{ rotate: -360 }}
+                    transition={{
+                      duration: 65,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="relative flex h-32 w-32 flex-col items-center justify-center rounded-full border border-white/10 text-center shadow-[0_0_38px_rgba(255,255,255,0.08)] backdrop-blur-xl sm:h-36 sm:w-36"
+                  >
+                    <div
+                      className={`absolute inset-0 rounded-full bg-gradient-to-br ${world.planet}`}
+                    />
+
+                    <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.28),transparent_18%),radial-gradient(circle_at_70%_80%,rgba(0,0,0,0.35),transparent_38%)]" />
+
+                    <div className="absolute -inset-3 rounded-full bg-orange-300/0 blur-2xl transition group-hover:bg-orange-300/20" />
+
+                    <div className="relative z-10 flex flex-col items-center px-3 opacity-100">
+                      <div className="mb-2 rounded-full border border-white/15 bg-black/20 p-2">
+                        <Icon className="h-5 w-5 text-white" />
+                      </div>
+
+                      <h3 className="text-[13px] font-medium leading-tight text-white">
+                        {world.title}
+                      </h3>
+
+                      <p className="mt-1 text-[9px] font-light leading-tight text-white/70 ">
+                        {world.subtitle}
+                      </p>
+                    </div>
+                  </motion.div>
+                </motion.button>
+              </div>
+            );
+          })}
+        </motion.div>
       </section>
     </main>
   );

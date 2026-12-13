@@ -192,7 +192,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: isActivating ? [1, 0.8, 0] : 1, y: 0 }}
             transition={{ duration: isActivating ? 1.7 : 1.7, ease: [0.16, 1, 0.3, 1], delay: isActivating ? 0 : 0.25 }}
-            className="bg-gradient-to-b from-white via-white to-white/40 bg-clip-text text-[clamp(1.85rem,min(5.2vw,6svh),3.4rem)] font-extralight tracking-tight text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]"
+            className="bg-gradient-to-b from-white via-white to-white/40 bg-clip-text text-3xl font-extralight tracking-tight text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl"
           >
             Welcome back, Moni.
           </motion.h1>
@@ -207,7 +207,7 @@ export default function LandingPage() {
           </motion.p>
         </div>
 
-        <div className="relative my-1 flex size-[clamp(8.5rem,32svh,14rem)] items-center justify-center">
+        <div className="relative my-1 flex h-[210px] w-[210px] items-center justify-center sm:h-[250px] sm:w-[250px] md:h-[285px] md:w-[285px]">
           <div
             className="pointer-events-none absolute inset-0 opacity-50 mix-blend-screen"
             style={{

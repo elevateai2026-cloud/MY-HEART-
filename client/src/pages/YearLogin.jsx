@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate,useNavigate } from "react-router-dom";
 import { Eye,EyeOff,Pause,Play,Shield,Sparkle } from "lucide-react";
+import SpinningEarth from "../components/SpinningEarth";
 import { accessApi } from "../lib/api";
 import "./MoniverseChapters.css";
 
@@ -29,9 +30,11 @@ export default function YearLogin(){
   return <main className="moni-universal">
     <div className="moni-login-cosmos" aria-hidden="true" data-paused={orbitPaused}>
       <div className="moni-login-trajectory">
+        <div className="moni-login-ring" />
+        <SpinningEarth paused={orbitPaused} />
+        <span className="moni-login-planet moni-planet-space"><i /></span>
         <span className="moni-login-planet moni-planet-rose"><i /></span>
-        <span className="moni-login-planet moni-planet-cake"><i /></span>
-        <span className="moni-login-planet moni-planet-moon"><i /></span>
+        <span className="moni-login-planet moni-planet-museum"><i /></span>
       </div>
     </div>
     <header className="moni-universal-brand"><Sparkle aria-hidden="true"/>MONIVERSE</header>

@@ -39,14 +39,11 @@
 /* The clean plate and original illustrated planet sprites are kept separate. */
 .moni-universal{background:radial-gradient(ellipse at 27% 72%,#301529,#100612 64%)}
 .moni-universal-layout{position:relative;z-index:1}
-.moni-login-cosmos{position:absolute;z-index:-1;left:50%;top:50%;width:max(100%,132svh);aspect-ratio:16/9;transform:translate(-50%,-50%);background:url("/moniverse/login-orbit.webp") center/100% 100% no-repeat;pointer-events:none}
+.moni-login-cosmos{position:absolute;z-index:-1;left:50%;top:50%;width:max(100%,132svh);aspect-ratio:16/9;transform:translate(-50%,-50%);background:url("/moniverse/moni-nebula.webp") center/100% 100% no-repeat;pointer-events:none}
 .moni-login-cosmos::after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,transparent 22%,#15071613 50%,#1507168c 79%),linear-gradient(180deg,#10061280,transparent 30%,transparent 84%,#10061269)}
 .moni-login-trajectory{position:absolute;inset:0;transform:rotate(-14deg);transform-origin:27.6% 72%;isolation:isolate}
 .moni-login-planet{position:absolute;left:27.6%;top:72%;width:var(--planet-size);aspect-ratio:1;animation:moni-moon-orbit 32s linear infinite;animation-delay:var(--orbit-phase)}
 .moni-login-planet i{display:block;width:100%;height:100%;border-radius:50%;background:url("/moniverse/login.webp") var(--sprite-x) var(--sprite-y) / var(--sprite-w) var(--sprite-h) no-repeat;box-shadow:0 0 16px #eba9a546;transform:rotate(14deg)}
-.moni-planet-rose{--planet-size:7.9%;--orbit-phase:-13s;--sprite-w:1271.1%;--sprite-h:715%;--sprite-x:6.15%;--sprite-y:52.6%}
-.moni-planet-cake{--planet-size:7.85%;--orbit-phase:-24.5s;--sprite-w:1276.7%;--sprite-h:718.1%;--sprite-x:39.9%;--sprite-y:44.1%}
-.moni-planet-moon{--planet-size:7.35%;--orbit-phase:-1.4s;--sprite-w:1367.3%;--sprite-h:769.8%;--sprite-x:48.4%;--sprite-y:64.2%}
 @property --moni-moon-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes moni-moon-orbit{from{--moni-moon-angle:0deg}to{--moni-moon-angle:360deg}}
 .moni-login-planet{--orbit-rx:18%;--orbit-ry:14%;left:calc(27.6% + var(--orbit-rx) * cos(var(--moni-moon-angle)));top:calc(72% + var(--orbit-ry) * sin(var(--moni-moon-angle)));transform:translate(-50%,-50%)}
@@ -61,6 +58,30 @@
 }
 @media(prefers-reduced-motion:reduce){
   .moni-login-planet{animation:none;--moni-moon-angle:var(--static-angle)}
-  .moni-planet-rose{--static-angle:217deg}.moni-planet-cake{--static-angle:284deg}.moni-planet-moon{--static-angle:4deg}
   .moni-login-orbit-control{display:none}
 }
+
+/* Chapter artwork is unchanged. Keep the textured sky behind the typography. */
+.moni-chapters{background:linear-gradient(180deg,#190b19a8,#160a16df 92%),url("/moniverse/moni-nebula.webp") center 32%/cover no-repeat,#150914}
+.moni-chapters::before{left:-10%;right:-10%;top:13%;height:min(33rem,50svh);border-color:#f7ba8c43;box-shadow:0 0 32px #f28aca17,inset 0 0 26px #c36db617;transform:rotate(-10deg)}
+.moni-chapters::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 53% 12%,#c16c9f24,transparent 55%),radial-gradient(ellipse at 15% 84%,#552b7333,transparent 43%)}
+.moni-chapters-nav{background:#16091888}
+.moni-login-cosmos{background-image:url("/moniverse/moni-nebula.webp")}
+.moni-login-trajectory{transform-origin:27.6% 63%}
+.moni-login-ring{position:absolute;left:27.6%;top:63%;width:38%;height:31%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #ffb77b9f;box-shadow:0 0 12px #ff9c6b35,0 0 0 1rem #ec91c00b}
+.moni-login-ring::after{content:"";position:absolute;inset:-14%;border:1px solid #fdb18135;border-radius:50%}
+.moni-login-earth{position:absolute;left:27.6%;top:63%;width:24%;aspect-ratio:1;z-index:1;transform:translate(-50%,-50%) rotate(14deg);border-radius:50%;background:radial-gradient(circle at 30% 24%,#fab485,#77465a 43%,#29132c 76%);box-shadow:-8px -8px 27px #ffc18f6e,9px 16px 52px #c754a046,0 0 2px 1px #ffe6be8c}
+.moni-login-earth::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 36% 33%,transparent 47%,#b77ba64d 85%,#ffb577b8 100%);box-shadow:inset 0 0 12px #ffb38263}
+.moni-login-earth:has(canvas[data-ready=true]){background:transparent}
+.moni-login-earth canvas{display:block;width:100%;height:100%;border-radius:50%;opacity:0}
+.moni-login-earth canvas[data-ready=true]{opacity:1}
+.moni-login-planet{--orbit-rx:19%;--orbit-ry:15.5%;left:calc(27.6% + var(--orbit-rx) * cos(var(--moni-moon-angle)));top:calc(63% + var(--orbit-ry) * sin(var(--moni-moon-angle)))}
+.moni-login-planet i{background-image:url("/moniverse/themed-moons.webp");box-shadow:-3px -3px 15px #ec77bc41,0 0 2px #f2a9bc}
+.moni-planet-space{--planet-size:7.5%;--orbit-phase:-4s;--static-angle:45deg;--sprite-x:2.1%;--sprite-y:50%;--sprite-w:328%;--sprite-h:109.33%}
+.moni-planet-rose{--planet-size:7.5%;--orbit-phase:-14.66s;--static-angle:165deg;--sprite-x:50%;--sprite-y:50%;--sprite-w:328%;--sprite-h:109.33%}
+.moni-planet-museum{--planet-size:7.5%;--orbit-phase:-25.33s;--static-angle:285deg;--sprite-x:97.9%;--sprite-y:50%;--sprite-w:328%;--sprite-h:109.33%}
+@media(max-width:760px){.moni-chapters{background-position:32% center}.moni-login-cosmos{transform:translate(-9%,0)}}
+
+@keyframes moni-orbit-depth{0%,49.99%{z-index:2}50%,100%{z-index:0}}
+@media(prefers-reduced-motion:no-preference){.moni-login-planet{animation-name:moni-moon-orbit,moni-orbit-depth;animation-timing-function:linear,steps(1,end)}}
+@media(prefers-reduced-motion:reduce){.moni-planet-space,.moni-planet-rose{z-index:2}}

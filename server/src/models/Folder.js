@@ -1,5 +1,6 @@
 // src/models/Folder.js
 import mongoose from "mongoose";
+import { chooseModel } from "../supabase/model.js";
 
 const folderSchema = new mongoose.Schema(
   {
@@ -34,4 +35,4 @@ const folderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export const Folder = mongoose.model("Folder", folderSchema);
+export const Folder = chooseModel(mongoose.model("Folder", folderSchema), "folders");

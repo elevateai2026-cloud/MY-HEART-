@@ -6,11 +6,17 @@ import { Folder } from "../models/Folder.js";
 import { requireAuth } from "../middleware/auth.js";
 import cloudinary from "../config/cloudinary.js";
 
-const router = express.Router();
+import { usingSupabase } from "../supabase/config.js";
+import { displayUrls, saveOriginal, removeOriginal } from "../supabase/storage.js";
 
-const upload = multer({
+const router = express.Router();
+const removeGalleryMedia = id => usingSupabase()
+  ? removeOriginal(id)
+  : cloudinary.uploader.destroy(id,{resource_type:"image"}).catch(()=>{});
+
+const galleryUpload = (maxFiles) => multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 },
+  limits: { fileSize: 20 * 1024 * 1024, files: maxFiles },
   fileFilter: (req, file, cb) => {
     if (["image/jpeg", "image/png","image/jpg","image/webp"].includes(file.mimetype)) {
       cb(null, true);
@@ -19,6 +25,9 @@ const upload = multer({
     }
   },
 });
+const legacyUpload=galleryUpload(100).array("files",100);
+const supabaseUpload=galleryUpload(10).array("files",10);
+const parseUpload=(req,res,next)=>(usingSupabase()?supabaseUpload:legacyUpload)(req,res,next);
 
 // Helper — upload a single buffer to Cloudinary
 function uploadToCloudinary(buffer, folder, mimetype) {
@@ -52,13 +61,14 @@ router.get("/:folderId", async (req, res) => {
 
     const files = await FileEntry.find({ folderId: folder._id }).sort({ createdAt: -1 });
 
+    const urls=await displayUrls(files.map(f=>f.url));
     res.json(
-      files.map((f) => ({
+      files.map((f,i) => ({
         id: f._id,
         name: f.name,
         size: f.size,
         mimeType: f.mimeType,
-        url: f.url, // ✅ direct Cloudinary CDN url
+        url: urls[i],
       }))
     );
   } catch (err) {
@@ -68,7 +78,7 @@ router.get("/:folderId", async (req, res) => {
 });
 
 // POST /api/files/:folderId — upload multiple files to Cloudinary
-router.post("/:folderId", upload.array("files", 100), async (req, res) => {
+router.post("/:folderId", parseUpload, async (req, res) => {
   try {
     const folder = await Folder.findOne({
       _id: req.params.folderId,
@@ -85,7 +95,7 @@ router.post("/:folderId", upload.array("files", 100), async (req, res) => {
 
     const uploadedFiles = await Promise.all(
       req.files.map(async (file) => {
-        const result = await uploadToCloudinary(
+        const result = usingSupabase()? await saveOriginal(file) : await uploadToCloudinary(
           file.buffer,
           folder.name,
           file.mimetype
@@ -98,6 +108,9 @@ router.post("/:folderId", upload.array("files", 100), async (req, res) => {
           url: result.secure_url,
           cloudinaryId: result.public_id,
           folderId: folder._id,
+        }).catch(async error=>{
+          if(usingSupabase()) await removeOriginal(result.public_id).catch(()=>{});
+          throw error;
         });
 
         return {
@@ -109,7 +122,8 @@ router.post("/:folderId", upload.array("files", 100), async (req, res) => {
       })
     );
 
-    return res.json(uploadedFiles);
+    const urls=await displayUrls(uploadedFiles.map(f=>f.url));
+    return res.json(uploadedFiles.map((f,i)=>({...f,url:urls[i]})));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });
@@ -137,7 +151,7 @@ router.delete("/bulk/:folderId", async (req, res) => {
     // Delete from Cloudinary
     await Promise.all(
       files.map((f) =>
-        cloudinary.uploader.destroy(f.cloudinaryId, { resource_type: "image" }).catch(() => {})
+        removeGalleryMedia(f.cloudinaryId)
       )
     );
 
@@ -165,7 +179,7 @@ router.patch("/:fileEntryId", async (req, res) => {
       .findById(req.params.fileEntryId)
       .populate("folderId");
 
-    if (!fileEntry || fileEntry.folderId.yearId !== req.yearId) {
+    if (!fileEntry || fileEntry.folderId?.yearId !== req.yearId) {
       return res.status(404).json({
         error: "File not found",
       });
@@ -175,6 +189,7 @@ router.patch("/:fileEntryId", async (req, res) => {
 
     await fileEntry.save();
 
+    const [url]=await displayUrls([fileEntry.url]);
     res.json({
       success: true,
       file: {
@@ -197,14 +212,12 @@ router.patch("/:fileEntryId", async (req, res) => {
 router.delete("/:fileEntryId", async (req, res) => {
   try {
     const fileEntry = await FileEntry.findById(req.params.fileEntryId).populate("folderId");
-    if (!fileEntry || fileEntry.folderId.yearId !== req.yearId) {
+    if (!fileEntry || fileEntry.folderId?.yearId !== req.yearId) {
       return res.status(404).json({ error: "File not found" });
     }
 
     // Delete from Cloudinary
-    await cloudinary.uploader
-      .destroy(fileEntry.cloudinaryId, { resource_type: "image" })
-      .catch(() => {});
+    await removeGalleryMedia(fileEntry.cloudinaryId);
 
     await fileEntry.deleteOne();
 

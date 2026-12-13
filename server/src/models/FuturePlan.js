@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { chooseModel } from "../supabase/model.js";
 
 const missionMediaSchema = new mongoose.Schema(
   {
@@ -111,6 +112,6 @@ const futurePlanSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const FuturePlan = mongoose.model("FuturePlan", futurePlanSchema);
+const FuturePlan = chooseModel(mongoose.model("FuturePlan", futurePlanSchema), "futureplans");
 
 export default FuturePlan;

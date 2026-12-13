@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { chooseModel } from "../supabase/model.js";
 
 const fileEntrySchema = new mongoose.Schema(
   {
@@ -12,4 +13,4 @@ const fileEntrySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export const FileEntry = mongoose.model("FileEntry", fileEntrySchema);
+export const FileEntry = chooseModel(mongoose.model("FileEntry", fileEntrySchema), "fileentries");

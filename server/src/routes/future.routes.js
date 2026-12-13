@@ -4,7 +4,12 @@ import FuturePlan from "../models/FuturePlan.js";
 import { requireAuth } from "../middleware/auth.js";
 import cloudinary from "../config/cloudinary.js";
 
+import { usingSupabase } from "../supabase/config.js";
+import { displayPlans, saveOriginal, removeOriginal } from "../supabase/storage.js";
+
 const router = express.Router();
+const scope = req => usingSupabase()?{ yearId:req.yearId }:{};
+const output = async plan => (await displayPlans([plan]))[0];
 
 const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 10;
@@ -54,7 +59,11 @@ const missionMediaUpload = multer({
   { name: "video", maxCount: 1 },
 ]);
 
-function uploadToCloudinary(file, planId, resourceType) {
+async function uploadToCloudinary(file, planId, resourceType) {
+  if(usingSupabase()){
+    const r=await saveOriginal(file);
+    return {url:r.secure_url,publicId:r.public_id,originalName:file.originalname,mimeType:file.mimetype,bytes:r.bytes};
+  }
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
@@ -88,6 +97,7 @@ function uploadToCloudinary(file, planId, resourceType) {
 
 async function destroyCloudinaryMedia(media, resourceType) {
   if (!media?.publicId) return;
+  if(usingSupabase()) return removeOriginal(media.publicId);
 
   await cloudinary.uploader.destroy(media.publicId, {
     resource_type: resourceType,
@@ -178,6 +188,7 @@ router.post("/", requireAuth, async (req, res) => {
     }
 
     const plan = await FuturePlan.create({
+      ...scope(req),
       title: title.trim(),
       date: planDate,
       mapUrl: mapUrl.trim(),
@@ -189,7 +200,7 @@ router.post("/", requireAuth, async (req, res) => {
 
     res.status(201).json({
       success: true,
-      plan,
+      plan: await output(plan),
     });
   } catch (error) {
     console.error("Failed to create future plan:", error);
@@ -203,11 +214,11 @@ router.post("/", requireAuth, async (req, res) => {
 
 router.get("/", requireAuth, async (req, res) => {
   try {
-    const plans = await FuturePlan.find().sort({ date: 1 });
+    const plans = await FuturePlan.find(scope(req)).sort({ date: 1 });
 
     res.json({
       success: true,
-      plans,
+      plans: await displayPlans(plans),
     });
   } catch (error) {
     res.status(500).json({
@@ -240,17 +251,17 @@ router.post(
       });
     }
 
-    if (videoFile && videoFile.size > MAX_VIDEO_SIZE) {
+    if (videoFile && videoFile.size > (usingSupabase()?50_000_000:MAX_VIDEO_SIZE)) {
       return res.status(400).json({
         success: false,
-        error: `Video must be ${MAX_VIDEO_SIZE / 1024 / 1024} MB or smaller`,
+        error: `Video must be ${usingSupabase()?50:MAX_VIDEO_SIZE / 1024 / 1024} MB or smaller`,
       });
     }
 
     let newMedia = null;
 
     try {
-      const existingPlan = await FuturePlan.findById(req.params.id);
+      const existingPlan = await FuturePlan.findOne({_id:req.params.id,...scope(req)});
 
       if (!existingPlan) {
         return res.status(404).json({
@@ -283,6 +294,7 @@ router.post(
       existingPlan.photos = newMedia.photos;
       existingPlan.video = newMedia.video;
       await existingPlan.save();
+      newMedia = null; // Stored references now own the new files.
 
       await Promise.allSettled([
         ...oldPhotos.map((photo) => destroyCloudinaryMedia(photo, "image")),
@@ -291,7 +303,7 @@ router.post(
 
       return res.json({
         success: true,
-        plan: existingPlan,
+        plan: await output(existingPlan),
       });
     } catch (error) {
       console.error("Failed to upload mission media:", error);
@@ -319,7 +331,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
   try {
     const { completed, review } = req.body;
 
-    const existingPlan = await FuturePlan.findById(req.params.id);
+    const existingPlan = await FuturePlan.findOne({_id:req.params.id,...scope(req)});
 
     if (!existingPlan) {
       return res.status(404).json({
@@ -351,7 +363,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
 
     res.json({
       success: true,
-      plan: existingPlan,
+      plan: await output(existingPlan),
     });
   } catch (error) {
     res.status(500).json({

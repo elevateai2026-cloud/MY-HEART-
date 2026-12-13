@@ -5,6 +5,8 @@ import { FileEntry } from "../models/FileEntry.js";
 import { requireAuth } from "../middleware/auth.js";
 import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.js";
+import { usingSupabase } from "../supabase/config.js";
+import { removeOriginal } from "../supabase/storage.js";
 
 const router = express.Router();
 
@@ -184,7 +186,7 @@ const files = await FileEntry.find({
 // delete cloudinary images
 await Promise.all(
   files.map((f) =>
-    cloudinary.uploader
+    usingSupabase()?removeOriginal(f.cloudinaryId):cloudinary.uploader
       .destroy(f.cloudinaryId, {
         resource_type: "image",
       })

@@ -22,6 +22,13 @@ app.use(
 );
 
 app.use(express.json());
+app.use("/api", (req,res,next)=>{
+  res.set("Cache-Control","private, no-store");
+  if (process.env.MONI_READ_ONLY === "true" && req.path!=="/auth/login" && !["GET","HEAD","OPTIONS"].includes(req.method)) {
+    return res.status(503).json({error:"Moni is temporarily read-only for migration"});
+  }
+  next();
+});
 
 app.get("/", (req, res) => {
   res.json({

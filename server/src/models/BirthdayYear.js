@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { chooseModel } from "../supabase/model.js";
 
 const birthdayYearSchema = new mongoose.Schema(
   {
@@ -40,4 +41,4 @@ const birthdayYearSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export const BirthdayYear = mongoose.model("BirthdayYear", birthdayYearSchema);
+export const BirthdayYear = chooseModel(mongoose.model("BirthdayYear", birthdayYearSchema), "birthdayyears");

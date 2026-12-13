@@ -55,18 +55,25 @@ export const foldersApi = {
 export const filesApi = {
   list: (folderId) => request(`/api/files/${folderId}`),
 
- // 3. src/lib/api.js — upload now appends all files under the "files" key
-upload: (folderId, files) => {
-  const form = new FormData();
-  // files can be a single File or an array
-  const fileArray = Array.isArray(files) ? files : [files];
-  fileArray.forEach((f) => form.append("files", f));   // ✅ key matches upload.array("files")
-
-  return request(`/api/files/${folderId}`, {
-    method: "POST",
-    body: form,
-  });
-},
+  upload: async (folderId, files) => {
+    const all = Array.isArray(files) ? files : [files];
+    const uploaded = [];
+    // Keep each request small enough for the backend's upload queue.
+    for (let i = 0; i < all.length; i += 10) {
+      const form = new FormData();
+      all.slice(i, i + 10).forEach(file => form.append("files", file));
+      try {
+        const batch = await request(`/api/files/${folderId}`, {method:"POST", body:form});
+        uploaded.push(...batch);
+      } catch (error) {
+        if (uploaded.length) {
+          throw new Error(`${uploaded.length} files uploaded before an error. Refresh the folder before retrying the remaining files. ${error.message}`);
+        }
+        throw error;
+      }
+    }
+    return uploaded;
+  },
 
   rename: (fileId, name) =>
     request(`/api/files/${fileId}`, {

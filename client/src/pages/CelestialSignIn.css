@@ -35,7 +35,6 @@
 .moni-universal .moni-enter svg{width:1.18em;height:1.18em;stroke-width:1.65}
 .moni-universal .moni-admin-link{color:#f1d1d5;margin-top:clamp(.53rem,1.36svh,.95rem)}
 .moni-universal .moni-invite-note{color:#f4cfdc;margin-top:clamp(.43rem,1.15svh,.82rem)}
-.moni-universal .moni-login-orbit-control{border-color:#d7a6707d;color:#f7d9ac;background:#1c0b17e0}
 @media(max-width:760px){
  .moni-universal .moni-login-cosmos{width:max(175%,90svh);transform:translate(-12%,0)}
  .moni-universal .moni-universal-layout{display:block;padding:3.85rem 1rem 1.1rem}

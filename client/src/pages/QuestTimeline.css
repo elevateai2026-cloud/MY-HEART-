@@ -9,10 +9,10 @@
 .moni-journey-wordmark svg{width:1.15rem;height:1.15rem;filter:drop-shadow(0 0 5px #e9ba778d)}
 .moni-journey-bar>button:last-child:not(.moni-journey-back){position:static;min-height:42px;color:#ffe2b5;border-color:#ddb27c82;background:#170d24d9}
 .moni-journey-kicker{font-size:clamp(.65rem,1vw,.8rem);text-transform:uppercase;letter-spacing:.31em;color:var(--journey-gold)}
-.moni-timeline-hero{padding:clamp(1rem,4vh,2.4rem) 1rem 3rem;text-align:center;background:radial-gradient(ellipse at 50% 59%,#3114406b,transparent 65%)}
-.moni-timeline-emblem{display:grid;place-items:center;width:3.6rem;height:3.6rem;margin:0 auto .95rem;border-radius:50%;border:1px solid #f8cc89a4;box-shadow:0 0 0 4px #e5b77929,inset 0 0 16px #e3b5812a,0 0 36px #d173c238;color:#ffe2a7;background:#24132f}
+.moni-timeline-hero{padding:clamp(1rem,3svh,1.8rem) 1rem 2.25rem;text-align:center;background:radial-gradient(ellipse at 50% 59%,#3114406b,transparent 65%)}
+.moni-timeline-emblem{display:grid;place-items:center;width:3.25rem;height:3.25rem;margin:0 auto .78rem;border-radius:50%;border:1px solid #f8cc89a4;box-shadow:0 0 0 4px #e5b77929,inset 0 0 16px #e3b5812a,0 0 36px #d173c238;color:#ffe2a7;background:#24132f}
 .moni-timeline-emblem svg{width:1.8rem;height:1.8rem}
-.moni-timeline-hero h1{font-weight:400;font-size:clamp(2.55rem,6vw,5.4rem);letter-spacing:-.043em;line-height:1.03;margin:.38rem 0 .74rem;text-shadow:0 0 22px #7f42775c}
+.moni-timeline-hero h1{font-weight:400;font-size:clamp(2.55rem,4.4vw,4.5rem);letter-spacing:-.043em;line-height:1.03;margin:.38rem 0 .74rem;text-shadow:0 0 22px #7f42775c}
 .moni-timeline-hero>p:not(.moni-journey-kicker){font-family:system-ui,sans-serif;color:var(--journey-muted);max-width:34rem;line-height:1.65;margin:0 auto;font-size:clamp(.91rem,1.18vw,1.04rem)}
 .moni-timeline-index{display:flex;justify-content:center;align-items:center;gap:.72rem;margin-top:1.2rem;flex-wrap:wrap}
 .moni-timeline-index>span{padding:.4rem .68rem;border-block:1px solid #dbad734c;text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:#f4c791}
@@ -46,9 +46,9 @@
 .moni-quest-radiance{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(.2 + var(--restored-light,.0) * .6);transition:opacity .65s ease;background:radial-gradient(ellipse at 50% 51%,#be6e723b,transparent 68%)}
 .moni-quest-stage{display:grid;place-items:center;flex:1;width:100%;padding:1.6rem 1rem 5.2rem}
 .moni-quest-stage>div{justify-self:center;min-width:0}
-.moni-quest-title{font:400 clamp(2.35rem,6.5vw,4.7rem)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.05em;margin:.6rem 0;color:#ffe6be;text-shadow:0 3px 22px #dd795d60}
+.moni-quest-title{font:400 clamp(2.35rem,5vw,4.2rem)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.05em;margin:.6rem 0;color:#ffe6be;text-shadow:0 3px 22px #dd795d60}
 .moni-quest-description{font:400 clamp(.91rem,1.45vw,1.04rem)/1.62 system-ui,sans-serif;color:#eed8e7;max-width:30rem;margin:.4rem 0 0}
-.moni-quest-compass{position:relative;display:grid;place-items:center;width:clamp(5.4rem,17svh,9.2rem);aspect-ratio:1;margin:1.1rem 0 1.25rem;border-radius:50%;color:#f9c783;border:2px solid #d7a56fa6;background:radial-gradient(circle,#4b264c,#231333 70%);box-shadow:0 0 0 4px #9e6e6b47,0 0 0 6px #ffc88764,0 0 2.1rem #d884b157,inset 0 0 0 6px #1b1029,inset 0 0 0 7px #e6b06d7d}
+.moni-quest-compass{position:relative;display:grid;place-items:center;width:clamp(5.4rem,15svh,8.25rem);aspect-ratio:1;margin:1.1rem 0 1.25rem;border-radius:50%;color:#f9c783;border:2px solid #d7a56fa6;background:radial-gradient(circle,#4b264c,#231333 70%);box-shadow:0 0 0 4px #9e6e6b47,0 0 0 6px #ffc88764,0 0 2.1rem #d884b157,inset 0 0 0 6px #1b1029,inset 0 0 0 7px #e6b06d7d}
 .moni-quest-compass::before,.moni-quest-compass::after{content:"";position:absolute;inset:-.75rem;border:1px dashed #ffc88773;border-radius:50%;pointer-events:none}
 .moni-quest-compass::after{inset:-1.25rem;border-style:solid;opacity:.38;transform:rotate(-22deg) scaleY(.81)}
 .moni-quest-compass>.moni-card-compass{width:61%;height:61%;margin:0}

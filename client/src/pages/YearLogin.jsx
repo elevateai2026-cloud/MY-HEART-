@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate,useNavigate } from "react-router-dom";
-import { ArrowRight,Eye,EyeOff,LockKeyhole,Pause,Play,Shield,Sparkle,UserRound } from "lucide-react";
+import { ArrowRight,Eye,EyeOff,LockKeyhole,Shield,Sparkle,UserRound } from "lucide-react";
 import CelestialCardDecoration,{ CelestialCompass } from "../components/CelestialCardDecoration";
 import SpinningEarth from "../components/SpinningEarth";
 import { accessApi } from "../lib/api";
@@ -15,7 +15,6 @@ export default function YearLogin(){
   const [show,setShow]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const [orbitPaused,setOrbitPaused]=useState(false);
   if(localStorage.getItem("moniverseToken"))return <Navigate to="/chapters" replace/>;
   async function submit(e){
     e.preventDefault();
@@ -30,10 +29,10 @@ export default function YearLogin(){
     finally{setBusy(false);}
   }
   return <main className="moni-universal">
-    <div className="moni-login-cosmos" aria-hidden="true" data-paused={orbitPaused}>
+    <div className="moni-login-cosmos" aria-hidden="true">
       <div className="moni-login-trajectory">
         <div className="moni-login-ring" />
-        <SpinningEarth paused={orbitPaused} />
+        <SpinningEarth />
         <span className="moni-login-planet moni-planet-space"><i /></span>
         <span className="moni-login-planet moni-planet-rose"><i /></span>
         <span className="moni-login-planet moni-planet-museum"><i /></span>
@@ -61,9 +60,5 @@ export default function YearLogin(){
         <p className="moni-invite-note">By invitation only</p>
       </section>
     </div>
-    <button type="button" className="moni-login-orbit-control" onClick={()=>setOrbitPaused(paused=>!paused)}>
-      {orbitPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-      {orbitPaused ? "Resume animation" : "Pause animation"}
-    </button>
   </main>;
 }

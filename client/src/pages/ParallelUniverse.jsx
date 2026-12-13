@@ -1,8 +1,9 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Orbit, Sparkles } from "lucide-react";
+import { ArrowLeft, Orbit, RotateCcw, Sparkles } from "lucide-react";
 import { memoryArchive } from "../data/memoryArchive";
+import ParallelAlignment from "../components/ParallelAlignment";
 import GlobalMusicPlayer2 from "../musicplayer/GlobalMusicPlayer2";
 import "./ParallelUniverse.css";
 
@@ -10,9 +11,9 @@ const MultiverseCanvas = lazy(() => import("../components/MultiverseCanvas"));
 const EventPortal = lazy(() => import("../components/EventPortal"));
 
 const worlds = [
-  { id: "canon", image: "moments.webp", color: "#ffc680" },
-  { id: "utopian", image: "future-plans.webp", color: "#82e6e3" },
-  { id: "dystopian", image: "quiz.webp", color: "#dc9afa" },
+  { id: "canon", image: "canon.webp", color: "#ffc680" },
+  { id: "utopian", image: "radiant.webp", color: "#82e6e3" },
+  { id: "dystopian", image: "fractured.webp", color: "#dc9afa" },
 ];
 
 class ObservatoryBoundary extends Component {
@@ -47,63 +48,102 @@ function TimelineDialog({ timeline, onClose }) {
   </dialog>;
 }
 
+
+const alignmentKey = "moniverse-parallel-aligned";
+const alignmentDuration=3650;
+function initialAlignment(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
+  try{return !sessionStorage.getItem(alignmentKey);}catch{return true;}
+}
+
 export default function ParallelUniverse() {
-  const { slug } = useParams();
-  const [selectedId, setSelectedId] = useState(null);
-  const [useCanvas, setUseCanvas] = useState(false);
-  const reducedMotion = useReducedMotion();
-  const activeEvent = selectedId ? memoryArchive[selectedId] : null;
+  const {slug}=useParams();
+  const [selectedId,setSelectedId]=useState(null);
+  const [useCanvas,setUseCanvas]=useState(false);
+  const [intro,setIntro]=useState(initialAlignment);
+  const reducedMotion=useReducedMotion();
+  const endRequested=useRef(false);
+  const heading=useRef(null);
+  const activeEvent=selectedId?memoryArchive[selectedId]:null;
+  const showingIntro=intro&&!reducedMotion;
+
+  const completeAlignment=useCallback((moveFocus=false)=>{
+    try{sessionStorage.setItem(alignmentKey,"yes");}catch{/* Storage may be disabled. */}
+    endRequested.current=moveFocus;
+    setIntro(false);
+  },[]);
+
+  useEffect(()=>{
+    if(!showingIntro)return;
+    const timer=window.setTimeout(()=>completeAlignment(),alignmentDuration);
+    return()=>window.clearTimeout(timer);
+  },[showingIntro,completeAlignment]);
+
+  useEffect(()=>{
+    if(!showingIntro&&endRequested.current){
+      heading.current?.focus({preventScroll:true});
+      endRequested.current=false;
+    }
+  },[showingIntro]);
+
+  useEffect(()=>{
+    // Only warm these local assets after the authenticated world has opened.
+    worlds.forEach(world=>{const image=new Image();image.src=`/moniverse/parallel/${world.image}`;});
+  },[]);
+
   return <MotionConfig reducedMotion="user">
-    <main className="parallel-observatory">
-      <GlobalMusicPlayer2 />
-      <nav className="parallel-top" aria-label="World navigation">
-        <Link to={`/year/${slug}/home`}><ArrowLeft size={15} aria-hidden="true" /> Return Core</Link>
-        <span><Sparkles size={14} aria-hidden="true"/> MONIVERSE</span>
-      </nav>
-      <header className="parallel-intro">
-        <p className="parallel-kicker">Time &amp; Space Experiment Laboratory</p>
-        <h1>Parallel Universe</h1>
-        <p className="parallel-subtitle">Three universes. Same memories. Different emotional outcomes.</p>
-      </header>
-      <section className="parallel-route" aria-label="Timeline observatory">
-        <div className="parallel-protocol">
-          <span className="parallel-lab"><span aria-hidden="true"/> Divergence Protocol</span>
-          <button
-            type="button"
-            className="parallel-simulation"
-            onClick={() => setUseCanvas(value => !value)}
-            aria-describedby={reducedMotion ? "parallel-motion-note" : undefined}
-            aria-pressed={useCanvas && !reducedMotion}
-            disabled={Boolean(reducedMotion)}
-          ><Orbit size={16} aria-hidden="true" />{useCanvas && !reducedMotion ? "Close 3D observatory" : "Open 3D observatory"}</button>
-        </div>
-        {reducedMotion && <p className="parallel-motion-note" id="parallel-motion-note">3D motion is off while Reduce Motion is enabled.</p>}
-        {useCanvas && !reducedMotion && !activeEvent && <div className="parallel-canvas" aria-label="Interactive 3D observatory">
-          <ObservatoryBoundary><Suspense fallback={<div className="parallel-canvas-loading" role="status">Aligning the observatory…</div>}>
-            <MultiverseCanvas activeId={selectedId} onNodeSelect={setSelectedId} data={memoryArchive}/>
-          </Suspense></ObservatoryBoundary>
-        </div>}
-        <div className="parallel-grid">
-          {worlds.map(({id,image,color},index) => {
-            const timeline = memoryArchive[id];
-            return <button key={id} type="button" className="parallel-world" style={{"--parallel-tint":color,"--parallel-index":index}} onClick={() => setSelectedId(id)}>
-              <span className="parallel-world-art" aria-hidden="true"><img src={`/moniverse/world-picker/${image}`} decoding="async" alt=""/></span>
-              <span className="parallel-world-caption">
-                <span className="parallel-world-id">TIMELINE 0{index + 1}</span>
-                <strong>{timeline.title}</strong>
-                <span className="parallel-world-desc">{timeline.subtitle}</span>
-                <span className="parallel-open">Open archive <ArrowRight size={15} aria-hidden="true"/></span>
-              </span>
-            </button>;
-          })}
-        </div>
-        <div className="parallel-status" aria-label="Laboratory status">
-          <span>Multiverse Monitoring</span>
-          <span>Timeline Stability · Fragmented State Detected</span>
-          <span>{worlds.length} Parallel Universes</span>
-        </div>
-      </section>
-      {activeEvent && <TimelineDialog key={activeEvent.id} timeline={activeEvent} onClose={() => setSelectedId(null)}/>}
+    <main className={`parallel-observatory${showingIntro?" parallel-in-alignment":""}`}>
+      <GlobalMusicPlayer2/>
+      {showingIntro?<ParallelAlignment slug={slug} onSkip={()=>completeAlignment(true)}/>:<>
+        <nav className="parallel-top" aria-label="World navigation">
+          <Link to={`/year/${slug}/home`}><ArrowLeft size={15} aria-hidden="true"/> Return Core</Link>
+          <span><Sparkles size={14} aria-hidden="true"/> MoniVerse</span>
+        </nav>
+        <header className="parallel-intro">
+          <p className="parallel-kicker">Time &amp; Space Experiment Laboratory</p>
+          <h1 tabIndex={-1} ref={heading}>Parallel Universe</h1>
+          <p className="parallel-subtitle">Three universes. Same memories. Different emotional outcomes.</p>
+        </header>
+        <section className="parallel-route" aria-label="Timeline observatory">
+          <div className="parallel-field">
+            <svg className="parallel-orbits" viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
+              <ellipse cx="500" cy="215" rx="478" ry="180" />
+              <ellipse cx="500" cy="218" rx="462" ry="167" />
+              <ellipse className="parallel-tracer" pathLength="1" cx="500" cy="215" rx="477" ry="179" />
+              <path d="M492 35h16m-8-7v14m-8 353h16m-8-7v14" />
+            </svg>
+            <div className="parallel-grid">
+              {worlds.map(({id,image,color},index)=>{
+                const timeline=memoryArchive[id];
+                return <button key={id} type="button" className={`parallel-world parallel-world-${id}`} style={{"--parallel-tint":color,"--parallel-index":index}} onClick={()=>setSelectedId(id)}>
+                  <span className="parallel-world-art" aria-hidden="true">
+                    <i/>
+                    <img src={`/moniverse/parallel/${image}`} width="640" height="560" decoding="async" alt=""/>
+                  </span>
+                  <span className="parallel-world-caption">
+                    <strong>{timeline.title}</strong>
+                    <span className="parallel-world-desc">{timeline.subtitle}</span>
+                  </span>
+                </button>;
+              })}
+            </div>
+          </div>
+          <div className="parallel-protocol">
+            <button type="button" className="parallel-simulation parallel-replay" onClick={()=>{setIntro(true);setUseCanvas(false);}} disabled={Boolean(reducedMotion)}><RotateCcw size={15} aria-hidden="true"/>Replay intro</button>
+            <span className="parallel-lab">Divergence Protocol</span>
+            <button type="button" className="parallel-simulation" onClick={()=>setUseCanvas(value=>!value)} aria-describedby={reducedMotion?"parallel-motion-note":undefined} aria-pressed={useCanvas&&!reducedMotion} disabled={Boolean(reducedMotion)}>
+              <Orbit size={16} aria-hidden="true"/>{useCanvas&&!reducedMotion?"Close 3D observatory":"Open 3D observatory"}
+            </button>
+          </div>
+          {reducedMotion&&<p className="parallel-motion-note" id="parallel-motion-note">Intro and 3D motion are off while Reduce Motion is enabled.</p>}
+          {useCanvas&&!reducedMotion&&!activeEvent&&<div className="parallel-canvas" aria-label="Interactive 3D observatory">
+            <ObservatoryBoundary><Suspense fallback={<div className="parallel-canvas-loading" role="status">Aligning the observatory…</div>}>
+              <MultiverseCanvas activeId={selectedId} onNodeSelect={setSelectedId} data={memoryArchive}/>
+            </Suspense></ObservatoryBoundary>
+          </div>}
+        </section>
+        {activeEvent&&<TimelineDialog key={activeEvent.id} timeline={activeEvent} onClose={()=>setSelectedId(null)}/>}
+      </>}
     </main>
   </MotionConfig>;
 }

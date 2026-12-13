@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { useNavigate,useParams } from "react-router-dom";
-import { LogOut,Pause,Play,Sparkle } from "lucide-react";
+import { LogOut,Sparkle } from "lucide-react";
 import { CelestialCompass } from "../components/CelestialCardDecoration";
 import { useMoniAccess } from "../lib/moni-access";
 import GlobalMusicPlayer1 from "../musicplayer/GlobalMusicPlayer1";
@@ -30,7 +29,6 @@ export default function UniverseHome(){
   const {slug}=useParams();
   const access=useMoniAccess();
   const navigate=useNavigate();
-  const [paused,setPaused]=useState(false);
   const available=worlds.filter(({path})=>access.role==="admin"||access.worlds.includes(path));
   const reduced=available.length!==worlds.length;
   function logout(){
@@ -47,7 +45,7 @@ export default function UniverseHome(){
         <button type="button" onClick={logout}><LogOut aria-hidden="true"/>Logout</button>
       </div>
     </header>
-    <section className="moni-world-stage" aria-label="MoniVerse worlds" data-paused={paused}>
+    <section className="moni-world-stage" aria-label="MoniVerse worlds">
       <Orbits/>
       <div className="moni-world-medallion">
         <CelestialCompass/>
@@ -65,6 +63,5 @@ export default function UniverseHome(){
         </div>;
       })}
     </section>
-    {available.length>0&&<button type="button" className="moni-world-pause" onClick={()=>setPaused(state=>!state)}>{paused?<Play aria-hidden="true"/>:<Pause aria-hidden="true"/>}{paused?"Resume orbit":"Pause orbit"}</button>}
   </main>;
 }

@@ -47,18 +47,13 @@
 @property --moni-moon-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes moni-moon-orbit{from{--moni-moon-angle:0deg}to{--moni-moon-angle:360deg}}
 .moni-login-planet{--orbit-rx:18%;--orbit-ry:14%;left:calc(27.6% + var(--orbit-rx) * cos(var(--moni-moon-angle)));top:calc(72% + var(--orbit-ry) * sin(var(--moni-moon-angle)));transform:translate(-50%,-50%)}
-.moni-login-cosmos[data-paused=true] .moni-login-planet{animation-play-state:paused}
-.moni-login-orbit-control{display:inline-flex;position:absolute;z-index:2;left:clamp(.85rem,2.6vw,2.5rem);bottom:1rem;min-height:42px;padding:.35rem .75rem;align-items:center;gap:.44rem;border:1px solid #edbf9063;border-radius:999px;background:#1b0a1bc9;color:#ffe4c6;font:500 .75rem/1.1 system-ui;cursor:pointer}
-.moni-login-orbit-control svg{width:.8rem;height:.8rem}
 @media(max-width:760px){
   .moni-login-cosmos{width:max(175%,90svh);top:0;left:0;transform:translate(-12%,0);mask-image:linear-gradient(#000 75%,transparent)}
   .moni-login-cosmos::after{background:#14071646}
-  .moni-login-orbit-control{position:relative;left:auto;bottom:auto;margin:0 1.1rem 1rem}
   .moni-universal-layout{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){
   .moni-login-planet{animation:none;--moni-moon-angle:var(--static-angle)}
-  .moni-login-orbit-control{display:none}
 }
 
 /* Chapter artwork is unchanged. Keep the textured sky behind the typography. */

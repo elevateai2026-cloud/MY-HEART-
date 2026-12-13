@@ -159,6 +159,7 @@ export const futurePlansApi = {
 };
 
 export const accessApi = {
+  login: (body)=>request("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),
   options: async (signal) => {
     const r=await fetch(`${BASE_URL}/api/auth/options`,{signal,cache:"no-store"});
     return r.ok?r.json():{rolesEnabled:false};

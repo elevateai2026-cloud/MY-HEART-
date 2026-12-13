@@ -21,6 +21,7 @@ router.post("/",async(req,res)=>{
   const {displayName,username,password,worlds=[]}=req.body??{};
   const label=typeof displayName==="string"?displayName.trim():"";
   const name=typeof username==="string"?username.trim().toLowerCase():"";
+  if(name==="admin")return res.status(400).json({error:"Admin is reserved for the site owner"});
   if(!label||label.length>60||!/^[a-z0-9][a-z0-9_.-]{2,39}$/.test(name))return res.status(400).json({error:"Enter a name and a username of 3–40 letters, numbers, dots, dashes or underscores"});
   if(!validPassword(password))return res.status(400).json({error:"Use a password of at least 12 characters and no more than 72 bytes"});
   let access;

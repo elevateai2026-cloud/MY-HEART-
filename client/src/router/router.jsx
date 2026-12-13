@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 
+import ChapterPicker from "../pages/ChapterPicker";
 import AdminUsers from "../pages/AdminUsers";
 import ProtectedRoute from "../components/ProtectedRoute";
 
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      {path:"/chapters",element:<ChapterPicker/>},
       landingPageRoute,
       universeHomeRoute,
       { path:"/year/:slug/users", element:<AdminUsers/> },

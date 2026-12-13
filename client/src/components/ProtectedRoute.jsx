@@ -36,7 +36,7 @@ export default function ProtectedRoute() {
   const identity=result.data;
   if(!identity?.valid)return <Navigate to="/" replace/>;
   const base=`/year/${encodeURIComponent(identity.yearSlug)}/home`;
-  if(identity.yearSlug!==slug)return <Navigate to={base} replace/>;
+  if(slug&&identity.yearSlug!==slug)return <Navigate to={base} replace/>;
   const page=pathname.replace(/\/+$/,"").split("/").at(-1).toLowerCase();
   if(page==="users" && (identity.role!=="admin"||!identity.rolesEnabled))return <Navigate to={base} replace/>;
   if(identity.role==="member"){

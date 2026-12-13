@@ -58,3 +58,28 @@ test("a member may upload in Moments but cannot perform admin writes",()=>{
   assert.equal(status(requireWorld("moments")),200);
   assert.equal(status(requireWorld("future-plans")),403);
 });
+
+test("existing owner hash is opt-in, validates identity, and invalidates legacy sessions",async()=>{
+  const db=new PGlite();
+  const keys=["MONI_BACKEND","MONI_ADMIN_PASSWORD_HASH","MONI_KEEP_EXISTING_ADMIN_PASSWORD","JWT_SECRET"];
+  const env={...process.env};
+  try {
+    process.env.MONI_BACKEND="supabase";
+    delete process.env.MONI_ADMIN_PASSWORD_HASH;
+    process.env.MONI_KEEP_EXISTING_ADMIN_PASSWORD="true";
+    process.env.JWT_SECRET="fixture_long_secret_for_access_unit_test";
+    await db.exec("create schema moni_app;create role anon;create role authenticated;create role service_role;create table moni_app.documents(collection text,doc jsonb);");
+    await assert.rejects(initAccounts(db),/safely reuse/);
+    await db.query("insert into moni_app.documents values('birthdayyears',$1)",[JSON.stringify({yearId:"sample",passwordHash:mockHash,isActive:true})]);
+    await initAccounts(db);
+    const query=db.query.bind(db);
+    assert.equal(await authenticateClaims({yearId:"sample",role:"admin"},query),null);
+    assert.equal((await authenticateClaims({yearId:"sample",role:"admin",adminStamp:adminStamp(mockHash)},query)).role,"admin");
+    assert.equal(await authenticateClaims({yearId:"wrong",role:"admin",adminStamp:adminStamp(mockHash)},query),null);
+    await db.query("insert into moni_app.documents values('birthdayyears',$1)",[JSON.stringify({yearId:"second",passwordHash:mockHash,isActive:true})]);
+    await assert.rejects(initAccounts(db),/safely reuse/);
+  } finally {
+    for(const k of keys){if(env[k]===undefined)delete process.env[k];else process.env[k]=env[k];}
+    await db.close();
+  }
+});

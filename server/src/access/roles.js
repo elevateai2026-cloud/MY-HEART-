@@ -3,9 +3,10 @@ import { db, usingSupabase } from "../supabase/config.js";
 
 export const WORLDS = ["gallery","moments","parallel-universe","quiz","future-plans","timeline","letters"];
 const hashPattern = /^\$2[ab]\$(?:1[0-4])\$[./A-Za-z0-9]{53}$/;
-export const accessEnabled=()=>usingSupabase() && Boolean(process.env.MONI_ADMIN_PASSWORD_HASH);
-export function adminStamp(){
-  return createHmac("sha256",process.env.JWT_SECRET).update("moni-admin-role\0"+process.env.MONI_ADMIN_PASSWORD_HASH).digest("hex");
+export const accessEnabled=()=>usingSupabase() && Boolean(process.env.MONI_ADMIN_PASSWORD_HASH || process.env.MONI_KEEP_EXISTING_ADMIN_PASSWORD==="true");
+export const effectiveAdminHash = previous => process.env.MONI_ADMIN_PASSWORD_HASH || previous;
+export function adminStamp(hash=process.env.MONI_ADMIN_PASSWORD_HASH){
+  return createHmac("sha256",process.env.JWT_SECRET).update("moni-admin-role\0"+hash).digest("hex");
 }
 export function normalizeAccess(value){
   if(!Array.isArray(value)||value.some(v=>!WORLDS.includes(v)))throw new Error("Choose only valid Moni worlds");
@@ -19,7 +20,12 @@ export function capabilities(identity){
 }
 export async function initAccounts(pool=db()){
   if(!accessEnabled())return;
-  if(!hashPattern.test(process.env.MONI_ADMIN_PASSWORD_HASH)||!process.env.JWT_SECRET||process.env.JWT_SECRET.length<24)throw new Error("Invalid Moni admin credentials configuration");
+  if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<24)throw new Error("Invalid Moni session configuration");
+  if(process.env.MONI_ADMIN_PASSWORD_HASH&&!hashPattern.test(process.env.MONI_ADMIN_PASSWORD_HASH))throw new Error("Invalid Moni admin hash configuration");
+  if(!process.env.MONI_ADMIN_PASSWORD_HASH){
+    const {rows}=await pool.query("SELECT doc->>'passwordHash' AS hash FROM moni_app.documents WHERE collection='birthdayyears' AND doc->>'isActive'='true'");
+    if(rows.length!==1||!hashPattern.test(rows[0].hash))throw new Error("Cannot safely reuse the imported owner credential");
+  }
   await pool.query(`CREATE TABLE IF NOT EXISTS moni_app.member_accounts(
     id uuid PRIMARY KEY, year_id text NOT NULL, username text NOT NULL CHECK(username ~ '^[a-z0-9][a-z0-9_.-]{2,39}$'),
     display_name text NOT NULL CHECK(length(display_name) BETWEEN 1 AND 60),
@@ -35,7 +41,14 @@ export async function authenticateClaims(claims,query=(sql,params)=>db().query(s
   if(!accessEnabled()){
     return claims.role==="member"?null:{yearId:claims.yearId,role:"admin",worlds:WORLDS};
   }
-  if(claims.role==="admin")return claims.adminStamp===adminStamp()?{yearId:claims.yearId,role:"admin",worlds:WORLDS}:null;
+  if(claims.role==="admin"){
+    let hash=process.env.MONI_ADMIN_PASSWORD_HASH;
+    if(!hash){
+      const {rows}=await query("SELECT doc->>'passwordHash' AS hash FROM moni_app.documents WHERE collection='birthdayyears' AND doc->>'yearId'=$1 AND doc->>'isActive'='true'",[claims.yearId]);
+      hash=rows[0]?.hash;
+    }
+    return hash&&claims.adminStamp===adminStamp(hash)?{yearId:claims.yearId,role:"admin",worlds:WORLDS}:null;
+  }
   if(claims.role!=="member"||typeof claims.sub!=="string"||!/^[a-f0-9-]{36}$/.test(claims.sub)||!Number.isInteger(claims.version))return null;
   const {rows}=await query(`SELECT worlds,suspended,session_version FROM moni_app.member_accounts WHERE id=$1 AND year_id=$2`,[claims.sub,claims.yearId]);
   const member=rows[0];

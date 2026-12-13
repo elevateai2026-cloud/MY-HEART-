@@ -1,37 +1,66 @@
 .moni-universal,.moni-chapters{--champagne:#ffe4c6;--muted:#e2b6df;--gold:#f8cf91;min-height:100svh;color:var(--champagne);background-color:#160a16;font-family:Georgia,"Times New Roman",serif;isolation:isolate}
 .moni-universal{position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(14,5,16,.12),rgba(14,5,16,.2) 55%,rgba(19,5,16,.68)),url("/moniverse/login.webp") center/cover no-repeat,#190b18}
-.moni-universal-brand{display:inline-flex;align-items:center;gap:1.08rem;letter-spacing:.28em;color:#ffe1bc;font-size:clamp(1.1rem,1.7vw,1.8rem);line-height:1;text-decoration:none;white-space:nowrap}
-.moni-universal-brand svg{width:clamp(1.3rem,2vw,2rem);height:clamp(1.3rem,2vw,2rem);fill:#ffcc9c;stroke:#ffcc9c;filter:drop-shadow(0 0 .7rem #ffc2918a)}
-.moni-universal>header{position:absolute;z-index:1;margin:clamp(1rem,3vw,3rem);left:0;top:0}
-.moni-universal-layout{display:grid;grid-template-columns:54fr 46fr;align-items:center;min-height:100svh;padding:clamp(4.9rem,7vw,7rem) clamp(2rem,3vw,3.5rem) clamp(2.2rem,6vw,6rem);gap:clamp(.8rem,2vw,2rem);max-width:1920px;margin:auto}
+.moni-universal-brand{display:inline-flex;align-items:center;gap:1.08rem;letter-spacing:.28em;color:#ffe1bc;font-size:clamp(.9rem,1.25vw,1.2rem);line-height:1;text-decoration:none;white-space:nowrap}
+.moni-universal-brand svg{width:clamp(1.2rem,1.35vw,1.4rem);height:clamp(1.2rem,1.35vw,1.4rem);fill:#ffcc9c;stroke:#ffcc9c;filter:drop-shadow(0 0 .7rem #ffc2918a)}
+.moni-universal>header{position:absolute;z-index:1;margin:clamp(1.05rem,2.6vw,2.5rem);left:0;top:0}
+.moni-universal-layout{display:grid;grid-template-columns:54fr 46fr;align-items:center;min-height:100svh;padding:clamp(4.5rem,7svh,5.5rem) clamp(1.65rem,4vw,3rem) clamp(1.5rem,4svh,2.5rem);gap:clamp(.9rem,2.3vw,2.2rem);max-width:1420px;margin:auto}
 .moni-intro{align-self:start;padding:clamp(1rem,3vw,3rem) 0 0 clamp(.15rem,2.8vw,3rem)}
-.moni-intro h1{font-size:clamp(2.6rem,4.47vw,5rem);font-weight:400;margin:0;line-height:1.055;letter-spacing:-.035em;text-wrap:balance;color:#fad4b6;text-shadow:0 2px 16px #160512}
-.moni-intro p,.moni-chapter-subtitle{color:#e3b7df;font-style:italic;font-size:clamp(1.12rem,1.8vw,1.95rem);line-height:1.3;margin:1.0rem 0}
-.moni-login-card{width:100%;max-width:750px;justify-self:end;min-width:0;position:relative;text-align:center;border:1px solid #dfb6a0;border-radius:clamp(1rem,1.65vw,1.8rem);background:radial-gradient(ellipse at 52% 0%,#54233839,#1a0c1c00 62%),linear-gradient(165deg,#39202ce9,#1b0c1dec 55%,#31172cf2);box-shadow:inset 0 0 40px #df9da61d,0 22px 90px #0005;padding:clamp(1.5rem,3.65vw,4.1rem) clamp(1.4rem,3.85vw,4.45rem) clamp(1.5rem,2.7vw,3rem)}
-.moni-eyebrow,.moni-invite-note{display:flex;align-items:center;justify-content:center;gap:clamp(.55rem,1.45vw,1.5rem);letter-spacing:.26em;color:#eabae4;font-size:clamp(.74rem,1.18vw,1.35rem);white-space:nowrap;margin:0 0 1.45rem;text-transform:uppercase}
+.moni-intro h1{font-size:clamp(2.4rem,min(4.1vw,7svh),4.05rem);font-weight:400;margin:0;line-height:1.055;letter-spacing:-.035em;text-wrap:balance;color:#fad4b6;text-shadow:0 2px 16px #160512}
+.moni-intro p,.moni-chapter-subtitle{color:#e3b7df;font-style:italic;font-size:clamp(1rem,1.5vw,1.37rem);line-height:1.3;margin:1.0rem 0}
+.moni-login-card{width:100%;max-width:490px;justify-self:end;min-width:0;position:relative;text-align:center;border:1px solid #dfb6a0;border-radius:clamp(1rem,1.65vw,1.8rem);background:radial-gradient(ellipse at 52% 0%,#54233839,#1a0c1c00 62%),linear-gradient(165deg,#39202ce9,#1b0c1dec 55%,#31172cf2);box-shadow:inset 0 0 40px #df9da61d,0 22px 90px #0005;padding:clamp(1.2rem,3.6svh,2rem) clamp(1.3rem,3vw,2.4rem)}
+.moni-eyebrow,.moni-invite-note{display:flex;align-items:center;justify-content:center;gap:clamp(.55rem,1.45vw,1.5rem);letter-spacing:.26em;color:#eabae4;font-size:clamp(.7rem,.95vw,.92rem);white-space:nowrap;margin:0 0 .95rem;text-transform:uppercase}
 .moni-eyebrow::before,.moni-eyebrow::after,.moni-invite-note::before,.moni-invite-note::after{content:"";max-width:5rem;width:14%;height:1px;background:linear-gradient(90deg,#e5a9cc11,#e5a9cc84)}
 .moni-eyebrow::after,.moni-invite-note::after{transform:rotate(180deg)}
-.moni-login-card h2{font-size:clamp(1.8rem,2.9vw,3.3rem);font-weight:400;letter-spacing:-.025em;line-height:1.06;margin:0;text-wrap:balance}
-.moni-login-subtitle{font-size:clamp(1rem,1.6vw,1.7rem);color:var(--muted);margin:.85rem 0 2rem}
-.moni-login-card form{display:grid;gap:clamp(.85rem,1.6vw,1.6rem);text-align:left}
-.moni-login-card label{display:block;font-size:clamp(1rem,1.4vw,1.6rem);line-height:1.22}
-.moni-login-card input{display:block;width:100%;height:clamp(3rem,3.6vw,4.2rem);border:1px solid #b974a68b;border-radius:.7rem;background:#57315042;color:#fff1e4;margin-top:.55rem;padding:0 1rem;font:400 clamp(1rem,1.3vw,1.4rem) system-ui;outline:none}
+.moni-login-card h2{font-size:clamp(1.75rem,2.5vw,2.45rem);font-weight:400;letter-spacing:-.025em;line-height:1.06;margin:0;text-wrap:balance}
+.moni-login-subtitle{font-size:clamp(1rem,1.2vw,1.15rem);color:var(--muted);margin:.55rem 0 1.3rem}
+.moni-login-card form{display:grid;gap:.85rem;text-align:left}
+.moni-login-card label{display:block;font-size:clamp(1rem,1.15vw,1.13rem);line-height:1.22}
+.moni-login-card input{display:block;width:100%;height:2.85rem;border:1px solid #b974a68b;border-radius:.7rem;background:#57315042;color:#fff1e4;margin-top:.55rem;padding:0 1rem;font:400 1rem system-ui;outline:none}
 .moni-login-card input:focus{border-color:#ffd397;box-shadow:0 0 0 2px #ffd3972e}.moni-login-card input[readonly]{color:#dec4d8}
-.moni-password-field{position:relative;display:block}.moni-password-field input{padding-right:3.5rem}.moni-password-field button{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:#dc9cd8;border:0;background:transparent;padding:.5rem;cursor:pointer}.moni-password-field button svg{width:clamp(1.25rem,2vw,1.95rem);height:auto}
-.moni-enter{display:block;border:1px solid #ffcd8e;border-radius:.78rem;background:linear-gradient(150deg,#cf8a45,#fbd88c 40%,#a96634);color:#2c150a;padding:clamp(.65rem,1vw,1.1rem) .75rem;text-align:center;cursor:pointer;font-size:clamp(1.3rem,1.95vw,2.25rem);font-weight:700;text-shadow:0 1px #f8d68e33;box-shadow:inset 0 0 12px #ffd49244}
+.moni-password-field{position:relative;display:block}.moni-password-field input{padding-right:3.5rem}.moni-password-field button{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:#dc9cd8;border:0;background:transparent;padding:.5rem;cursor:pointer}.moni-password-field button svg{width:1.32rem;height:auto}
+.moni-enter{display:block;border:1px solid #ffcd8e;border-radius:.78rem;background:linear-gradient(150deg,#cf8a45,#fbd88c 40%,#a96634);color:#2c150a;min-height:2.85rem;padding:.58rem .75rem;text-align:center;cursor:pointer;font-size:clamp(1.16rem,1.45vw,1.42rem);font-weight:700;text-shadow:0 1px #f8d68e33;box-shadow:inset 0 0 12px #ffd49244}
 .moni-enter:hover:not(:disabled){filter:brightness(1.1)}.moni-enter:disabled{cursor:wait;opacity:.72}
-.moni-admin-link{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;color:#dbade0;font-size:clamp(1rem,1.4vw,1.5rem);background:none;border:0;text-decoration:underline;text-underline-offset:.2rem;margin:clamp(.95rem,2vw,2rem) 0 0;cursor:pointer;padding:.35rem .5rem}.moni-admin-link svg{width:1.2em;height:1.2em}
-.moni-invite-note{font-size:clamp(.9rem,1.23vw,1.36rem);font-style:italic;letter-spacing:normal;text-transform:none;margin:clamp(.8rem,1.65vw,1.7rem) 0 0}
+.moni-admin-link{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;color:#dbade0;font-size:1rem;background:none;border:0;text-decoration:underline;text-underline-offset:.2rem;margin:.75rem 0 0;cursor:pointer;padding:.35rem .5rem}.moni-admin-link svg{width:1.2em;height:1.2em}
+.moni-invite-note{font-size:1rem;font-style:italic;letter-spacing:normal;text-transform:none;margin:.85rem 0 0}
 .moni-login-error{margin:0;color:#ffc1cc;font:400 1rem/1.4 system-ui}
 
 .moni-chapters{position:relative;overflow:hidden;background:radial-gradient(ellipse at 67% 11%,#421a3c77 0%,transparent 40%),radial-gradient(ellipse at 9% 24%,#371c335a,transparent 38%),#150914}
 .moni-chapters::before{content:"";position:absolute;left:-20%;right:-20%;height:30rem;top:13%;border:1px solid #d7a78644;border-radius:50%;transform:rotate(-6deg);pointer-events:none;z-index:-1;box-shadow:0 0 0 1.4rem #c275a112}
-.moni-chapters-nav{display:flex;align-items:center;justify-content:space-between;padding:1.15rem clamp(1rem,3.1vw,3.4rem);border-bottom:1px solid #d7a8866d;min-height:4.3rem}.moni-chapters-nav button{background:none;border:0;color:var(--champagne);font-size:clamp(1rem,1.28vw,1.4rem);cursor:pointer;padding:.3rem .5rem}
-.moni-chapter-intro{text-align:center;padding:1.8rem 1.15rem 1.25rem}.moni-chapter-intro .moni-eyebrow{color:#f9dab2;margin:0 0 .92rem}.moni-chapter-intro h1{font-size:clamp(2.65rem,5.15vw,5.95rem);font-weight:400;letter-spacing:-.026em;line-height:1;margin:0}.moni-chapter-subtitle{color:var(--champagne);margin:.75rem 0 0;font-size:clamp(1.05rem,1.4vw,1.6rem)}
-.moni-chapter-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem;padding:1.1rem clamp(1rem,2.35vw,2.7rem) 2.7rem;max-width:1920px;margin:auto}
-.moni-chapter{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(230px,27.5vh,340px);border:1px solid #ac7d92b0;border-radius:1rem;background-color:#261021;background-position:center;background-size:cover;overflow:hidden}.moni-chapter::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#190915f5 0%,#190915ac 40%,#19091511 90%)}
+.moni-chapters-nav{display:flex;align-items:center;justify-content:space-between;padding:.8rem clamp(1rem,3.1vw,3.4rem);border-bottom:1px solid #d7a8866d;min-height:3.65rem}.moni-chapters-nav button{background:none;border:0;color:var(--champagne);font-size:1rem;cursor:pointer;padding:.3rem .5rem}
+.moni-chapter-intro{text-align:center;padding:1.4rem 1.15rem .8rem}.moni-chapter-intro .moni-eyebrow{color:#f9dab2;margin:0 0 .92rem}.moni-chapter-intro h1{font-size:clamp(2.2rem,4.3vw,3.65rem);font-weight:400;letter-spacing:-.026em;line-height:1;margin:0}.moni-chapter-subtitle{color:var(--champagne);margin:.75rem 0 0;font-size:clamp(1rem,1.25vw,1.2rem)}
+.moni-chapter-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:.95rem clamp(1rem,2.35vw,2.7rem) 1.8rem;max-width:1250px;margin:auto}
+.moni-chapter{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(166px,25svh,230px);border:1px solid #ac7d92b0;border-radius:1rem;background-color:#261021;background-position:center;background-size:cover;overflow:hidden}.moni-chapter::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#190915f5 0%,#190915ac 40%,#19091511 90%)}
 .moni-chapter.moni-space{background-image:url("/moniverse/space.webp")}.moni-chapter.moni-rose{background-image:url("/moniverse/rose.webp");border-color:#a15d58}.moni-chapter.moni-museum{background-image:url("/moniverse/museum.webp");background-position:center 52%;grid-column:1/-1;border-color:#ac7a61}
-.moni-chapter-copy{padding:clamp(1.1rem,2.1vw,2.35rem);display:grid;justify-items:start;gap:.8rem}.moni-chapter-copy h2{font-weight:400;line-height:1.1;letter-spacing:-.015em;font-size:clamp(1.53rem,2.55vw,2.95rem);margin:0;text-wrap:balance;color:#fce8cf;text-shadow:0 2px 14px #140410}.moni-chapter-copy span{border:1px solid;border-radius:999px;padding:.35rem .88rem;font-size:clamp(.9rem,1.16vw,1.3rem);white-space:nowrap}.moni-available{color:#83e69e;background:#233f26a8;border-color:#68a774}.moni-upcoming{color:#ffd49c;background:#63382f77;border-color:#b6784e}
-.moni-chapter-copy a{color:#ffd18f;display:inline-flex;gap:.7rem;align-items:center;text-decoration:underline;text-underline-offset:.26em;font-size:clamp(1.05rem,1.35vw,1.5rem);margin-top:.25rem}.moni-chapter-copy a svg{width:1.1em;height:1.1em;transition:transform .2s}.moni-chapter-copy a:hover svg{transform:translateX(4px)}.moni-chapter-copy p{margin:0;color:#e4cfcc;font-size:clamp(1rem,1.27vw,1.35rem);font-style:italic}
+.moni-chapter-copy{padding:clamp(1rem,1.8vw,1.55rem);display:grid;justify-items:start;gap:.8rem}.moni-chapter-copy h2{font-weight:400;line-height:1.1;letter-spacing:-.015em;font-size:clamp(1.35rem,2.18vw,2.15rem);margin:0;text-wrap:balance;color:#fce8cf;text-shadow:0 2px 14px #140410}.moni-chapter-copy span{border:1px solid;border-radius:999px;padding:.35rem .88rem;font-size:clamp(.85rem,1.02vw,1rem);white-space:nowrap}.moni-available{color:#83e69e;background:#233f26a8;border-color:#68a774}.moni-upcoming{color:#ffd49c;background:#63382f77;border-color:#b6784e}
+.moni-chapter-copy a{color:#ffd18f;display:inline-flex;gap:.7rem;align-items:center;text-decoration:underline;text-underline-offset:.26em;font-size:clamp(1rem,1.14vw,1.15rem);margin-top:.25rem}.moni-chapter-copy a svg{width:1.1em;height:1.1em;transition:transform .2s}.moni-chapter-copy a:hover svg{transform:translateX(4px)}.moni-chapter-copy p{margin:0;color:#e4cfcc;font-size:clamp(.95rem,1.03vw,1.1rem);font-style:italic}
 .moni-universal :is(a,button):focus-visible,.moni-chapters :is(a,button):focus-visible{outline:2px solid #ffd28b;outline-offset:4px}
-@media(max-width:760px){.moni-universal{background-position:29% top}.moni-universal-layout{display:block;padding:4.7rem 1.1rem 2.1rem}.moni-intro{padding:.9rem 0 1.85rem;min-height:190px}.moni-intro h1{font-size:clamp(2.15rem,7.1vw,3.55rem)}.moni-intro p{max-width:20rem;font-size:1rem}.moni-login-card{padding:1.3rem 1.16rem;margin:auto}.moni-chapter-grid{grid-template-columns:1fr;gap:.95rem}.moni-chapter{min-height:200px}.moni-chapter.moni-museum{grid-column:auto}.moni-chapter-intro{padding-top:1.45rem}}
+@media(max-width:760px){.moni-universal{background-position:29% top}.moni-universal-layout{display:block;padding:3.9rem 1.1rem 1.5rem}.moni-intro{padding:.55rem 0 1.1rem;min-height:135px}.moni-intro h1{font-size:clamp(2.15rem,7.1vw,3.55rem)}.moni-intro p{max-width:20rem;font-size:1rem}.moni-login-card{padding:1.3rem 1.16rem;margin:auto}.moni-chapter-grid{grid-template-columns:1fr;gap:.95rem}.moni-chapter{min-height:155px}.moni-chapter.moni-museum{grid-column:auto}.moni-chapter-intro{padding-top:1.45rem}}
+
+/* The clean plate and original illustrated planet sprites are kept separate. */
+.moni-universal{background:radial-gradient(ellipse at 27% 72%,#301529,#100612 64%)}
+.moni-universal-layout{position:relative;z-index:1}
+.moni-login-cosmos{position:absolute;z-index:-1;left:50%;top:50%;width:max(100%,132svh);aspect-ratio:16/9;transform:translate(-50%,-50%);background:url("/moniverse/login-orbit.webp") center/100% 100% no-repeat;pointer-events:none}
+.moni-login-cosmos::after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,transparent 22%,#15071613 50%,#1507168c 79%),linear-gradient(180deg,#10061280,transparent 30%,transparent 84%,#10061269)}
+.moni-login-trajectory{position:absolute;inset:0;transform:rotate(-14deg);transform-origin:27.6% 72%;isolation:isolate}
+.moni-login-planet{position:absolute;left:27.6%;top:72%;width:var(--planet-size);aspect-ratio:1;animation:moni-moon-orbit 32s linear infinite;animation-delay:var(--orbit-phase)}
+.moni-login-planet i{display:block;width:100%;height:100%;border-radius:50%;background:url("/moniverse/login.webp") var(--sprite-x) var(--sprite-y) / var(--sprite-w) var(--sprite-h) no-repeat;box-shadow:0 0 16px #eba9a546;transform:rotate(14deg)}
+.moni-planet-rose{--planet-size:7.9%;--orbit-phase:-13s;--sprite-w:1271.1%;--sprite-h:715%;--sprite-x:6.15%;--sprite-y:52.6%}
+.moni-planet-cake{--planet-size:7.85%;--orbit-phase:-24.5s;--sprite-w:1276.7%;--sprite-h:718.1%;--sprite-x:39.9%;--sprite-y:44.1%}
+.moni-planet-moon{--planet-size:7.35%;--orbit-phase:-1.4s;--sprite-w:1367.3%;--sprite-h:769.8%;--sprite-x:48.4%;--sprite-y:64.2%}
+@property --moni-moon-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes moni-moon-orbit{from{--moni-moon-angle:0deg}to{--moni-moon-angle:360deg}}
+.moni-login-planet{--orbit-rx:18%;--orbit-ry:14%;left:calc(27.6% + var(--orbit-rx) * cos(var(--moni-moon-angle)));top:calc(72% + var(--orbit-ry) * sin(var(--moni-moon-angle)));transform:translate(-50%,-50%)}
+.moni-login-cosmos[data-paused=true] .moni-login-planet{animation-play-state:paused}
+.moni-login-orbit-control{display:inline-flex;position:absolute;z-index:2;left:clamp(.85rem,2.6vw,2.5rem);bottom:1rem;min-height:42px;padding:.35rem .75rem;align-items:center;gap:.44rem;border:1px solid #edbf9063;border-radius:999px;background:#1b0a1bc9;color:#ffe4c6;font:500 .75rem/1.1 system-ui;cursor:pointer}
+.moni-login-orbit-control svg{width:.8rem;height:.8rem}
+@media(max-width:760px){
+  .moni-login-cosmos{width:max(175%,90svh);top:0;left:0;transform:translate(-12%,0);mask-image:linear-gradient(#000 75%,transparent)}
+  .moni-login-cosmos::after{background:#14071646}
+  .moni-login-orbit-control{position:relative;left:auto;bottom:auto;margin:0 1.1rem 1rem}
+  .moni-universal-layout{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .moni-login-planet{animation:none;--moni-moon-angle:var(--static-angle)}
+  .moni-planet-rose{--static-angle:217deg}.moni-planet-cake{--static-angle:284deg}.moni-planet-moon{--static-angle:4deg}
+  .moni-login-orbit-control{display:none}
+}

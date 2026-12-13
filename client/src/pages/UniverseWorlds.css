@@ -1,0 +1,43 @@
+.moni-world-picker{isolation:isolate;position:relative;display:grid;min-height:100svh;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#ffe4ba;background:radial-gradient(ellipse at 50% 49%,#29124073,transparent 55%),url("/moniverse/world-picker/purple-observatory.webp") center/cover no-repeat,#10091d}
+.moni-world-picker::before{content:"";z-index:-1;position:absolute;inset:0;background:linear-gradient(180deg,#07040d45,transparent 23%,transparent 81%,#08041255);pointer-events:none}
+.moni-world-nav{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:clamp(.8rem,2.2svh,1.5rem) clamp(1rem,2.4vw,3rem)}
+.moni-world-brand{display:inline-flex;align-items:center;gap:.62rem;letter-spacing:.28em;text-transform:uppercase;font-size:clamp(.7rem,1.28vw,1.18rem);white-space:nowrap;color:#f8d7a6;text-shadow:0 1px 7px #000}
+.moni-world-brand svg{width:1.26em;height:1.26em;fill:#ffc582;stroke:#ffdfaa;filter:drop-shadow(0 0 7px #e6a464)}
+.moni-world-controls{display:flex;align-items:center;gap:.46rem}
+.moni-world-controls button,.moni-world-pause{cursor:pointer;display:inline-flex;min-height:2.6rem;align-items:center;justify-content:center;gap:.47rem;padding:.35rem .8rem;border:1px solid #ddb26a80;border-radius:999px;background:#150c21d9;color:#ffe7ba;font-size:.94rem}
+.moni-world-picker :is(button):focus-visible{outline:2px solid #ffdf9a;outline-offset:4px}
+.moni-world-controls svg,.moni-world-pause svg{width:1rem;height:1rem;stroke-width:1.7}
+.moni-world-stage{position:relative;place-self:center;width:min(86vw,calc((100svh - 104px) * 1.50),1200px);aspect-ratio:1.50;isolation:isolate;margin-top:2svh}
+.moni-world-tracks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#efc284c2;stroke-width:.12;filter:drop-shadow(0 0 4px #a45ef4bb)}
+.moni-world-tracks .moni-world-track-mid{stroke-opacity:.72}.moni-world-tracks .moni-world-track-inner{stroke-opacity:.24}
+.moni-world-tracks g{fill:#fff2c5;stroke:#f6ce95;opacity:.93}
+.moni-world-medallion{position:absolute;left:50%;top:48%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffe4b3;background:radial-gradient(circle at 53% 36%,#40234c,#170b23 70%,#0d0718 100%);border:2px solid #e8ad68;box-shadow:0 0 0 2px #5c385a,0 0 0 3px #fbc884,0 0 0 6px #81433c,0 0 0 8px #f4bb779d,0 0 2rem #fcb66b89,inset 0 0 0 6px #110818,inset 0 0 0 7px #e6b06d7d,inset 0 0 32px #d16b7b50}
+.moni-world-medallion::after{content:"";position:absolute;inset:9%;border:1px dashed #e8ae7578;border-radius:50%;pointer-events:none}
+.moni-world-medallion .moni-card-compass{width:25%;height:auto;margin:0 0 .25rem;filter:drop-shadow(0 0 7px #ffc168b6)}
+.moni-world-medallion h1{margin:0;text-transform:uppercase;font-weight:400;font-size:clamp(1.12rem,3.02svh,2.25rem);line-height:1.14;letter-spacing:.13em;text-shadow:0 0 10px #e9a26637}
+.moni-world-medallion p{font-size:clamp(.65rem,1.62svh,1.05rem);font-style:italic;color:#f4cdbb;margin:.38rem 0 .1rem;line-height:1.12}
+.moni-world-medallion-flourish{font-size:clamp(.62rem,1.45svh,1rem);line-height:1;color:#f1ba73}
+@property --moni-world-sweep{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes moni-world-sweep{from{--moni-world-sweep:0deg}to{--moni-world-sweep:360deg}}
+.moni-world-position{--pos-angle:calc(var(--world-phase) + var(--moni-world-sweep));position:absolute;z-index:3;left:calc(50% + 34.5% * cos(var(--pos-angle)));top:calc(48% + 34.8% * sin(var(--pos-angle)));width:19%;transform:translate(-50%,-48%);animation:moni-world-sweep 66s linear infinite}
+.moni-world-stage[data-paused=true] .moni-world-position,.moni-world-stage:has(.moni-world-link:is(:hover,:focus-visible)) .moni-world-position{animation-play-state:paused}
+.moni-world-link{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:0;background:none;border:0;cursor:pointer;color:inherit;border-radius:24%}
+.moni-world-image{width:100%;aspect-ratio:1;display:block;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff4,transparent 43%),radial-gradient(circle at 36% 34%,var(--world-color),#1b1035 73%);box-shadow:0 0 19px color-mix(in srgb,var(--world-color) 35%,transparent);background-image:var(--world-art),radial-gradient(circle at 31% 23%,var(--world-color),#190d2c 80%);background-size:contain;background-position:center;background-repeat:no-repeat;transition:filter .22s ease,transform .22s ease}
+.moni-world-future-plans .moni-world-image{width:121%;border-radius:0;background-color:transparent;background-image:var(--world-art);box-shadow:none;filter:drop-shadow(0 0 14px #76efd266);margin-block:-9.5%}
+.moni-world-link:hover .moni-world-image,.moni-world-link:focus-visible .moni-world-image{filter:brightness(1.16) drop-shadow(0 0 10px var(--world-color));transform:scale(1.035)}
+.moni-world-label{position:relative;z-index:1;margin-top:-8%;white-space:nowrap;border:1px solid #daab70bf;border-radius:999px;background:linear-gradient(135deg,#321626,#1c0e22 72%);box-shadow:inset 0 0 0 1px #f4c38a2e,0 3px 9px #0b0615b0;padding:.21rem clamp(.4rem,1.1vw,1rem) .27rem;text-align:center;color:#ffeccf;font-size:clamp(.72rem,1.65svh,1.15rem);line-height:1.04;text-shadow:0 0 8px #ffbf7236}
+.moni-world-gallery{--world-art:url("/moniverse/world-picker/gallery.webp")}.moni-world-moments{--world-art:url("/moniverse/world-picker/moments.webp")}.moni-world-parallel-universe{--world-art:url("/moniverse/world-picker/parallel-universe.webp")}.moni-world-quiz{--world-art:url("/moniverse/world-picker/quiz.webp")}.moni-world-future-plans{--world-art:url("/moniverse/world-picker/future-plans.webp")}.moni-world-timeline{--world-art:url("/moniverse/world-picker/timeline.webp")}.moni-world-letters{--world-art:url("/moniverse/world-picker/letters.webp")}
+.moni-world-pause{position:absolute;bottom:clamp(.8rem,2svh,1.5rem);left:clamp(1rem,2.4vw,3rem);z-index:5;min-height:2.55rem;font-size:.85rem}
+@media(max-width:670px){
+ .moni-world-picker{background-position:48% center}
+ .moni-world-nav{padding:.8rem .65rem}
+ .moni-world-brand{letter-spacing:.105em;gap:.27rem;font-size:clamp(.6rem,2.4vw,.77rem)}
+ .moni-world-controls button{min-height:2.55rem;font-size:.75rem;gap:.3rem;padding-inline:.55rem}
+ .moni-world-controls svg{width:.82rem;height:.82rem}
+ .moni-world-stage{width:calc(100vw - 15px);aspect-ratio:.86;margin-top:0}
+ .moni-world-position{width:22%;left:calc(50% + 34.4% * cos(var(--pos-angle)));top:calc(48% + 33.1% * sin(var(--pos-angle)))}
+ .moni-world-medallion{width:29%;box-shadow:0 0 0 2px #5c385a,0 0 0 3px #fbc884,0 0 0 5px #81433c,0 0 1.2rem #fcb66b7a,inset 0 0 0 4px #110818,inset 0 0 0 5px #e6b06d7d}
+ .moni-world-medallion h1{font-size:clamp(.71rem,3.55vw,1.4rem)}.moni-world-medallion p{max-width:88%;font-size:clamp(.58rem,2.6vw,.82rem);margin:.22rem 0 .04rem}.moni-world-medallion-flourish{display:none}
+ .moni-world-label{font-size:clamp(.58rem,2.53vw,.86rem);padding:.22rem .32rem}
+}
+@media(prefers-reduced-motion:reduce){.moni-world-position{animation:none}.moni-world-link .moni-world-image{transition:none}.moni-world-pause{display:none}}

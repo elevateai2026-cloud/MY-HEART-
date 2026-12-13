@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   CheckCircle2,
+  ChevronDown,
+  Play,
   ImagePlus,
   Images,
   Lock,
@@ -34,20 +36,23 @@ function formatFileSize(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
 }
 
-export default function MissionMedia({ plan, canInteract, onUploaded }) {
+export default function MissionMedia({ plan, canInteract, isLocked, onUploaded, onPlayVideo }) {
   const inputId = useId();
   const videoInputId = useId();
-  const hasSavedMedia = Boolean(plan.photos?.length);
+  const galleryId = useId();
+  const photoCount = plan.photos?.length || 0;
+  const hasSavedMedia = Boolean(photoCount || plan.video?.url);
 
   const [photoFiles, setPhotoFiles] = useState([]);
   const [videoFile, setVideoFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [isComposerOpen, setIsComposerOpen] = useState(!hasSavedMedia);
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [activePhoto, setActivePhoto] = useState(null);
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   const photoPreviews = useMemo(
     () => photoFiles.map((file) => ({ file, url: URL.createObjectURL(file) })),
@@ -168,8 +173,8 @@ export default function MissionMedia({ plan, canInteract, onUploaded }) {
   };
 
   return (
-    <section className="mt-6 overflow-hidden rounded-3xl border border-pink-200/10 bg-black/20">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-4 sm:px-5">
+    <section className="future-media mt-4 overflow-hidden rounded-2xl border border-violet-200/15 bg-black/20">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="shrink-0 rounded-2xl border border-pink-200/15 bg-pink-300/10 p-2.5">
             <Images className="h-4 w-4 text-pink-100" />
@@ -178,7 +183,7 @@ export default function MissionMedia({ plan, canInteract, onUploaded }) {
             <h3 className="text-sm font-medium text-white">Mission memories</h3>
             <p className="mt-0.5 text-xs text-white/40">
               {hasSavedMedia
-                ? `${plan.photos.length} photos${plan.video ? " + 1 video" : ""}`
+                ? `${photoCount} ${photoCount === 1 ? "photo" : "photos"}${plan.video ? " + 1 video" : ""}`
                 : "Add 5–10 photos and an optional video"}
             </p>
           </div>
@@ -200,59 +205,55 @@ export default function MissionMedia({ plan, canInteract, onUploaded }) {
             )}
             {isComposerOpen ? "Close" : hasSavedMedia ? "Replace media" : "Add media"}
           </button>
-        ) : (
+        ) : isLocked ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/40">
             <Lock className="h-3.5 w-3.5" />
             Unlocks on mission day
           </span>
-        )}
+        ) : null}
       </div>
 
       {hasSavedMedia && (
-        <div className="p-3 sm:p-4">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {plan.photos.map((photo, index) => (
-              <button
-                key={photo.publicId || photo.url}
-                type="button"
-                onClick={() => setActivePhoto(photo)}
-                className={`group relative overflow-hidden rounded-2xl bg-white/5 focus:outline-none focus:ring-2 focus:ring-pink-300/50 ${
-                  index === 0 ? "col-span-2 aspect-[16/9]" : "aspect-square"
-                }`}
-                aria-label={`Open photo ${index + 1} from ${plan.title}`}
-              >
-                <img
-                  src={photo.url}
-                  alt={`${plan.title} memory ${index + 1}`}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <span className="absolute bottom-2 right-2 rounded-full border border-white/15 bg-black/45 p-2 opacity-100 backdrop-blur-md transition sm:opacity-0 sm:group-hover:opacity-100">
-                  <Maximize2 className="h-3.5 w-3.5 text-white" />
-                </span>
+        <div className="p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {photoCount > 0 && (
+              <button type="button" className="future-media-action" aria-expanded={galleryOpen}
+                aria-controls={galleryId} onClick={() => setGalleryOpen(open => !open)}>
+                <Images aria-hidden="true" size={16} />
+                {galleryOpen ? "Hide photos" : `Browse photos (${photoCount})`}
+                <ChevronDown size={14} className={galleryOpen ? "rotate-180" : ""} aria-hidden="true" />
               </button>
-            ))}
+            )}
+            {plan.video?.url && (
+              <button type="button" className="future-media-action future-media-action--play"
+                onClick={() => onPlayVideo({ title: plan.title, url: plan.video.url, planId: plan._id })}
+                aria-label={`Play video from ${plan.title}`}>
+                <Play aria-hidden="true" size={16} /> Play mission video
+              </button>
+            )}
           </div>
-
-          {plan.video && (
-            <div className="mt-3 overflow-hidden rounded-2xl border border-white/10 bg-black/35">
-              <video
-                src={plan.video.url}
-                controls
-                playsInline
-                preload="metadata"
-                className="aspect-video w-full bg-black object-contain"
-              >
-                Your browser does not support video playback.
-              </video>
-            </div>
-          )}
+          {photoCount > 0 && <div id={galleryId} hidden={!galleryOpen}>
+            {galleryOpen && <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {plan.photos.map((photo, index) => (
+                <button key={photo.publicId || photo.url} type="button"
+                  onClick={() => setActivePhoto(photo)}
+                  className="group relative aspect-square overflow-hidden rounded-xl bg-white/5 focus-visible:outline-2 focus-visible:outline-violet-300"
+                  aria-label={`Open photo ${index + 1} from ${plan.title}`}>
+                  <img src={photo.url} alt={`${plan.title} memory ${index + 1}`}
+                    loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/65 p-1.5">
+                    <Maximize2 className="h-3 w-3 text-white" aria-hidden="true" />
+                  </span>
+                </button>
+              ))}
+            </div>}
+          </div>}
         </div>
       )}
 
       {!canInteract && !hasSavedMedia && (
         <div className="px-5 py-5 text-sm leading-6 text-white/40">
-          This memory capsule will open when the mission date arrives.
+          {isLocked ? "This memory capsule will open when the mission date arrives." : "No memories have been added to this mission yet."}
         </div>
       )}
 
@@ -410,13 +411,10 @@ export default function MissionMedia({ plan, canInteract, onUploaded }) {
             </div>
 
             {videoPreview && (
-              <video
-                src={videoPreview}
-                controls
-                playsInline
-                preload="metadata"
-                className="mt-3 aspect-video w-full rounded-xl bg-black object-contain"
-              />
+              <button type="button" className="future-media-action mt-3"
+                onClick={() => onPlayVideo({ title: videoFile.name, url: videoPreview })}>
+                <Play size={16} aria-hidden="true" /> Preview selected video
+              </button>
             )}
           </div>
 

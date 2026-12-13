@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   ArrowLeft,
   CalendarDays,
@@ -20,6 +19,8 @@ import {
 import { useMoniAccess } from "../lib/moni-access";
 import { futurePlansApi } from "../lib/api";
 import MissionMedia from "../components/MissionMedia";
+import FutureOrbitVideo from "../components/FutureOrbitVideo";
+import "./FutureOrbit.css";
 import GlobalMusicPlayer8 from "../musicplayer/GlobalMusicPlayer8";
 
 export default function FutureOrbit() {
@@ -29,6 +30,9 @@ export default function FutureOrbit() {
 
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [activeVideo, setActiveVideo] = useState(null);
   const [savingId, setSavingId] = useState(null);
   const [editingReviewId, setEditingReviewId] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -55,6 +59,7 @@ export default function FutureOrbit() {
         if (!cancelled) setPlans(res.plans || []);
       })
       .catch((error) => {
+        if (!cancelled) setLoadError(true);
         console.error("Failed to fetch future plans:", error);
       })
       .finally(() => {
@@ -64,7 +69,7 @@ export default function FutureOrbit() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadAttempt]);
 
   const canInteractWithPlan = (date) => {
     const planDate = new Date(date);
@@ -76,18 +81,22 @@ export default function FutureOrbit() {
     return planDate <= todayOnly;
   };
 
-  const nextPlan = plans.find(
-    (plan) => new Date(plan.date) >= today && !plan.completed
-  );
+  const todayStart = new Date(today).setHours(0, 0, 0, 0);
+  const nextPlan = plans.find((plan) => new Date(plan.date) >= todayStart && !plan.completed);
 
   const completedCount = plans.filter((plan) => plan.completed).length;
 
   const spaceshipProgress = plans.length
-    ? Math.min((completedCount / Math.max(plans.length - 1, 1)) * 100, 100)
+    ? (completedCount / plans.length) * 100
     : 0;
 
   const getCountdown = () => {
-    if (!nextPlan) return "Every planned orbit has become a memory.";
+    if (loading) return "Finding your next coordinate…";
+    if (loadError) return "The roadmap couldn’t load just now.";
+    if (!plans.length) return "Your first mission is waiting to be planned.";
+    if (!nextPlan) return completedCount === plans.length
+      ? "Every planned orbit has become a memory."
+      : "Past missions are ready to review.";
 
     const target = new Date(nextPlan.date);
     const diff = target - today;
@@ -177,47 +186,17 @@ export default function FutureOrbit() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#05020b] text-white">
-      <GlobalMusicPlayer8 />
-
-      {/* BACKGROUND */}
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_top,#321238_0%,#12071f_42%,#030106_100%)]" />
-      <div className="fixed left-[8%] top-[8%] h-[360px] w-[360px] rounded-full bg-pink-500/15 blur-[130px]" />
-      <div className="fixed bottom-[8%] right-[8%] h-[420px] w-[420px] rounded-full bg-fuchsia-500/15 blur-[150px]" />
-      <div className="fixed left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400/10 blur-[170px]" />
-
-      {/* TINY STARS */}
-      <div className="pointer-events-none fixed inset-0 opacity-70">
-        {[...Array(35)].map((_, index) => (
-          <motion.span
-            key={index}
-            className="absolute h-1 w-1 rounded-full bg-white"
-            style={{
-              left: `${(index * 29) % 100}%`,
-              top: `${(index * 47) % 100}%`,
-            }}
-            animate={{
-              opacity: [0.2, 1, 0.2],
-              scale: [1, 1.7, 1],
-            }}
-            transition={{
-              duration: 2.8 + (index % 4),
-              repeat: Infinity,
-              delay: index * 0.12,
-            }}
-          />
-        ))}
-      </div>
-
-      <section className="relative z-10 mx-auto max-w-6xl px-5 py-6">
+    <main className="future-orbit-page">
+      <GlobalMusicPlayer8 paused={Boolean(activeVideo)} />
+      <section className="future-shell">
         {/* HEADER */}
-        <header className="mb-10 flex items-center justify-between">
+        <header className="future-header flex items-center justify-between gap-2">
           <button
             onClick={() => navigate(`/year/${slug}/home`)}
             className="flex items-center gap-2 rounded-full border border-pink-200/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-[0.2em] text-pink-100/80 backdrop-blur-xl transition hover:bg-white/[0.09]"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back
+            <span>Back</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -242,106 +221,44 @@ export default function FutureOrbit() {
           </div>
         </header>
 
-        {/* HERO */}
-        <div className="mb-14 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+        <div className="future-hero">
           <div>
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-              className="mb-4 inline-flex items-center gap-2 rounded-full border border-pink-300/20 bg-pink-300/[0.08] px-4 py-2 text-xs uppercase tracking-[0.24em] text-pink-100/85"
-            >
-              <Sparkles className="h-4 w-4" />
-              Love mission roadmap
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl"
-            >
-              Places we haven’t reached yet, but the universe already knows.
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="mt-5 max-w-2xl text-sm leading-7 text-pink-50/65 sm:text-base"
-            >
-              A soft little space route of future dates, cafés, rooftops,
-              markets, and memories waiting to happen. Ridiculously dramatic for
-              a plan list, which means it is correct.
-            </motion.p>
+            <div className="future-eyebrow"><Sparkles aria-hidden="true" size={15} /> Love mission roadmap</div>
+            <h1>Places we haven’t reached yet, but the universe already knows.</h1>
+            <p className="future-description">A soft little space route of future dates, cafés, rooftops, markets, and memories waiting to happen.</p>
           </div>
-
-          {/* COUNTDOWN CARD */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.25 }}
-            className="rounded-[2rem] border border-pink-200/15 bg-white/[0.06] p-6 shadow-[0_0_90px_rgba(236,72,153,0.18)] backdrop-blur-2xl"
-          >
-            <div className="mb-5 flex items-center justify-between">
+          <section className="future-summary" aria-label="Orbit progress">
+            <div className="future-summary-title">
               <div>
-                <p className="text-xs uppercase tracking-[0.24em] text-pink-100/50">
-                  Next love orbit
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold text-white">
-                  {nextPlan ? nextPlan.title : "Orbit Complete"}
-                </h2>
+                <p>Next love orbit</p>
+                <h2>{nextPlan ? nextPlan.title : loading ? "Finding your orbit" : loadError ? "Roadmap unavailable" : !plans.length ? "No missions yet" : completedCount === plans.length ? "Orbit complete" : "Awaiting review"}</h2>
               </div>
-
-              <div className="rounded-full border border-pink-200/15 bg-pink-300/10 p-4">
-                <Rocket className="h-7 w-7 rotate-45 text-pink-100" />
-              </div>
+              <div className="future-summary-icon"><Rocket size={24} aria-hidden="true" /></div>
             </div>
-
-            <p className="text-sm text-pink-50/65">{getCountdown()}</p>
-
-            <div className="mt-7">
-              <div className="mb-2 flex justify-between text-xs uppercase tracking-[0.2em] text-white/40">
-                <span>Memory progress</span>
-                <span>{Math.round(spaceshipProgress)}%</span>
-              </div>
-
-              <div className="relative h-3 overflow-hidden rounded-full bg-white/10">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${spaceshipProgress}%` }}
-                  transition={{ duration: 1 }}
-                  className="h-full rounded-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-cyan-300"
-                />
-              </div>
+            <p className="future-summary-description">{getCountdown()}</p>
+            <div className="future-progress-label"><span>Memory progress</span><span>{completedCount}/{plans.length} missions</span></div>
+            <div className="future-progress" role="progressbar" aria-label="Memory progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(spaceshipProgress)}>
+              <span style={{ width: `${spaceshipProgress}%` }} />
             </div>
-          </motion.div>
+          </section>
         </div>
 
         {/* CONTENT */}
         {loading ? (
-          <div className="py-24 text-center text-sm uppercase tracking-[0.3em] text-white/40">
-            Loading future love coordinates...
+          <div className="future-roadmap-status" role="status">Loading future love coordinates…</div>
+        ) : loadError ? (
+          <div className="future-roadmap-status" role="alert">
+            <p>The mission roadmap couldn’t load.</p>
+            <button type="button" className="future-media-action" onClick={() => { setLoadError(false); setLoading(true); setLoadAttempt(attempt => attempt + 1); }}>Try again</button>
           </div>
+        ) : !plans.length ? (
+          <div className="future-roadmap-status">No missions yet.</div>
         ) : (
-          <div className="relative mx-auto max-w-5xl">
-            {/* LEFT VERTICAL LINE */}
-            <div className="absolute left-5 top-0 hidden h-full w-px bg-gradient-to-b from-pink-400/0 via-pink-300/40 to-cyan-300/0 sm:block" />
-
-            {/* MOVING ROCKET */}
-            <motion.div
-              animate={{ top: `${spaceshipProgress}%` }}
-              transition={{ duration: 0.9, ease: "easeInOut" }}
-              className="absolute left-5 z-30 hidden -translate-x-1/2 sm:block"
-            >
-              <div className="rounded-full border border-pink-200/25 bg-pink-300/10 p-3 shadow-[0_0_35px_rgba(244,114,182,0.65)] backdrop-blur-xl">
-                <Rocket className="h-6 w-6 rotate-90 text-pink-100" />
-              </div>
-            </motion.div>
-
-            <div className="space-y-8 pl-0 sm:pl-16">
+          <div className="future-roadmap">
+            <div className="future-roadmap-heading"><h2>Mission timeline</h2><span>{plans.length} {plans.length === 1 ? "mission" : "missions"}</span></div>
+            <div className="future-missions">
               {plans.map((plan, index) => {
-                const isPast = new Date(plan.date) < today;
+                const isPast = new Date(plan.date) < todayStart;
                 const isNext = nextPlan?._id === plan._id;
                 const canInteract = canInteractWithPlan(plan.date);
                 const canEdit = isAdmin && canInteract;
@@ -350,28 +267,14 @@ export default function FutureOrbit() {
                   canEdit && (!hasReview || editingReviewId === plan._id);
 
                 return (
-                  <motion.article
-                    key={plan._id}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: index * 0.06 }}
-                    className={`relative overflow-hidden rounded-[2rem] border bg-white/[0.055] backdrop-blur-2xl ${
-                      isNext
-                        ? "border-pink-300/35 shadow-[0_0_70px_rgba(236,72,153,0.18)]"
-                        : "border-white/10"
-                    }`}
-                  >
-                    {/* NODE DOT */}
-                    <div className="absolute -left-[52px] top-10 hidden h-4 w-4 rounded-full border border-pink-200/30 bg-[#12071f] shadow-[0_0_20px_rgba(244,114,182,0.7)] sm:block">
-                      <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-300" />
-                    </div>
-
-                    <div className="grid gap-0 md:grid-cols-[260px_1fr]">
-                      {/* IMAGE */}
-                      <div className="relative h-64 md:h-full">
+                  <article key={plan._id} className={`future-mission ${isNext ? "future-mission--next" : ""}`}>
+                    <div className="future-mission-grid">
+                      <div className="future-mission-cover">
                         <img
                           src={plan.image}
                           alt={plan.title}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover"
                         />
 
@@ -390,8 +293,8 @@ export default function FutureOrbit() {
                       </div>
 
                       {/* DETAILS */}
-                      <div className="p-6 sm:p-7">
-                        <div className="mb-4 flex flex-wrap items-center gap-3">
+                      <div className="future-mission-details">
+                        <div className="mb-2.5 flex flex-wrap items-center gap-2">
                           <span className="flex items-center gap-2 rounded-full border border-pink-200/15 bg-pink-300/10 px-3 py-1 text-xs text-pink-100/85">
                             <CalendarDays className="h-3.5 w-3.5" />
                             {formatDate(plan.date)}
@@ -427,7 +330,7 @@ export default function FutureOrbit() {
                           {plan.title}
                         </h2>
 
-                        <p className="mt-3 text-sm leading-6 text-pink-50/65">
+                        <p className="mt-2 text-sm leading-6 text-violet-50/75">
                           {plan.missionLine}
                         </p>
 
@@ -437,7 +340,7 @@ export default function FutureOrbit() {
                           </p>
                         )}
 
-                        <div className="mt-6 flex flex-wrap gap-3">
+                        <div className="mt-4 flex flex-wrap gap-2">
                           <a
                             href={plan.mapUrl}
                             target="_blank"
@@ -479,7 +382,7 @@ export default function FutureOrbit() {
                           </button>
                         </div>
 
-                        <div className="mt-6">
+                        <div className="mt-4">
                           <div className="mb-2 flex items-center justify-between gap-3">
                             <label
                               htmlFor={`review-${plan._id}`}
@@ -543,7 +446,7 @@ export default function FutureOrbit() {
                                 ? "Write what happened here after the mission..."
                                 : "Review unlocks on the mission date..."
                             }
-                            className={`min-h-[90px] w-full resize-none rounded-2xl border p-4 text-sm outline-none placeholder:text-white/30 ${
+                            className={`min-h-[68px] w-full resize-none rounded-2xl border p-4 text-sm outline-none placeholder:text-white/30 ${
                               isReviewEditing
                                 ? "border-white/10 bg-black/25 text-white focus:border-pink-300/35"
                                 : "cursor-not-allowed border-white/5 bg-black/10 text-white/35"
@@ -554,6 +457,8 @@ export default function FutureOrbit() {
                         <MissionMedia
                           plan={plan}
                           canInteract={canEdit}
+                          isLocked={!canInteract}
+                          onPlayVideo={setActiveVideo}
                           onUploaded={(updatedPlan) =>
                             setPlans((previousPlans) =>
                               previousPlans.map((previousPlan) =>
@@ -566,7 +471,7 @@ export default function FutureOrbit() {
                         />
                       </div>
                     </div>
-                  </motion.article>
+                  </article>
                 );
               })}
             </div>
@@ -575,18 +480,16 @@ export default function FutureOrbit() {
 
         {isAdmin && showCreateModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget && !creatingPlan) {
                 setShowCreateModal(false);
               }
             }}
           >
-            <motion.form
-              initial={{ opacity: 0, y: 18, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+            <form
               onSubmit={createPlan}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-pink-200/15 bg-[#12071f]/95 p-6 shadow-[0_0_100px_rgba(236,72,153,0.25)] backdrop-blur-2xl sm:p-8"
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-pink-200/15 bg-[#12071f]/95 p-6 shadow-[0_0_100px_rgba(236,72,153,0.25)] sm:p-8"
             >
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
@@ -722,11 +625,12 @@ export default function FutureOrbit() {
                   {creatingPlan ? "Adding..." : "Add Orbit"}
                 </button>
               </div>
-            </motion.form>
+            </form>
           </div>
         )}
 
       </section>
+      {activeVideo && <FutureOrbitVideo media={activeVideo} onClose={() => setActiveVideo(null)} />}
     </main>
   );
 }

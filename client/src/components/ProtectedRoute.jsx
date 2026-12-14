@@ -41,7 +41,7 @@ export default function ProtectedRoute() {
   if(page==="users" && (identity.role!=="admin"||!identity.rolesEnabled))return <Navigate to={base} replace/>;
   if(identity.role==="member"){
     const required=page==="final"?"quiz":page;
-    if(page==="landing"||worldSet.has(required)&&!identity.worlds.includes(required))return <Navigate to={base} replace/>;
+    if(worldSet.has(required)&&!identity.worlds.includes(required))return <Navigate to={base} replace/>;
   }
   return <Outlet context={identity}/>;
 }

@@ -10,7 +10,7 @@ const coming=[
 export default function ChapterPicker(){
   const access=useMoniAccess();
   const navigate=useNavigate();
-  const firstWorld=`/year/${encodeURIComponent(access.yearSlug)}/${access.role==="admin"?"landing":"home"}`;
+  const firstWorld=`/year/${encodeURIComponent(access.yearSlug)}/landing`;
   function logout(){
     localStorage.removeItem("moniverseToken");
     localStorage.removeItem("moniverseYearSlug");

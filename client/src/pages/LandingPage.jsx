@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   motion,
@@ -6,16 +6,39 @@ import {
   useTransform,
   useSpring,
   AnimatePresence,
+  MotionConfig,
+  useReducedMotion,
 } from "framer-motion";
 import { Sparkles, Compass } from "lucide-react";
 import LogoutButton from "../components/LogoutButton";
 import GlobalMusicPlayer from "../musicplayer/GlobalMusicPlayer";
+
+const seeded = (index) => {
+  const value = Math.sin(index * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+};
+const supernovaParticles = Array.from({ length: 64 }, (_, id) => {
+  const angle = (Math.PI * 2 * id) / 64;
+  const distance = 260 + seeded(id * 4) * 420;
+  return {
+    id,
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance,
+    size: 2 + seeded(id * 4 + 1) * 4,
+    delay: seeded(id * 4 + 2) * 0.18,
+    duration: 1.5 + seeded(id * 4 + 3) * 0.9,
+  };
+});
 
 export default function LandingPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [isActivating, setIsActivating] = useState(false);
   const supernovaSoundRef = useRef(null);
+  const entryTimer = useRef(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => () => window.clearTimeout(entryTimer.current), []);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -36,55 +59,20 @@ export default function LandingPage() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [mouseX, mouseY]);
 
-  const supernovaParticles = useMemo(
-    () =>
-      Array.from({ length: 64 }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / 64;
-        const distance = 260 + Math.random() * 420;
-        const size = 2 + Math.random() * 4;
-
-        return {
-          id: i,
-          x: Math.cos(angle) * distance,
-          y: Math.sin(angle) * distance,
-          size,
-          delay: Math.random() * 0.18,
-          duration: 1.5 + Math.random() * 0.9,
-        };
-      }),
-    []
-  );
-
   const handlePortalActivation = () => {
-    if (isActivating) return;
-
+    if (entryTimer.current !== null || isActivating) return;
+    const home = `/year/${encodeURIComponent(slug)}/home`;
+    if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      navigate(home);
+      return;
+    }
     setIsActivating(true);
-
     if (supernovaSoundRef.current) {
-  supernovaSoundRef.current.currentTime = 0;
-  supernovaSoundRef.current.volume = 0.8;
-  supernovaSoundRef.current.play().catch((error) => {
-    console.log("Audio play blocked:", error);
-  });
-}
-
-    document.body.animate(
-      [
-        { transform: "translate(0px, 0px)" },
-        { transform: "translate(-5px, 3px)" },
-        { transform: "translate(6px, -4px)" },
-        { transform: "translate(-4px, 2px)" },
-        { transform: "translate(5px, -2px)" },
-        { transform: "translate(0px, 0px)" },
-      ],
-      {
-        duration: 420,
-        iterations: 4,
-        easing: "ease-in-out",
-      }
-    );
-
-    setTimeout(() => navigate(`/year/${slug}/home`), 2400);
+      supernovaSoundRef.current.currentTime = 0;
+      supernovaSoundRef.current.volume = 0.8;
+      void supernovaSoundRef.current.play().catch(() => {});
+    }
+    entryTimer.current = window.setTimeout(() => navigate(home), 2400);
   };
 
   const dustParticles = [
@@ -99,7 +87,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="relative flex h-screen w-screen select-none flex-col items-center justify-between overflow-hidden bg-[#020205] px-4 py-5 text-[#f4f4f7] sm:px-6 sm:py-6 md:px-8 md:py-7">
+    <MotionConfig reducedMotion="user"><div className="relative flex min-h-[100svh] w-full select-none flex-col items-center justify-between overflow-hidden bg-[#020205] px-4 py-5 text-[#f4f4f7] sm:px-6 sm:py-6 md:px-8 md:py-7">
       <GlobalMusicPlayer />
       <audio ref={supernovaSoundRef} src="/sounds/explosion.mp3" preload="auto" />
       <div
@@ -354,6 +342,14 @@ export default function LandingPage() {
             <div className="h-[88%] w-[88%] rounded-full border border-white/10 bg-[radial-gradient(circle_at_center,#fff7d6_0%,#ffcf5a_18%,#ff9500_45%,#ff5e00_75%,#5c1400_100%)] shadow-[inset_0_0_60px_rgba(255,255,255,0.55)]" />
           </motion.div>
 
+          <button
+            type="button"
+            aria-label="Ignite the star"
+            disabled={isActivating}
+            onClick={handlePortalActivation}
+            className="absolute z-40 h-[44%] w-[44%] cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-orange-200 disabled:pointer-events-none"
+          />
+
           <AnimatePresence>
             {isActivating && (
               <motion.div
@@ -361,7 +357,7 @@ export default function LandingPage() {
                 animate={{ opacity: [0, 1, 0.8, 0], scale: [0.55, 1.6, 3.4, 6] }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 2.15, ease: "easeOut" }}
-                className="absolute z-20 h-[68%] w-[68%] rounded-full bg-white blur-md mix-blend-screen"
+                className="absolute z-20 h-[68%] w-[68%] rounded-full bg-orange-100/65 blur-md mix-blend-screen"
               />
             )}
           </AnimatePresence>
@@ -442,17 +438,17 @@ export default function LandingPage() {
         {isActivating && (
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.35, 1, 0] }}
+            animate={{ opacity: [0, 0.16, 0.31, 0] }}
             exit={{ opacity: 0 }}
             transition={{
               duration: 2.35,
               times: [0, 0.28, 0.62, 1],
               ease: "easeInOut",
             }}
-            className="pointer-events-none absolute inset-0 z-[100] bg-white"
+            className="pointer-events-none absolute inset-0 z-[100] bg-[#fff0cb]"
           />
         )}
       </AnimatePresence>
-    </div>
+    </div></MotionConfig>
   );
 }

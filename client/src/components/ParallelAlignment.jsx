@@ -7,8 +7,8 @@ const sequence=["Calibrating the observatory","Aligning the timelines","Opening 
 export default function ParallelAlignment({slug,onSkip}) {
   const [step,setStep]=useState(0);
   useEffect(()=>{
-    const first=window.setTimeout(()=>setStep(1),900);
-    const second=window.setTimeout(()=>setStep(2),2530);
+    const first=window.setTimeout(()=>setStep(1),800);
+    const second=window.setTimeout(()=>setStep(2),2450);
     return()=>{window.clearTimeout(first);window.clearTimeout(second);};
   },[]);
   return <section className="parallel-alignment" aria-labelledby="parallel-alignment-title">

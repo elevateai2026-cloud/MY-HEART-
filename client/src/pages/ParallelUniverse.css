@@ -135,3 +135,23 @@
  .parallel-boot-copy{margin-bottom:clamp(2.6rem,12svh,5.6rem)}
  .parallel-boot-copy h1{font-size:clamp(1.12rem,6.35vw,2rem);text-wrap:balance}
 }
+
+/* Spin each texture inside its tilted disc, not as a flat rocking card. */
+.parallel-world-art img {
+  animation: parallel-disc-spin var(--disc-duration, 11s) linear infinite;
+  transform-origin: var(--disc-center, 50% 50%);
+  will-change: transform;
+}
+.parallel-world-radiant .parallel-world-art img { --disc-duration: 13s; animation-duration: var(--disc-duration); }
+.parallel-world-dystopian .parallel-world-art img { --disc-duration: 15s; animation-duration: var(--disc-duration); }
+@keyframes parallel-disc-spin {
+  from { transform: rotate(-31deg) scaleY(.60) rotate(0turn) scaleY(1.666667) rotate(31deg); }
+  to   { transform: rotate(-31deg) scaleY(.60) rotate(1turn) scaleY(1.666667) rotate(31deg); }
+}
+@media (max-height: 720px) and (min-width: 701px) {
+  .parallel-field { min-height: 0; max-width: 1000px; }
+  .parallel-world-art { max-width: 310px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parallel-world-art img { will-change: auto; }
+}

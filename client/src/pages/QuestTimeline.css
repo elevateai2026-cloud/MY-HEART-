@@ -74,3 +74,24 @@
 @media(prefers-reduced-motion:reduce){.moni-journey *,.moni-final-surprise *{scroll-behavior:auto!important}.moni-quest-radiance{transition:none}.moni-journey .animate-pulse,.moni-final-surprise .animate-pulse{animation:none}}
 .moni-final-video-fallback{height:100%;display:grid;place-items:center;padding:1rem 1rem 5rem}
 .moni-final-video-fallback video{width:min(100%,54rem);max-height:calc(100svh - 9rem);object-fit:contain;border:1px solid #dbaa7d87;border-radius:1rem;box-shadow:0 0 0 4px #d9a56825,0 6px 46px #080309;aspect-ratio:16/9;background:#100a1a}
+
+/* Reserve the feedback row so correct/incorrect answers cannot move the panel. */
+.moni-birthday-quest[data-stage="quiz"] .moni-quest-stage { place-items:start center; padding:clamp(.7rem,2.6svh,1.45rem) 1rem 1.4rem; }
+.moni-quest-quiz { max-width:31rem; }
+.moni-quest-progress { margin-bottom:.85rem; }
+.moni-quest-count { margin:.58rem 0 0; }
+.moni-quest-panel { padding:clamp(.8rem,2.15svh,1.25rem); }
+.moni-quest-question { font-size:clamp(1.23rem,min(3.3vw,3.65svh),1.7rem); text-wrap:balance; }
+.moni-quest-answers { display:grid; gap:.42rem; margin-top:.85rem; }
+.moni-quest-option { min-height:44px; padding:.38rem .73rem; font-size:.89rem; }
+.moni-quest-option[aria-disabled="true"] { cursor:default; }
+.moni-quest-option:not([aria-disabled="true"]):hover { background:#492856; border-color:#f1c17ca8; }
+.moni-quest-option[aria-disabled="true"]:not([data-state="correct"]):hover { background:#201130c7; border-color:#e2b58266; }
+.moni-quest-feedback-slot { display:grid; min-height:3.45rem; margin-top:.72rem; }
+.moni-quest-feedback { gap:.45rem; padding:.33rem .56rem; }
+.moni-quest-feedback-text { font-size:.82rem; line-height:1.24; }
+.moni-quest-proceed { flex:none; min-height:40px; padding-inline:.63rem; }
+@media(max-width:450px) {
+  .moni-birthday-quest[data-stage="quiz"] .moni-quest-stage { padding-inline:.65rem; }
+  .moni-quest-feedback-slot { min-height:3.6rem; }
+}

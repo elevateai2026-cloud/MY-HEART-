@@ -50,18 +50,13 @@ function TimelineDialog({ timeline, onClose }) {
 }
 
 
-const alignmentKey = "moniverse-parallel-aligned";
-const alignmentDuration=3650;
-function initialAlignment(){
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
-  try{return !sessionStorage.getItem(alignmentKey);}catch{return true;}
-}
+const alignmentDuration = 4400;
 
 export default function ParallelUniverse() {
   const {slug}=useParams();
   const [selectedId,setSelectedId]=useState(null);
   const [useCanvas,setUseCanvas]=useState(false);
-  const [intro,setIntro]=useState(initialAlignment);
+  const [intro,setIntro]=useState(true);
   const reducedMotion=useReducedMotion();
   const endRequested=useRef(false);
   const heading=useRef(null);
@@ -69,7 +64,6 @@ export default function ParallelUniverse() {
   const showingIntro=intro&&!reducedMotion;
 
   const completeAlignment=useCallback((moveFocus=false)=>{
-    try{sessionStorage.setItem(alignmentKey,"yes");}catch{/* Storage may be disabled. */}
     endRequested.current=moveFocus;
     setIntro(false);
   },[]);

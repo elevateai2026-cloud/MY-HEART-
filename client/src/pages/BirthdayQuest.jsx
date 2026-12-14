@@ -48,7 +48,6 @@ export default function BirthdayQuest() {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const focusQuestion = useCallback(node => node?.focus({preventScroll:true}),[]);
-  const focusProceed = useCallback(node => node?.focus({preventScroll:true}),[]);
 
   const [gameState, setGameState] = useState("intro");
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -155,9 +154,9 @@ export default function BirthdayQuest() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -22 }}
               transition={{ duration: 0.55 }}
-              className="flex w-full max-w-3xl flex-col items-center"
+              className="moni-quest-quiz flex w-full flex-col items-center"
             >
-              <div className="moni-quest-progress mb-4 flex w-full flex-col items-center">
+              <div className="moni-quest-progress flex w-full flex-col items-center">
                 <div className="flex items-center justify-center">
                   {questions.map((_, index) => {
                     const isActive = index === currentQuestion;
@@ -212,7 +211,7 @@ export default function BirthdayQuest() {
                   })}
                 </div>
 
-                <p className="mt-4 text-[10px] uppercase tracking-[0.3em] text-white/38">
+                <p className="moni-quest-count text-[10px] uppercase tracking-[0.3em] text-white/38">
                   {restoredCount} / {questions.length} memories restored
                 </p>
               </div>
@@ -224,7 +223,7 @@ export default function BirthdayQuest() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -18 }}
                   transition={{ duration: 0.35 }}
-                  className="moni-quest-panel relative w-full max-w-xl"
+                  className="moni-quest-panel relative w-full"
                 >
                   <div className="absolute right-0 top-0 p-5 opacity-20">
                     <Sparkles className="h-5 w-5 text-orange-200" />
@@ -234,7 +233,7 @@ export default function BirthdayQuest() {
                     {questions[currentQuestion].question}
                   </h2>
 
-                  <div className="mt-6 space-y-3">
+                  <div className="moni-quest-answers">
                     {questions[currentQuestion].options.map((option) => {
                       const isSelected = selectedOption === option;
                       let optionStyle =
@@ -255,7 +254,7 @@ export default function BirthdayQuest() {
                           key={option}
                           type="button"
                           aria-pressed={isSelected}
-                          disabled={feedback?.isCorrect}
+                          aria-disabled={Boolean(feedback?.isCorrect)}
                           onClick={() => handleOptionClick(option)}
                           data-state={isSelected&&feedback?(feedback.isCorrect?"correct":"wrong"):undefined} className={`moni-quest-option group flex w-full items-center justify-between border text-left ${optionStyle}`}
                         >
@@ -272,14 +271,15 @@ export default function BirthdayQuest() {
                     })}
                   </div>
 
-                  <AnimatePresence>
+                  <div className="moni-quest-feedback-slot">
+                   <AnimatePresence>
                     {feedback && (
                       <motion.div
-                        role="status" aria-live="polite"
+
                         initial={{ opacity: 0, y: reduceMotion?0:8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
-                        className={`mt-5 flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+                        className={`moni-quest-feedback flex items-center rounded-xl border ${
                           feedback.isCorrect
                             ? "border-orange-300/20 bg-orange-400/10 text-orange-100"
                             : "border-white/10 bg-white/[0.025] text-white/45"
@@ -291,7 +291,7 @@ export default function BirthdayQuest() {
                           <AlertCircle className="h-5 w-5 shrink-0 text-white/35" />
                         )}
 
-                        <span className="text-sm font-light">
+                        <span role="status" className="moni-quest-feedback-text">
                           {feedback.message}
                         </span>
 
@@ -299,7 +299,7 @@ export default function BirthdayQuest() {
                           <motion.button
                             initial={{ scale: 0.92 }}
                             animate={{ scale: 1 }}
-                            onClick={handleNext} ref={focusProceed}
+                            onClick={handleNext}
                             className="moni-quest-primary moni-quest-proceed ml-auto"
                           >
                             Proceed <Radio className="h-3 w-3 animate-pulse" />
@@ -307,7 +307,8 @@ export default function BirthdayQuest() {
                         )}
                       </motion.div>
                     )}
-                  </AnimatePresence>
+                   </AnimatePresence>
+                  </div>
                 </motion.div>
               </AnimatePresence>
             </motion.div>

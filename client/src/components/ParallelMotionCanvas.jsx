@@ -47,10 +47,10 @@ function glow(ctx,x,y,r,c,opacity){
   ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
 }
 function drawPortal(ctx,w,h,t,staticFrame){
-  const stage=staticFrame ? .77 : clamp(t/3.65), cx=w*.5,cy=h*.495;
+  const stage=staticFrame ? .77 : clamp(t/4.4), cx=w*.5,cy=h*.495;
   const unit=Math.min(w*.43,h*.52);
-  const assembled=smooth(.03,.58,stage), open=smooth(.45,.96,stage);
-  const radius=unit*mix(.58,.86,assembled);
+  const assembled=smooth(.03,.58,stage), open=smooth(.40,.91,stage);
+  const radius=unit*mix(.55,.97,assembled)*mix(1,1.13,open);
   const energy=staticFrame?1:Math.sin(t*2.7)*.07+.93;
   ctx.save();
   ctx.globalCompositeOperation="lighter";
@@ -82,9 +82,9 @@ function drawPortal(ctx,w,h,t,staticFrame){
   ctx.restore();
   ctx.save();
   ctx.globalCompositeOperation="lighter";
-  ring(ctx,cx,cy,radius*1.16,1.03,-.91+t*.26,t*-.67,assembled*.73,colors[0],true);
-  ring(ctx,cx,cy,radius*.96,1.19,.61-t*.19,t*1.05,assembled*.70,[238,195,129],true);
-  ring(ctx,cx,cy,radius*.73,.82,-.36+t*.18,t*-.85,assembled*.49,colors[2],true);
+  ring(ctx,cx,cy,radius*1.16,1.03,-.91+t*.26,t*-1.60,assembled*.73,colors[0],true);
+  ring(ctx,cx,cy,radius*.96,1.19,.61-t*.19,t*2.12,assembled*.70,[238,195,129],true);
+  ring(ctx,cx,cy,radius*.73,.82,-.36+t*.18,t*-1.38,assembled*.49,colors[2],true);
   ring(ctx,cx,cy,radius*(.47+.08*open),.14,-.2,t*1.15,assembled*(.42+open*.28),colors[2]);
   ring(ctx,cx,cy,radius*(.53+.06*open),.28,.22,t*-1.12,assembled*.32,colors[1]);
   for(let i=0;i<30;i++){

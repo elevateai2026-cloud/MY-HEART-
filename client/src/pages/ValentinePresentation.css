@@ -1,0 +1,91 @@
+/* The same foil, paper and cherry-velvet palette across the Rose chapter. */
+.rose-chapter{--foil:#dda46b;--rose-light:#ffd0c9;--rose-shade:#250a13}
+.rose-rule{display:flex;align-items:center;justify-content:center;gap:6px;margin:.75rem auto;width:min(40%,120px);height:8px;color:var(--foil)}
+.rose-rule::before,.rose-rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#dca76d)}
+.rose-rule::after{transform:scaleX(-1)}
+.rose-rule span{width:6px;height:6px;border:1px solid currentColor;transform:rotate(45deg);box-shadow:0 0 8px #ffbf83a0}
+.rose-petals i{background:radial-gradient(ellipse at 38% 25%,#ffd0c7,#e5809e 45%,#8b2149 90%);box-shadow:0 0 5px #ff568160;filter:hue-rotate(var(--hue));border-radius:62% 34% 68% 20%}
+.rose-petals i:nth-child(4n){filter:hue-rotate(var(--hue)) blur(1px);width:calc(var(--petal-size)*1.45);height:calc(var(--petal-size)*1.8)}
+.rose-petals i:nth-child(7n){z-index:1;box-shadow:0 0 12px #ff567d92}
+.rose-view-invitation .rose-scene{background-image:radial-gradient(ellipse at 62% 32%,#6f243127,#200c15a1 55%,#17080ef7 100%),linear-gradient(0deg,#1a080d,#1a080d19 53%),url('/moniverse/valentine/conservatory.webp')}
+.rose-invite-stage{width:min(1180px,calc(100% - 48px));min-height:0;margin:clamp(8px,2vh,24px) auto 8px;display:grid;grid-template-columns:42% 58%;align-items:center;justify-items:stretch;text-align:center;gap:0;padding:clamp(15px,3vh,29px) clamp(20px,4.7vw,64px);border:1px solid #d5a27598;border-radius:21px;background:radial-gradient(ellipse at 70% 59%,#72304944,transparent 61%),linear-gradient(115deg,#270e15c7,#21081138 70%,#370b16aa);box-shadow:inset 0 0 65px #110407a6,0 18px 90px #0a030ad9;isolation:isolate}
+.rose-invite-stage::after{position:absolute;inset:6px;content:"";border:1px solid #f2be8140;border-radius:15px;pointer-events:none}
+.rose-invite-copy{position:relative;padding:14px 14px 18px 0;border-right:1px solid #ca895354;z-index:2}
+.rose-invite-copy::after{content:"";position:absolute;width:7px;height:7px;right:-4px;top:50%;transform:rotate(45deg);background:#572133;border:1px solid #ecc59b}
+.rose-invite-copy .rose-kicker{font-family:Georgia,serif;letter-spacing:.24em;line-height:1.75}
+.rose-invite-copy h1{font-size:clamp(2.65rem,min(6vw,10vh),5.15rem);line-height:.99}
+.rose-invite-copy h1 em{color:#ffc4c7}
+.rose-invite-copy .rose-invite-subtitle{font:italic clamp(1.08rem,2vw,1.58rem) Georgia,serif;margin:clamp(13px,3vh,25px) 0 18px;color:#ffe0c0}
+.rose-invite-copy .rose-button{font:italic clamp(1rem,2vw,1.28rem) Georgia,serif;gap:.9rem;color:#fff1dc;background:linear-gradient(180deg,#9c374d,#541b2b);border:1px solid #dfab71;padding:9px 23px;box-shadow:inset 0 0 0 1px #fdcfa14d,0 5px 22px #0b030854}
+.rose-invite-copy .rose-button:hover{background:linear-gradient(180deg,#b94a63,#692139);box-shadow:0 6px 32px #f2769380}
+.rose-prop{position:relative;width:100%;padding-left:clamp(7px,2vw,27px);align-self:center;display:grid;place-items:center;perspective:850px}
+.rose-prop img{width:100%;max-height:min(57vh,480px);height:auto;object-fit:contain;filter:drop-shadow(3px 15px 25px #14050cb2);position:relative;z-index:2;animation:rose-arrive .7s ease-out both}
+.rose-prop-paper{opacity:0;position:absolute;inset:26% 24% 30% 25%;background:#fff0d2;color:#822940;border:1px solid #bf8261;outline:1px solid #c49673;outline-offset:-8px;display:grid;place-content:center;justify-items:center;gap:8px;font:italic clamp(1rem,3vw,1.8rem) Georgia,serif;box-shadow:0 10px 28px #260a15a8}
+.rose-prop-glow{position:absolute;z-index:3;width:26%;aspect-ratio:1;left:42%;top:31%;border-radius:50%;background:radial-gradient(circle,#ffd4b59a,#ffa58746 25%,transparent 70%);opacity:0;pointer-events:none}
+.rose-stage-open .rose-prop-paper{animation:rose-keepsake-rise .83s .12s both}
+.rose-stage-open .rose-prop-glow{animation:rose-wax-flash .78s both}
+.rose-stage-open .rose-prop img{animation:rose-keepsake-tilt .95s both}
+.rose-stage-open .rose-invite-copy{animation:rose-invite-fade .38s .56s both}
+.rose-seal-sparks{position:absolute;left:55%;top:45%;z-index:4;pointer-events:none}
+.rose-seal-sparks i{position:absolute;width:5px;height:7px;border-radius:70% 15%;background:#ffc4c1;box-shadow:0 0 10px #ffa0ad;animation:rose-petal-burst .69s both;rotate:var(--angle)}
+@keyframes rose-keepsake-rise{0%{opacity:0;transform:translateY(11%) rotate(-7deg) scale(.77)}40%{opacity:1}100%{opacity:1;transform:translateY(-90%) rotate(-5deg) scale(1.02)}}
+@keyframes rose-wax-flash{0%,100%{opacity:0;transform:scale(.75)}40%{opacity:1;transform:scale(1.55)}}
+@keyframes rose-keepsake-tilt{55%{transform:translateY(6%) rotateX(-9deg)}100%{transform:translateY(12%) rotateX(-14deg) scale(.94);opacity:.48}}
+@keyframes rose-invite-fade{to{opacity:0;transform:translateX(-8px)}}
+@keyframes rose-petal-burst{0%{opacity:0;transform:translateY(0)}28%{opacity:1}100%{opacity:0;transform:translateY(var(--reach)) scale(.45)}}
+
+/* Paginated stationery. The book controls remain outside the artwork. */
+.rose-letter-reader{max-width:640px;padding:clamp(11px,2.5vh,26px) 0 4px}
+.rose-letter-reader h1{font:italic clamp(1.95rem,5.4vw,3.25rem)/1.07 Georgia,serif;text-shadow:0 2px 12px #12050a}
+.rose-letter-reader .rose-rule{margin:.55rem auto .7rem}
+.rose-letter-reader .rose-stationery{width:min(100%,570px);margin:0 auto;min-height:clamp(235px,46svh,420px);display:grid;grid-template-rows:1fr;align-items:center;padding:clamp(66px,10vh,96px) clamp(23px,5.2vw,49px) clamp(33px,4.7vh,46px);border:1px solid #d5aa80;outline:none;border-radius:9px 7px 10px 6px;background:#fff0d7 url('/moniverse/valentine/letter-stationery.webp') 50% 0/100% 100% no-repeat;box-shadow:0 12px 26px #11050d86,0 0 0 1px #e8bfa333,0 24px 64px #16070fd4}
+.rose-sheet-copy{animation:rose-turn .36s cubic-bezier(.2,.65,.25,1) both;transform-origin:left center}
+.rose-sheet-copy p{color:#3d181e;font:clamp(1rem,2.1vw,1.19rem)/1.53 Georgia,serif;margin:0 0 .72em;overflow-wrap:break-word;text-wrap:pretty}
+.rose-sheet-copy p:last-child{margin-bottom:0}
+.rose-sheet-copy .rose-salutation{color:#782e3d;font-size:clamp(1.28rem,3vw,1.67rem);font-style:italic}
+@keyframes rose-turn{from{transform:perspective(800px) rotateY(-7deg) translateX(-6px);opacity:0}to{transform:perspective(800px) rotateY(0);opacity:1}}
+.rose-letter-pagination{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#ffdfba;font:600 .88rem Georgia,serif;gap:8px;width:min(100%,570px);margin:11px auto 0;padding:0 2px}
+.rose-page-back{justify-self:start;display:grid;place-items:center;width:44px;height:44px;color:#fce2c6;border:1px solid #d6a37d86;border-radius:999px;background:#280d17;cursor:pointer}
+.rose-page-back:not(:disabled):hover{background:#662137}
+.rose-page-back:disabled{opacity:.5;cursor:default}
+.rose-letter-reader .rose-letter-pagination .rose-button{justify-self:end;margin:0;font:italic 1rem Georgia,serif;white-space:nowrap;padding:.5rem clamp(.58rem,2.2vw,1.1rem)}
+.rose-view-letter .rose-footer{padding:15px}
+
+/* Rose Garden, date choices and scrapbook decorations are shared, not new flows. */
+.rose-emblem{display:grid;place-items:center;border:1px solid #dca97c9c;border-radius:50%;color:#f7acaa;background:radial-gradient(circle,#803c488a,#451723 75%);width:50px;height:50px;box-shadow:inset 0 0 0 3px #3e1724,0 0 14px #ffa07418}
+.rose-memory,.rose-day{position:relative;isolation:isolate}
+.rose-memory::before{content:"";pointer-events:none;position:absolute;inset:5px;border:1px solid #efb78035;border-radius:inherit;z-index:-1}
+.rose-memory strong{color:#ffeed9}
+.rose-memory:hover .rose-emblem{box-shadow:inset 0 0 0 3px #3e1724,0 0 21px #ff8c7c62}
+.rose-memory-flourish .rose-memory,.rose-choice{animation:rose-arrive .5s both}
+.rose-memory-grid button:nth-child(2){animation-delay:.07s}
+.rose-memory-grid button:nth-child(3){animation-delay:.14s}
+.rose-days{background:linear-gradient(155deg,#3c1420e8,#210811ee);box-shadow:inset 0 0 0 5px #edbd8512}
+.rose-day:not(:disabled){background:radial-gradient(ellipse at 50% 0,#813b4c,#32101f 82%)}
+.rose-finale-bloom{border:1px solid #e1a66f8c;border-radius:50%;width:95px;height:95px;margin:0 auto 12px;display:grid;place-items:center;background:radial-gradient(circle,#86324b9c,#280d1b4a 70%);box-shadow:0 0 34px #ff657f40}
+.rose-finale-bloom svg{width:51px;height:51px}
+.rose-print{border:1px solid #ddaa79;background:linear-gradient(140deg,#fff2d9,#f1d2a7);box-shadow:0 8px 19px #17040bb2;transition:transform .24s,box-shadow .24s}
+.rose-print:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 12px 26px #1c0812}
+.rose-print-empty{background:radial-gradient(ellipse,#f8e7c9,#e8c6a7)}
+.rose-dialog{border:1px solid #edb783aa;box-shadow:inset 0 0 0 5px #ffc98e1a,0 15px 84px #090205}
+.rose-dialog h2{color:#ffe2bf}
+@media(max-width:650px){
+  .rose-view-invitation .rose-scene{background-image:radial-gradient(ellipse at 50% 32%,#510f2940,#200a13a8 65%,#17080ef5),url('/moniverse/valentine/conservatory-mobile.webp')}
+  .rose-invite-stage{width:calc(100% - 28px);margin:6px auto 0;min-height:0;padding:11px 11px 13px;grid-template-columns:1fr;gap:0}
+  .rose-invite-copy{border-right:none;padding:9px 0 0;display:contents}
+  .rose-invite-copy::after{display:none}
+  .rose-invite-copy .rose-kicker{grid-row:1;margin:5px 0 0;font-size:.57rem}
+  .rose-invite-copy .rose-rule{grid-row:2;margin:.36rem auto}
+  .rose-invite-copy h1{grid-row:3;font-size:clamp(2.4rem,min(12vw,8.6svh),3.6rem);position:relative;z-index:3}
+  .rose-prop{grid-row:4;padding:0;width:min(100%,360px);margin:0 auto;z-index:1}
+  .rose-prop img{max-height:min(34svh,265px)}
+  .rose-invite-copy .rose-invite-subtitle{grid-row:5;margin:3px auto 9px;font-size:1.05rem}
+  .rose-invite-copy .rose-button{grid-row:6;justify-self:center;margin:0 auto 4px}
+  .rose-letter-reader .rose-stationery{padding:clamp(55px,10svh,76px) clamp(22px,6.4vw,34px) 34px;min-height:clamp(215px,42svh,345px)}
+  .rose-emblem{width:38px;height:38px}
+  .rose-emblem svg{width:22px;height:22px}
+  .rose-choice{min-height:155px}
+  .rose-petals i:nth-child(6n){display:none}
+}
+@media(max-width:650px) and (max-height:650px){.rose-prop img{max-height:30svh}.rose-invite-copy h1{font-size:2.55rem}.rose-view-invitation .rose-footer{padding-top:12px;padding-bottom:10px}.rose-letter-reader .rose-stationery{padding-top:55px}}
+@media(prefers-reduced-motion:reduce){.rose-chapter .rose-petals,.rose-chapter .rose-seal-sparks{display:none}.rose-chapter *{animation:none!important;transition:none!important}}

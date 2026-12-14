@@ -63,3 +63,13 @@
  .moni-universal .moni-admin-link{margin-top:1rem}
  .moni-universal .moni-invite-note{margin-top:1.12rem}
 }
+
+.moni-login-sound {
+  position:absolute; z-index:10; top:clamp(.8rem,2.5vw,1.65rem); right:clamp(.9rem,3.25vw,2.65rem);
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  border:1px solid #e0b18180; background:#1b0d20d9; color:#ffe2b7;
+  box-shadow:0 3px 18px #1b0d2059; cursor:pointer;
+}
+.moni-login-sound svg { width:19px; height:19px; }
+.moni-login-sound:is(:hover,:focus-visible) { color:#fff3df; border-color:#ffd5a8; }
+.moni-login-sound:focus-visible { outline:2px solid #ffd5a8; outline-offset:3px; }

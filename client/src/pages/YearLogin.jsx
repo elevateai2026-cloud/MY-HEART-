@@ -3,6 +3,7 @@ import { Navigate,useNavigate } from "react-router-dom";
 import { ArrowRight,Eye,EyeOff,LockKeyhole,Shield,Sparkle,UserRound } from "lucide-react";
 import CelestialCardDecoration,{ CelestialCompass } from "../components/CelestialCardDecoration";
 import SpinningEarth from "../components/SpinningEarth";
+import LoginSoundtrack from "../components/LoginSoundtrack";
 import { accessApi } from "../lib/api";
 import "./MoniverseChapters.css";
 import "./CelestialSignIn.css";
@@ -29,6 +30,7 @@ export default function YearLogin(){
     finally{setBusy(false);}
   }
   return <main className="moni-universal">
+    <LoginSoundtrack />
     <div className="moni-login-cosmos" aria-hidden="true">
       <div className="moni-login-trajectory">
         <div className="moni-login-ring" />

@@ -82,3 +82,10 @@
 @media(prefers-reduced-motion:reduce){.moni-planet-space,.moni-planet-rose{z-index:2}}
 
 .moni-chapter-empty{grid-column:1/-1;text-align:center;padding:2rem;color:#f4d4be}
+
+.moni-chapters-actions{display:flex;align-items:center;gap:clamp(.5rem,1.2vw,1rem)}
+.moni-chapters-actions>button{white-space:nowrap}
+.moni-chapters-nav .moni-chapter-sound{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #e0b18180;background:#1b0d20d9;color:#ffe2b7}
+.moni-chapter-sound svg{width:18px;height:18px}
+.moni-chapters-nav .moni-chapter-sound:is(:hover,:focus-visible){border-color:#ffd5a8;color:#fff3df}
+.moni-chapter-sound:focus-visible{outline:2px solid #ffd5a8;outline-offset:3px}

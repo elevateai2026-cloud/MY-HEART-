@@ -1,6 +1,7 @@
 import { Link,useNavigate } from "react-router-dom";
 import { ArrowRight,Sparkle } from "lucide-react";
 import { defaultChapters, primaryChapter, useMoniAccess } from "../lib/moni-access";
+import LoginSoundtrack from "../components/LoginSoundtrack";
 import "./MoniverseChapters.css";
 
 const coming=[
@@ -18,7 +19,7 @@ export default function ChapterPicker(){
     navigate("/",{replace:true});
   }
   return <main className="moni-chapters">
-    <header className="moni-chapters-nav"><span className="moni-universal-brand"><Sparkle aria-hidden="true"/>MONIVERSE</span><button type="button" onClick={logout}>Sign out</button></header>
+    <header className="moni-chapters-nav"><span className="moni-universal-brand"><Sparkle aria-hidden="true"/>MONIVERSE</span><div className="moni-chapters-actions"><LoginSoundtrack src="/music/chapter-romantic.mp3" location="chapter" className="moni-chapter-sound"/><button type="button" onClick={logout}>Sign out</button></div></header>
     <section className="moni-chapter-intro">
       <p className="moni-eyebrow">The moments we keep</p>
       <h1>Choose a chapter</h1>

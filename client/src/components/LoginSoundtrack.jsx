@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
-export default function LoginSoundtrack() {
+export default function LoginSoundtrack({ src = "/music/login-romantic.mp3", location = "login", className = "moni-login-sound" } = {}) {
   const audioRef = useRef(null);
   const controlRef = useRef(null);
   const mayStart = useRef(true);
@@ -23,7 +23,7 @@ export default function LoginSoundtrack() {
       window.removeEventListener("keydown", playOnInteraction);
       audio.pause();
     };
-  }, []);
+  }, [src]);
 
   function toggle() {
     const audio = audioRef.current;
@@ -33,10 +33,10 @@ export default function LoginSoundtrack() {
   }
 
   return <>
-    <audio ref={audioRef} src="/music/login-romantic.mp3" preload="none" loop
+    <audio ref={audioRef} src={src} preload="none" loop
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setPlaying(false)} />
-    <button ref={controlRef} type="button" className="moni-login-sound"
-      aria-label={playing ? "Pause login music" : "Play login music"}
+    <button ref={controlRef} type="button" className={className}
+      aria-label={`${playing ? "Pause" : "Play"} ${location} music`}
       onClick={toggle}>
       {playing ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
     </button>

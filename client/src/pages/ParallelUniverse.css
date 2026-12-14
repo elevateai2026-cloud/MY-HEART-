@@ -155,3 +155,40 @@
 @media (prefers-reduced-motion: reduce) {
   .parallel-world-art img { will-change: auto; }
 }
+
+/* Full-scene opening: the observatory silhouettes stay beneath a moving nebula. */
+.parallel-alignment {
+  background-position:center 53%;
+  background-color:#150727;
+}
+.parallel-aurora-backdrop {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 22% 42%,#551d818f,transparent 58%),
+    radial-gradient(ellipse at 78% 29%,#124c7873,transparent 55%),
+    url("/moniverse/world-picker/purple-observatory.webp") center 42%/cover no-repeat;
+  mix-blend-mode:screen;
+  opacity:.63;
+  animation:parallel-aurora-sweep 4.4s cubic-bezier(.22,.55,.33,1) both;
+}
+.parallel-alignment::before {
+  z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,#10061b58,transparent 19%,transparent 58%,#10051b86 76%,#0e061acd);
+}
+.parallel-alignment .parallel-portal-art { inset:0; }
+.parallel-boot-copy {
+  margin-bottom:clamp(1.4rem,5svh,4rem);
+  text-shadow:0 2px 16px #130525;
+}
+.parallel-boot-copy h1 { color:#ffeddb; text-shadow:0 2px 20px #b453efb0,0 4px 23px #11021e; }
+.parallel-boot-stage>span {
+  display:inline-block;margin-right:.48rem;padding:.26rem .48rem;
+  border:1px solid #d598e777;border-radius:999px;
+  color:#f6d9ff;background:#1d092ba8;font:600 .59rem/1.2 system-ui,sans-serif;
+  letter-spacing:.13em;font-variant-numeric:tabular-nums;
+}
+.parallel-boot-rail>b { animation-duration:4.4s; }
+@keyframes parallel-aurora-sweep {
+  from { opacity:.44; transform:scale(1.02) rotate(-1deg); }
+  to   { opacity:.75; transform:scale(1.15) rotate(2deg); }
+}

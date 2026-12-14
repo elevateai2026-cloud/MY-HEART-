@@ -17,11 +17,12 @@ export default function ParallelAlignment({slug,onSkip}) {
       <span><Sparkles aria-hidden="true"/> MoniVerse</span>
       <button type="button" onClick={onSkip}>Skip intro <ArrowRight aria-hidden="true"/></button>
     </nav>
+    <div className="parallel-aurora-backdrop" aria-hidden="true"/>
     <div className="parallel-portal-art" aria-hidden="true">
       <ParallelMotionCanvas type="portal" className="parallel-portal-physical"/>
     </div>
     <div className="parallel-boot-copy">
-      <p>Parallel Universe</p>
+      <p className="parallel-boot-stage"><span aria-hidden="true">0{step+1} / 03</span> Parallel Universe</p>
       <h1 id="parallel-alignment-title">{sequence[step]}<span aria-hidden="true">…</span></h1>
       <div className="parallel-boot-rail" aria-hidden="true"><b/><i/><i/><i/></div>
       <p>Time &amp; Space Experiment Laboratory</p>

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {Link,useLocation} from "react-router-dom";
-import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Palette, ShoppingBag, Utensils, X} from "lucide-react";
+import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
 import {usersApi,valentineApi} from "../lib/api";
 import {paginateLetter} from "./valentine-letter-pages";
 import "./Valentine.css";
@@ -97,6 +97,30 @@ function PrivatePhoto({slot,alt,fit}){
   if(photo?.slot!==slot)return <div className="rose-photo-state" role="status">Opening photo…</div>;
   if(photo.error)return <div className="rose-photo-state" role="status">Photo unavailable. Reopen this card to retry.</div>;
   return <img className={fit?"rose-photo fit":"rose-photo"} src={photo.url} alt={alt} decoding="async"/>;
+}
+function MemoryCard({slot,label,caption,story,hasPhoto}){
+  const [expanded,setExpanded]=useState(false);
+  const number=memories.findIndex(([id])=>id===slot)+1;
+  return <div className={`rose-memory-layout${expanded?" rose-memory-expanded":""}${hasPhoto?"":" rose-memory-text-only"}`}>
+    <div className="rose-memory-story">
+      <p className="rose-kicker"><Flower2 size={15}/> A ROSE TO REMEMBER · 0{number} / 03</p>
+      <h2 id="rose-dialog-heading">{label}</h2>
+      <ChapterRule/>
+      <p className="rose-memory-story-text">{story??"A memory to come."}</p>
+    </div>
+    {hasPhoto&&<figure className="rose-memory-frame">
+      <div className={`rose-memory-image${slot==="noticed"&&!expanded?" rose-memory-profile":""}`}>
+        <PrivatePhoto slot={slot} alt={label} fit/>
+      </div>
+      <figcaption className="rose-memory-photo-controls">
+        {caption&&<span>{caption}</span>}
+        <button className="rose-memory-photo-button" type="button" onClick={()=>setExpanded(value=>!value)} aria-pressed={expanded}>
+          {expanded?<Minimize2 size={15}/>:<Maximize2 size={15}/>}
+          {expanded?"Back to preview":"View full photo"}
+        </button>
+      </figcaption>
+    </figure>}
+  </div>;
 }
 function PhotoForm({slot,onSaved}){
   const [pending,setPending]=useState(false);
@@ -240,17 +264,17 @@ export default function Valentine(){
         {gallerySlots.length===0&&<p>As each rose opens, its photo spot will appear here.</p>}
       </section>}
     </>}
-    <dialog ref={dialogRef} className="rose-dialog" aria-labelledby="rose-dialog-heading" onCancel={e=>{e.preventDefault();setDialog(null);}} onClick={e=>{if(e.target===e.currentTarget)setDialog(null);}}>
+    <dialog ref={dialogRef} className={`rose-dialog${dialog?.type==="memory"?" rose-memory-dialog":""}`} aria-labelledby="rose-dialog-heading" onCancel={e=>{e.preventDefault();setDialog(null);}} onClick={e=>{if(e.target===e.currentTarget)setDialog(null);}}>
       {dialog&&<div className="rose-dialog-panel">
         <button className="rose-close" onClick={()=>setDialog(null)} aria-label="Close" autoFocus><X size={20}/></button>
-        <p className="rose-kicker">{day?`FEBRUARY ${day.day}`:dialog.type==="memory"?"A ROSE TO REMEMBER":"MONIVERSE · PRIVATE"}</p>
+        {dialog.type==="memory"?<MemoryCard key={slot} slot={slot} label={label} caption={photo?.caption} story={data.memories[slot]} hasPhoto={Boolean(photo)}/>:<>
+        <p className="rose-kicker">{day?`FEBRUARY ${day.day}`:"MONIVERSE · PRIVATE"}</p>
         <h2 id="rose-dialog-heading">{dialog.type==="admin"?"Who can open this chapter?":label}</h2>
         {dialog.type==="admin"?<AdminRecipient current={data.recipient} onSave={recipient=>setData(d=>({...d,recipient}))}/>:<>
           {photo&&<figure><PrivatePhoto slot={slot} alt={label} fit/>{photo.caption&&<figcaption>{photo.caption}</figcaption>}</figure>}
-          {dialog.type==="memory"?<p>{data.memories[slot]??"A memory to come."}</p>:<>
-            {day?.note&&<p>{day.note}</p>}
-            {!photo&&(canUpload?<PhotoForm key={slot} slot={slot} onSaved={onSaved}/>:<p className="rose-date-lock"><LockKeyhole size={14}/> Photo uploads open on this day.</p>)}
-          </>}
+          {day?.note&&<p>{day.note}</p>}
+          {!photo&&(canUpload?<PhotoForm key={slot} slot={slot} onSaved={onSaved}/>:<p className="rose-date-lock"><LockKeyhole size={14}/> Photo uploads open on this day.</p>)}
+        </>}
         </>}
       </div>}
     </dialog>

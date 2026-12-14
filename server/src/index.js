@@ -10,6 +10,7 @@ import folderRoutes from "./routes/folder.routes.js";
 import fileRoutes from "./routes/file.routes.js";
 import usersRoutes from "./routes/users.routes.js";
 import futureRoutes from "./routes/future.routes.js";
+import valentineRoutes from "./routes/valentine.routes.js";
 
 dotenv.config();
 
@@ -43,6 +44,7 @@ app.use("/api/admin/users", usersRoutes);
 app.use("/api/folders", folderRoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/future-plans", futureRoutes);
+app.use("/api/valentine", valentineRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

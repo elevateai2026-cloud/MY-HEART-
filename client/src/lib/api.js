@@ -177,3 +177,21 @@ export const usersApi = {
   create: (body)=>request("/api/admin/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),
   update: (id,body)=>request(`/api/admin/users/${encodeURIComponent(id)}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),
 };
+
+export const valentineApi = {
+  status: signal=>request("/api/valentine/status",{signal,cache:"no-store"}),
+  read: signal=>request("/api/valentine",{signal,cache:"no-store"}),
+  recipient: recipient=>request("/api/valentine/recipient",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipient})}),
+  choose: choice=>request("/api/valentine/choice",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({choice})}),
+  savePhoto: (slot,file,caption)=>{
+    const body=new FormData();
+    body.append("photo",file);
+    body.append("caption",caption);
+    return request(`/api/valentine/photos/${encodeURIComponent(slot)}`,{method:"POST",body});
+  },
+  photo: async(slot,signal)=>{
+    const res=await fetch(`${BASE_URL}/api/valentine/photos/${encodeURIComponent(slot)}`,{signal,cache:"no-store",headers:{Authorization:`Bearer ${getToken()}`}});
+    if(!res.ok || !res.headers.get("content-type")?.startsWith("image/"))throw new Error("Could not open the photo.");
+    return res.blob();
+  },
+};

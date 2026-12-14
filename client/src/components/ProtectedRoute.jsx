@@ -36,7 +36,9 @@ export default function ProtectedRoute() {
   const identity=result.data;
   if(!identity?.valid)return <Navigate to="/" replace/>;
   const base=`/year/${encodeURIComponent(identity.yearSlug)}/home`;
-  if(identity.role==="member"&&pathname.replace(/\/+$/,"")!=="/chapters"&&!(identity.chapters??defaultChapters).includes(primaryChapter))return <Navigate to="/chapters" replace/>;
+  const route=pathname.replace(/\/+$/,"");
+  if(identity.role==="member"&&route==="/valentine-2027"&&!(identity.chapters??defaultChapters).includes("valentine-2027"))return <Navigate to="/chapters" replace/>;
+  if(identity.role==="member"&&route!=="/chapters"&&route!=="/valentine-2027"&&!(identity.chapters??defaultChapters).includes(primaryChapter))return <Navigate to="/chapters" replace/>;
   if(slug&&identity.yearSlug!==slug)return <Navigate to={base} replace/>;
   const page=pathname.replace(/\/+$/,"").split("/").at(-1).toLowerCase();
   if(page==="users" && (identity.role!=="admin"||!identity.rolesEnabled))return <Navigate to={base} replace/>;

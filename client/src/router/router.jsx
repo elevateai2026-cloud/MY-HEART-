@@ -18,12 +18,18 @@ function world(path,load){
   return {path:`/year/:slug/${path}`,element:<Suspense fallback={worldLoading}><Page/></Suspense>};
 }
 
+function valentine(){
+  const Page=lazy(()=>import("../pages/Valentine"));
+  return <Suspense fallback={worldLoading}><Page/></Suspense>;
+}
+
 export const router=createBrowserRouter([
   yearLoginRoute,
   {
     element:<ProtectedRoute/>,
     children:[
       {path:"/chapters",element:<ChapterPicker/>},
+      {path:"/valentine-2027",element:valentine()},
       landingPageRoute,
       universeHomeRoute,
       {path:"/year/:slug/users",element:<AdminUsers/>},

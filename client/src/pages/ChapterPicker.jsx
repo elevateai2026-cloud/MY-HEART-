@@ -1,3 +1,5 @@
+import {useEffect,useState} from "react";
+import {valentineApi} from "../lib/api";
 import { Link,useNavigate } from "react-router-dom";
 import { ArrowRight,Sparkle } from "lucide-react";
 import { defaultChapters, primaryChapter, useMoniAccess } from "../lib/moni-access";
@@ -13,6 +15,16 @@ export default function ChapterPicker(){
   const navigate=useNavigate();
   const firstWorld=`/year/${encodeURIComponent(access.yearSlug)}/landing`;
   const visible=access.role==="admin"?defaultChapters:(access.chapters??defaultChapters);
+  const [roseOpen,setRoseOpen]=useState(false);
+  const checkRose=access.role!=="admin"&&visible.includes("valentine-2027");
+  useEffect(()=>{
+    if(!checkRose)return;
+    const controller=new AbortController();
+    const check=()=>valentineApi.status(controller.signal).then(v=>setRoseOpen(v.open)).catch(()=>{});
+    check();
+    const timer=setInterval(check,60000);
+    return ()=>{clearInterval(timer);controller.abort();};
+  },[checkRose]);
   function logout(){
     localStorage.removeItem("moniverseToken");
     localStorage.removeItem("moniverseYearSlug");
@@ -31,7 +43,7 @@ export default function ChapterPicker(){
       </article>}
       {!visible.length&&<p role="status" className="moni-chapter-empty">No chapters have been shared with you yet.</p>}
       {coming.filter(chapter=>visible.includes(chapter.permission)).map(chapter=><article className={`moni-chapter moni-${chapter.id}`} key={chapter.id}>
-        <div className="moni-chapter-copy"><h2>{chapter.title}</h2><span className="moni-upcoming">Coming soon</span><p>{chapter.subtitle}</p></div>
+        <div className="moni-chapter-copy"><h2>{chapter.title}</h2>{chapter.id==="rose"&&(access.role==="admin"||roseOpen)?<><span className="moni-available">{access.role==="admin"?"Owner preview":"● Available"}</span><Link to="/valentine-2027">{access.role==="admin"?"Preview chapter":"Open the Rose chapter"} <ArrowRight aria-hidden="true"/></Link></>:<><span className="moni-upcoming">Coming soon</span><p>{chapter.subtitle}</p></>}</div>
       </article>)}
     </section>
   </main>;

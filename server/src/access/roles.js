@@ -61,6 +61,6 @@ export async function authenticateClaims(claims,query=(sql,params)=>db().query(s
   if(claims.role!=="member"||typeof claims.sub!=="string"||!/^[a-f0-9-]{36}$/.test(claims.sub)||!Number.isInteger(claims.version))return null;
   const {rows}=await query(`SELECT worlds,chapters,suspended,session_version FROM moni_app.member_accounts WHERE id=$1 AND year_id=$2`,[claims.sub,claims.yearId]);
   const member=rows[0];
-  return !member||member.suspended||member.session_version!==claims.version?null:{yearId:claims.yearId,role:"member",worlds:normalizeAccess(member.worlds),chapters:normalizeChapters(member.chapters)};
+  return !member||member.suspended||member.session_version!==claims.version?null:{yearId:claims.yearId,role:"member",memberId:claims.sub,worlds:normalizeAccess(member.worlds),chapters:normalizeChapters(member.chapters)};
 }
 export const canReadWorld = (identity,...worlds)=>identity?.role==="admin"||identity?.role==="member"&&identity.chapters?.includes(PRIMARY_CHAPTER)&&worlds.some(world=>identity.worlds.includes(world));

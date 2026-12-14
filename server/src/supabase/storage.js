@@ -68,3 +68,8 @@ export async function displayPlans(documents,role="admin") {
   let i=0;
   return documents.map(p=>({...p,image:urls[i++],photos:(p.photos??[]).map(f=>({...f,url:urls[i++]})),video:p.video?{...p.video,url:urls[i++]}:null}));
 }
+
+export function openPrivateImage(reference) {
+  if(!reference?.startsWith("supabase://"))throw new Error("Invalid private image reference");
+  return request("GET","/object/authenticated/"+currentBucket()+"/"+key(reference));
+}

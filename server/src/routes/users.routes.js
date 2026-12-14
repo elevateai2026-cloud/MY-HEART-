@@ -2,11 +2,11 @@ import express from "express";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcrypt";
 import { db } from "../supabase/config.js";
-import { normalizeAccess, validPassword } from "../access/roles.js";
+import { CHAPTERS, normalizeAccess, normalizeChapters, validPassword } from "../access/roles.js";
 import { requireAuth, requireAdminAccounts } from "../middleware/auth.js";
 
 const router=express.Router();
-const projection="id, username, display_name as \"displayName\", worlds, suspended, created_at as \"createdAt\"";
+const projection="id, username, display_name as \"displayName\", worlds, chapters, suspended, created_at as \"createdAt\"";
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 function handleError(res,error){
   if(error.code==="23505")return res.status(409).json({error:"That username is already in use"});
@@ -18,17 +18,18 @@ router.get("/",async(req,res)=>{
   catch(e){handleError(res,e);}
 });
 router.post("/",async(req,res)=>{
-  const {displayName,username,password,worlds=[]}=req.body??{};
+  const {displayName,username,password,worlds=[],chapters=CHAPTERS}=req.body??{};
   const label=typeof displayName==="string"?displayName.trim():"";
   const name=typeof username==="string"?username.trim().toLowerCase():"";
   if(name==="admin")return res.status(400).json({error:"Admin is reserved for the site owner"});
   if(!label||label.length>60||!/^[a-z0-9][a-z0-9_.-]{2,39}$/.test(name))return res.status(400).json({error:"Enter a name and a username of 3–40 letters, numbers, dots, dashes or underscores"});
   if(!validPassword(password))return res.status(400).json({error:"Use a password of at least 12 characters and no more than 72 bytes"});
-  let access;
+  let access,chapterAccess;
   try{access=normalizeAccess(worlds);}catch{return res.status(400).json({error:"Choose valid Moni worlds"});}
+  try{chapterAccess=normalizeChapters(chapters);}catch{return res.status(400).json({error:"Choose valid Moni chapters"});}
   try{
-    const {rows}=await db().query(`INSERT INTO moni_app.member_accounts(id,year_id,username,display_name,password_hash,worlds)
-      VALUES($1,$2,$3,$4,$5,$6) RETURNING ${projection}`,[randomUUID(),req.yearId,name,label,await bcrypt.hash(password,12),access]);
+    const {rows}=await db().query(`INSERT INTO moni_app.member_accounts(id,year_id,username,display_name,password_hash,worlds,chapters)
+      VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING ${projection}`,[randomUUID(),req.yearId,name,label,await bcrypt.hash(password,12),access,chapterAccess]);
     res.status(201).json({user:rows[0]});
   }catch(e){handleError(res,e);}
 });
@@ -38,6 +39,9 @@ router.patch("/:id",async(req,res)=>{
   const fields=[],params=[req.yearId,req.params.id];let revoke=false;
   if(Object.hasOwn(body,"worlds")){
     try{params.push(normalizeAccess(body.worlds));fields.push(`worlds=$${params.length}`);}catch{return res.status(400).json({error:"Choose valid Moni worlds"});}
+  }
+  if(Object.hasOwn(body,"chapters")){
+    try{params.push(normalizeChapters(body.chapters));fields.push(`chapters=$${params.length}`);}catch{return res.status(400).json({error:"Choose valid Moni chapters"});}
   }
   if(Object.hasOwn(body,"suspended")){
     if(typeof body.suspended!=="boolean")return res.status(400).json({error:"Invalid account status"});

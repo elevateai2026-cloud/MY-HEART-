@@ -39,12 +39,12 @@ router.post("/login",async(req,res)=>{
     let member=null;
     const enabled=accessEnabled();
     if(enabled&&memberLogin&&year){
-      member=(await db().query("SELECT id,password_hash,worlds,suspended,session_version FROM moni_app.member_accounts WHERE year_id=$1 AND username=$2",[year.yearId,username.trim().toLowerCase()])).rows[0];
+      member=(await db().query("SELECT id,password_hash,worlds,chapters,suspended,session_version FROM moni_app.member_accounts WHERE year_id=$1 AND username=$2",[year.yearId,username.trim().toLowerCase()])).rows[0];
     }
     const hash=memberLogin?member?.password_hash:(enabled?effectiveAdminHash(year?.passwordHash):year?.passwordHash);
     const ok=await bcrypt.compare(password,hash||decoy);
     if(!year||!hash||!ok||(memberLogin&&(!member||member.suspended)))return res.status(401).json({error:"Invalid sign-in or access unavailable"});
-    const identity={yearId:year.yearId,role:memberLogin?"member":"admin",worlds:member?.worlds};
+    const identity={yearId:year.yearId,role:memberLogin?"member":"admin",worlds:member?.worlds,chapters:member?.chapters};
     const claims={yearId:year.yearId,title:year.title,role:identity.role};
     if(enabled&&member) Object.assign(claims,{sub:member.id,version:member.session_version});
     if(enabled&&!member) claims.adminStamp=adminStamp(hash);

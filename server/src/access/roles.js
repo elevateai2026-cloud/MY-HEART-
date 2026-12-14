@@ -2,6 +2,12 @@ import { createHmac } from "node:crypto";
 import { db, usingSupabase } from "../supabase/config.js";
 
 export const WORLDS = ["gallery","moments","parallel-universe","quiz","future-plans","timeline","letters"];
+export const CHAPTERS = ["birthday-2026","valentine-2027","birthday-2027"];
+export const PRIMARY_CHAPTER = CHAPTERS[0];
+export function normalizeChapters(value){
+  if(!Array.isArray(value)||value.some(v=>!CHAPTERS.includes(v)))throw new Error("Choose only valid Moni chapters");
+  return CHAPTERS.filter(v=>value.includes(v));
+}
 const hashPattern = /^\$2[ab]\$(?:1[0-4])\$[./A-Za-z0-9]{53}$/;
 export const accessEnabled=()=>usingSupabase() && Boolean(process.env.MONI_ADMIN_PASSWORD_HASH || process.env.MONI_KEEP_EXISTING_ADMIN_PASSWORD==="true");
 export const effectiveAdminHash = previous => process.env.MONI_ADMIN_PASSWORD_HASH || previous;
@@ -16,7 +22,7 @@ export function validPassword(value) {
   return typeof value==="string" && value.length>=12 && Buffer.byteLength(value)<=72;
 }
 export function capabilities(identity){
-  return {role:identity.role,worlds:identity.role==="admin"?WORLDS:identity.worlds,rolesEnabled:accessEnabled()};
+  return {role:identity.role,chapters:identity.role==="admin"?CHAPTERS:identity.chapters,worlds:identity.role==="admin"?WORLDS:identity.worlds,rolesEnabled:accessEnabled()};
 }
 export async function initAccounts(pool=db()){
   if(!accessEnabled())return;
@@ -33,6 +39,9 @@ export async function initAccounts(pool=db()){
     suspended boolean NOT NULL DEFAULT false, session_version int NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE(year_id,username));`);
+  await pool.query(`ALTER TABLE moni_app.member_accounts ADD COLUMN IF NOT EXISTS chapters text[]
+    NOT NULL DEFAULT ARRAY['birthday-2026','valentine-2027','birthday-2027']
+    CHECK (chapters <@ ARRAY['birthday-2026','valentine-2027','birthday-2027']);`);
   await pool.query("ALTER TABLE moni_app.member_accounts ENABLE ROW LEVEL SECURITY");
   await pool.query("REVOKE ALL ON TABLE moni_app.member_accounts FROM PUBLIC, anon, authenticated, service_role");
 }
@@ -50,8 +59,8 @@ export async function authenticateClaims(claims,query=(sql,params)=>db().query(s
     return hash&&claims.adminStamp===adminStamp(hash)?{yearId:claims.yearId,role:"admin",worlds:WORLDS}:null;
   }
   if(claims.role!=="member"||typeof claims.sub!=="string"||!/^[a-f0-9-]{36}$/.test(claims.sub)||!Number.isInteger(claims.version))return null;
-  const {rows}=await query(`SELECT worlds,suspended,session_version FROM moni_app.member_accounts WHERE id=$1 AND year_id=$2`,[claims.sub,claims.yearId]);
+  const {rows}=await query(`SELECT worlds,chapters,suspended,session_version FROM moni_app.member_accounts WHERE id=$1 AND year_id=$2`,[claims.sub,claims.yearId]);
   const member=rows[0];
-  return !member||member.suspended||member.session_version!==claims.version?null:{yearId:claims.yearId,role:"member",worlds:normalizeAccess(member.worlds)};
+  return !member||member.suspended||member.session_version!==claims.version?null:{yearId:claims.yearId,role:"member",worlds:normalizeAccess(member.worlds),chapters:normalizeChapters(member.chapters)};
 }
-export const canReadWorld = (identity,...worlds)=>identity?.role==="admin"||identity?.role==="member"&&worlds.some(world=>identity.worlds.includes(world));
+export const canReadWorld = (identity,...worlds)=>identity?.role==="admin"||identity?.role==="member"&&identity.chapters?.includes(PRIMARY_CHAPTER)&&worlds.some(world=>identity.worlds.includes(world));

@@ -2,6 +2,7 @@ import { useEffect,useRef,useState } from "react";
 import { Link,useParams } from "react-router-dom";
 import { ArrowLeft,Ban,Gift,Image,Layers,Mail,Orbit,Plus,RotateCcw,Sparkles,Users,Waypoints,X,Heart,Map } from "lucide-react";
 import { usersApi } from "../lib/api";
+import { chapterNames, defaultChapters } from "../lib/moni-access";
 import "./AdminUsers.css";
 
 const groups=[
@@ -29,6 +30,7 @@ export default function AdminUsers(){
   const [data,setData]=useState({users:[],loading:true,error:""});
   const [selected,setSelected]=useState(null);
   const [draft,setDraft]=useState([]);
+  const [chapters,setChapters]=useState(defaultChapters);
   const [dialog,setDialog]=useState(null);
   const [form,setForm]=useState(emptyForm);
   const [busy,setBusy]=useState(false);
@@ -39,18 +41,20 @@ export default function AdminUsers(){
     usersApi.list(c.signal).then(result=>{
       if(c.signal.aborted)return;
       setData({users:result.users,loading:false,error:""});
-      if(result.users[0]){setSelected(result.users[0].id);setDraft(result.users[0].worlds);}
+      if(result.users[0]){setSelected(result.users[0].id);setDraft(result.users[0].worlds);setChapters(result.users[0].chapters??defaultChapters);}
     }).catch(e=>{if(!c.signal.aborted)setData({users:[],loading:false,error:message(e)});});
     return ()=>c.abort();
   },[slug]);
   const user=data.users.find(u=>u.id===selected);
-  const changed=Boolean(user)&&(draft.length!==user.worlds.length||draft.some(id=>!user.worlds.includes(id)));
-  function select(u){setSelected(u.id);setDraft(u.worlds);setFeedback(null);}
+  const supportsChapters=Array.isArray(user?.chapters);
+  const originalChapters=user?.chapters??defaultChapters;
+  const changed=Boolean(user)&&(draft.length!==user.worlds.length||draft.some(id=>!user.worlds.includes(id))||chapters.length!==originalChapters.length||chapters.some(id=>!originalChapters.includes(id)));
+  function select(u){setSelected(u.id);setDraft(u.worlds);setChapters(u.chapters??defaultChapters);setFeedback(null);}
   function open(kind){setForm({...emptyForm});setDialogError("");setFeedback(null);setDialog(kind);}
   function updateUser(u){setData(old=>({...old,users:old.users.some(x=>x.id===u.id)?old.users.map(x=>x.id===u.id?u:x):[...old.users,u]}));select(u);}
   async function save(){
     setBusy(true);setFeedback(null);
-    try{const r=await usersApi.update(user.id,{worlds:draft});updateUser(r.user);setFeedback({text:"World access saved."});}
+    try{const r=await usersApi.update(user.id,supportsChapters?{worlds:draft,chapters}:{worlds:draft});updateUser(r.user);setFeedback({text:supportsChapters?"Chapter and world access saved.":"World access saved."});}
     catch(e){setFeedback({text:message(e),error:true});}
     finally{setBusy(false);}
   }
@@ -59,7 +63,7 @@ export default function AdminUsers(){
     try{
       const r=dialog==="add"?await usersApi.create({...form,worlds:[]}):await usersApi.update(user.id,dialog==="reset"?{password:form.password}:{suspended:!user.suspended});
       updateUser(r.user);
-      setFeedback({text:dialog==="add"?"User added. Choose their worlds below.":dialog==="reset"?"Password reset. Existing sessions were signed out.":r.user.suspended?"User suspended.":"User reactivated."});
+      setFeedback({text:dialog==="add"?"User added. Choose their chapters and worlds below.":dialog==="reset"?"Password reset. Existing sessions were signed out.":r.user.suspended?"User suspended.":"User reactivated."});
       setDialog(null);setForm({...emptyForm});
     }catch(e){setDialogError(message(e));}
     finally{setBusy(false);}
@@ -94,6 +98,12 @@ export default function AdminUsers(){
               <button type="button" disabled={busy} onClick={()=>open("reset")}><RotateCcw size={19}/>Reset password</button>
               <button type="button" className={user.suspended?"":"moni-danger"} disabled={busy} onClick={()=>open("suspend")}><Ban size={19}/>{user.suspended?"Reactivate user":"Suspend user"}</button>
             </div>
+          </div>
+          <div className="moni-world-title"><Gift/><div><h3>Chapter visibility</h3><p>Choose which cards this member sees. Coming-soon chapters remain locked.{!supportsChapters&&" These controls are unavailable until the server update is deployed."}</p></div></div>
+          <div className="moni-world-groups">
+            {chapterNames.map(([key,label])=><div key={key}>
+              <button type="button" role="switch" aria-checked={chapters.includes(key)} aria-label={label} disabled={busy||!supportsChapters} className="moni-world-switch" onClick={()=>setChapters(prev=>prev.includes(key)?prev.filter(id=>id!==key):[...prev,key])}><Gift aria-hidden="true"/><span>{label}</span><i aria-hidden="true"/></button>
+            </div>)}
           </div>
           <div className="moni-world-title"><Layers/><div><h3 id="moni-access-title">World access</h3><p>Can upload in Moments Planet when enabled. Only admins can delete.</p></div></div>
           <div className="moni-world-groups">

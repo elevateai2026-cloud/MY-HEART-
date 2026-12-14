@@ -13,3 +13,20 @@ The account system is opt-in. Use a single owner credential and issue every memb
 The seven gates are Gallery, Moments Planet, Parallel Universe, Birthday Quest, Future Orbit, Memory Timeline and Letter Vault. Browser-only pages are route gated; assets already bundled in the public site are not made private by adding permissions. Supabase media remains private. An already-issued member media link stays usable until its five-minute expiry. The app revalidates membership when navigating, on focus and every 30 seconds; server mutations recheck access regardless of what is visible onscreen.
 
 Run server tests with `npm test`; run the client build with `npm run build`. Roll back at the code level if needed. Removing both role settings restores the previous owner-login behavior. Do not use rollback to recover a compromised owner credential.
+
+### Chapter visibility
+
+Admin → Users → select a member → **Chapter visibility** controls the three
+cards on that member's Chapter Picker. All cards are visible by default for
+existing and new users. Coming-soon cards stay non-enterable, regardless of
+visibility. Hiding Birthday 2026 also prevents that member from opening its
+routes or using its world APIs until it is restored. Per-world selections are
+retained separately.
+
+Deploy the server first or concurrently with the client. Server startup adds
+the private `moni_app.member_accounts.chapters` column idempotently with the
+legacy default of all chapters visible. No API grants or environment changes are
+required. Verify Render is healthy before editing chapter settings; on an old
+server the new client disables the chapter toggles but still permits world edits.
+Do not roll the server back after assigning restricted chapter access unless
+you also account for prior versions not enforcing the chapter restriction.

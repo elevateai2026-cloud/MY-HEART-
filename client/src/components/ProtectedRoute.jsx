@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
 import { accessApi } from "../lib/api";
-import { worldNames } from "../lib/moni-access";
+import { defaultChapters, primaryChapter, worldNames } from "../lib/moni-access";
 
 const worldSet=new Set(worldNames.map(([id])=>id));
 export default function ProtectedRoute() {
@@ -36,6 +36,7 @@ export default function ProtectedRoute() {
   const identity=result.data;
   if(!identity?.valid)return <Navigate to="/" replace/>;
   const base=`/year/${encodeURIComponent(identity.yearSlug)}/home`;
+  if(identity.role==="member"&&pathname.replace(/\/+$/,"")!=="/chapters"&&!(identity.chapters??defaultChapters).includes(primaryChapter))return <Navigate to="/chapters" replace/>;
   if(slug&&identity.yearSlug!==slug)return <Navigate to={base} replace/>;
   const page=pathname.replace(/\/+$/,"").split("/").at(-1).toLowerCase();
   if(page==="users" && (identity.role!=="admin"||!identity.rolesEnabled))return <Navigate to={base} replace/>;

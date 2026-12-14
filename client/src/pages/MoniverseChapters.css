@@ -80,3 +80,5 @@
 @keyframes moni-orbit-depth{0%,49.99%{z-index:2}50%,100%{z-index:0}}
 @media(prefers-reduced-motion:no-preference){.moni-login-planet{animation-name:moni-moon-orbit,moni-orbit-depth;animation-timing-function:linear,steps(1,end)}}
 @media(prefers-reduced-motion:reduce){.moni-planet-space,.moni-planet-rose{z-index:2}}
+
+.moni-chapter-empty{grid-column:1/-1;text-align:center;padding:2rem;color:#f4d4be}

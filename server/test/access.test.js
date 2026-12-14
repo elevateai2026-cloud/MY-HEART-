@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
-import { adminStamp, authenticateClaims, canReadWorld, initAccounts, normalizeAccess, validPassword } from "../src/access/roles.js";
+import { adminStamp, authenticateClaims, canReadWorld, initAccounts, normalizeAccess, normalizeChapters, CHAPTERS, PRIMARY_CHAPTER, validPassword } from "../src/access/roles.js";
 import { requireAdmin, requireWorld } from "../src/middleware/auth.js";
 
 const memberId="c2137567-e38b-4aef-b54b-75de334e5644";
@@ -11,6 +11,9 @@ test("access entries are exact, deduplicated, and exclude admin-only pages",()=>
   assert.deepEqual(normalizeAccess(["letters","quiz","letters"]),["quiz","letters"]);
   assert.throws(()=>normalizeAccess(["users"]),/valid/);
   assert.throws(()=>normalizeAccess(["*"]),/valid/);
+  assert.deepEqual(normalizeChapters(["birthday-2027",PRIMARY_CHAPTER,PRIMARY_CHAPTER]),[PRIMARY_CHAPTER,"birthday-2027"]);
+  assert.deepEqual(normalizeChapters([]),[]);
+  assert.throws(()=>normalizeChapters(["users"]),/valid/);
   assert.equal(validPassword("a".repeat(11)),false);
   assert.equal(validPassword("🍒".repeat(19)),false);
 });
@@ -29,6 +32,15 @@ test("member identity is scoped to its universe; suspension and password resets 
     const claims={role:"member",sub:memberId,version:0,yearId:"sample",worlds:["letters","users"]};
     const identity=await authenticateClaims(claims,q);
     assert.deepEqual(identity.worlds,["moments"]);
+    assert.deepEqual(identity.chapters,CHAPTERS);
+    await q("UPDATE moni_app.member_accounts SET chapters=$1 WHERE id=$2",[["valentine-2027"],memberId]);
+    const hidden=await authenticateClaims(claims,q);
+    assert.deepEqual(hidden.worlds,["moments"]);
+    assert.deepEqual(hidden.chapters,["valentine-2027"]);
+    assert.equal(canReadWorld(hidden,"moments"),false);
+    await initAccounts(db);
+    assert.deepEqual((await authenticateClaims(claims,q)).chapters,["valentine-2027"]);
+    await q("UPDATE moni_app.member_accounts SET chapters=$1 WHERE id=$2",[[PRIMARY_CHAPTER],memberId]);
     assert.ok(canReadWorld(identity,"moments"));
     assert.equal(canReadWorld(identity,"letters"),false);
     assert.equal(await authenticateClaims({...claims,yearId:"another"},q),null);
@@ -52,7 +64,7 @@ test("member identity is scoped to its universe; suspension and password resets 
 });
 
 test("a member may upload in Moments but cannot perform admin writes",()=>{
-  const identity={role:"member",worlds:["moments"]};
+  const identity={role:"member",worlds:["moments"],chapters:[PRIMARY_CHAPTER]};
   function status(mw){let result=200; const res={status(n){result=n;return this},json(){}};mw({identity},res,()=>{});return result;}
   assert.equal(status(requireAdmin),403);
   assert.equal(status(requireWorld("moments")),200);

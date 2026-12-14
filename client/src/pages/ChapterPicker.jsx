@@ -1,16 +1,17 @@
 import { Link,useNavigate } from "react-router-dom";
 import { ArrowRight,Sparkle } from "lucide-react";
-import { useMoniAccess } from "../lib/moni-access";
+import { defaultChapters, primaryChapter, useMoniAccess } from "../lib/moni-access";
 import "./MoniverseChapters.css";
 
 const coming=[
-  {id:"rose",title:"Valentine’s Day 2027",subtitle:"Rose"},
-  {id:"museum",title:"Moni’s Birthday 2027",subtitle:"The Memory Museum"},
+  {id:"rose",permission:"valentine-2027",title:"Valentine’s Day 2027",subtitle:"Rose"},
+  {id:"museum",permission:"birthday-2027",title:"Moni’s Birthday 2027",subtitle:"The Memory Museum"},
 ];
 export default function ChapterPicker(){
   const access=useMoniAccess();
   const navigate=useNavigate();
   const firstWorld=`/year/${encodeURIComponent(access.yearSlug)}/landing`;
+  const visible=access.role==="admin"?defaultChapters:(access.chapters??defaultChapters);
   function logout(){
     localStorage.removeItem("moniverseToken");
     localStorage.removeItem("moniverseYearSlug");
@@ -24,10 +25,11 @@ export default function ChapterPicker(){
       <p className="moni-chapter-subtitle">Every occasion has a universe of its own.</p>
     </section>
     <section className="moni-chapter-grid" aria-label="MoniVerse occasions">
-      <article className="moni-chapter moni-space">
+      {visible.includes(primaryChapter)&&<article className="moni-chapter moni-space">
         <div className="moni-chapter-copy"><h2>Moni’s Birthday 2026</h2><span className="moni-available">● Available</span><Link to={firstWorld}>Open universe <ArrowRight aria-hidden="true"/></Link></div>
-      </article>
-      {coming.map(chapter=><article className={`moni-chapter moni-${chapter.id}`} key={chapter.id}>
+      </article>}
+      {!visible.length&&<p role="status" className="moni-chapter-empty">No chapters have been shared with you yet.</p>}
+      {coming.filter(chapter=>visible.includes(chapter.permission)).map(chapter=><article className={`moni-chapter moni-${chapter.id}`} key={chapter.id}>
         <div className="moni-chapter-copy"><h2>{chapter.title}</h2><span className="moni-upcoming">Coming soon</span><p>{chapter.subtitle}</p></div>
       </article>)}
     </section>

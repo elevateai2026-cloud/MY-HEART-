@@ -1,0 +1,35 @@
+.rose-invitation-petals{
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;transition:opacity .65s ease;
+}
+.rose-invitation-petals[data-exiting=true]{opacity:0}
+.rose-petal-defs{position:absolute;pointer-events:none}
+.rose-entrance-petal{
+  position:absolute;top:-56px;left:var(--lane);width:var(--size);height:var(--size);
+  opacity:0;animation:rose-entrance-drift var(--flight) var(--phase) linear infinite;
+}
+.rose-entrance-petal[data-depth=near]{--peak:.82}
+.rose-entrance-petal[data-depth=mid]{--peak:.66}
+.rose-entrance-petal[data-depth=far]{--peak:.38}
+.rose-entrance-petal svg{
+  display:block;width:100%;height:100%;overflow:visible;
+  animation:rose-entrance-flutter var(--flutter) var(--phase) ease-in-out infinite;
+}
+@keyframes rose-entrance-drift{
+  0%{transform:translate3d(0,0,0);opacity:0}
+  14%{opacity:var(--peak)}
+  35%{transform:translate3d(calc(var(--drift)*.48),40dvh,0)}
+  66%{transform:translate3d(calc(var(--drift)*-.13),74dvh,0)}
+  84%{opacity:var(--peak)}
+  100%{transform:translate3d(var(--drift),calc(100dvh + 112px),0);opacity:0}
+}
+@keyframes rose-entrance-flutter{
+  0%,100%{transform:perspective(140px) rotateZ(var(--tilt)) rotateY(-22deg) scaleY(.95)}
+  49%{transform:perspective(140px) rotateZ(calc(var(--tilt) + var(--spin))) rotateY(69deg) scaleY(.77)}
+  73%{transform:perspective(140px) rotateZ(calc(var(--tilt) + var(--spin)*.5)) rotateY(-34deg)}
+}
+@media(max-width:620px){
+  .rose-entrance-petal{width:calc(var(--size)*.68);height:calc(var(--size)*.68)}
+  .rose-entrance-petal:nth-of-type(3n){display:none}
+  .rose-entrance-petal[data-depth=near]{--peak:.65}
+}
+@media(prefers-reduced-motion:reduce){.rose-invitation-petals{display:none}}

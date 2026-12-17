@@ -3,6 +3,7 @@ import {Link,useLocation} from "react-router-dom";
 import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
 import {usersApi,valentineApi} from "../lib/api";
 import {paginateMeasuredLetter} from "./valentine-letter-pages";
+import InvitationPetals from "./InvitationPetals";
 import "./Valentine.css";
 import "./ValentinePresentation.css";
 import "./ValentineEdition.css";
@@ -347,7 +348,7 @@ export default function Valentine(){
 
   return <main className={`rose-chapter rose-view-${view}${editionOpen?" rose-edition":""}`}>
     <div className="rose-scene" aria-hidden="true"/>
-    <div className="rose-petals" aria-hidden="true">{flowers.map((style,i)=><i key={i} style={style}/>)}</div>
+    {view==="invitation"?<InvitationPetals exiting={opened}/>:<div className="rose-petals" aria-hidden="true">{flowers.map((style,i)=><i key={i} style={style}/>)}</div>}
     <div className={editionOpen?"rose-edition-header":undefined}>
     <header className="rose-nav">
       <Link to="/chapters"><ArrowLeft size={16}/> Chapters</Link>

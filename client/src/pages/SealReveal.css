@@ -148,7 +148,7 @@
 .rose-film-vines path{stroke-dasharray:1;animation:rose-vine-trace calc(1.7s * var(--rose-seal-stretch, 1)) calc(1.93s * var(--rose-seal-stretch, 1)) ease both}
 .rose-film-vines path:nth-child(2){animation-delay:calc(2.21s * var(--rose-seal-stretch, 1))}
 .rose-film-vines path:nth-child(3){animation-delay:calc(2.43s * var(--rose-seal-stretch, 1))}
-.rose-film-curtain{z-index:4;animation:rose-garden-iris calc(5.48s * var(--rose-seal-stretch, 1)) cubic-bezier(.32,.05,.29,1) both}
+.rose-film-curtain{z-index:4;animation:rose-garden-iris calc(8s * var(--rose-seal-stretch, 1)) cubic-bezier(.32,.05,.29,1) both}
 .rose-invite-stage.rose-stage-open .rose-prop .rose-film-open-prop{animation:rose-paper-lift calc(2.57s * var(--rose-seal-stretch, 1)) calc(1.23s * var(--rose-seal-stretch, 1)) cubic-bezier(.17,.58,.27,1) both}
 .rose-invite-stage.rose-stage-open .rose-prop .rose-film-closed-prop{animation:rose-wax-hold calc(2.4s * var(--rose-seal-stretch, 1)) cubic-bezier(.22,.53,.32,1) both}
 .rose-invite-stage.rose-stage-open .rose-invite-copy{animation:rose-film-copy calc(.86s * var(--rose-seal-stretch, 1)) calc(.72s * var(--rose-seal-stretch, 1)) ease both}
@@ -182,8 +182,8 @@
 @keyframes rose-vine-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes rose-vine-visibility{0%,100%{opacity:0}32%,70%{opacity:.87}}
 @keyframes rose-garden-iris{
-  0%,58%{opacity:0;clip-path:circle(0% at 50% 47%)}
-  72%,78%{opacity:1;clip-path:circle(100% at 50% 47%)}
+  0%,38%{opacity:0;clip-path:circle(0% at 50% 47%)}
+  51%,90%{opacity:1;clip-path:circle(100% at 50% 47%)}
   100%{opacity:0;clip-path:circle(100% at 50% 47%)}
 }
 
@@ -210,14 +210,14 @@
 }
 @supports (mask-image:radial-gradient(circle,transparent,black)){
   .rose-film-curtain{
-    background:radial-gradient(ellipse at 50% 46%,#68283c,#2b0a18 56%,#13060e 84%);
+    background:radial-gradient(ellipse at 50% 46%,#4f1b30,#240916 47%,#12060e 78%);
     mask-image:radial-gradient(circle at 50% 46%,transparent var(--rose-iris-opening),black calc(var(--rose-iris-opening) + 12%));
     animation-name:rose-garden-through-petals;
   }
 }
 @keyframes rose-garden-through-petals{
-  0%,55%{opacity:0;clip-path:circle(0% at 50% 46%);--rose-iris-opening:-14%}
-  72%,77%{opacity:1;clip-path:circle(100% at 50% 46%);--rose-iris-opening:-14%}
+  0%,38%{opacity:0;clip-path:circle(0% at 50% 46%);--rose-iris-opening:-14%}
+  51%,90%{opacity:1;clip-path:circle(100% at 50% 46%);--rose-iris-opening:-14%}
   100%{opacity:0;clip-path:circle(100% at 50% 46%);--rose-iris-opening:105%}
 }
 .rose-invitation-petals[data-exiting=true]{transition-duration:calc(.65s * var(--rose-seal-stretch, 1))}

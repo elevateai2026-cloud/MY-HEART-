@@ -1,4 +1,5 @@
 import {useEffect,useRef} from "react";
+import {createPetalFinale} from "./seal-constellation";
 
 const tau=Math.PI*2;
 const palettes=[
@@ -76,6 +77,7 @@ export default function SealPetals({origin,duration,playbackRate}){
     const phone=el.clientWidth<670;
     const low=phone||Boolean(navigator.connection?.saveData);
     const petals=particles(low?45:83,low);
+    const finale=createPetalFinale(low);
     function resize(){
       width=el.clientWidth;height=el.clientHeight;
       dpr=Math.min(devicePixelRatio||1,low?1.35:1.75);
@@ -122,6 +124,9 @@ export default function SealPetals({origin,duration,playbackRate}){
         ctx.fill();
       }
       ctx.globalAlpha=1;
+      finale(ctx,sprites,t,width,height);
+      const phase=t<4.57?"gather":t<5.11?"rose":t<6.49?"morph":t<7.05?"moni":"release";
+      if(el.dataset.roseFinalePhase!==phase)el.dataset.roseFinalePhase=phase;
       frame=requestAnimationFrame(draw);
     }
     resize();window.addEventListener("resize",resize);frame=requestAnimationFrame(draw);

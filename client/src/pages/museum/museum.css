@@ -247,3 +247,21 @@
 .museum .museum-tour-actions{display:flex;flex-wrap:wrap;gap:.35rem .8rem}
 .museum .museum-location .museum-tour-progress{display:block;font:600 .68rem/1.3 system-ui,sans-serif;letter-spacing:.045em}
 .museum .museum-tour-actions .museum-plain-action{min-height:36px;margin-top:0;font-size:.66rem}
+
+.museum .museum-dialog:has(.museum-panel-photos){width:min(1060px,calc(100% - 20px))}
+.museum .museum-panel-photos{padding:clamp(12px,2vw,25px)}
+.museum .museum-panel-photos .museum-dialog-header{margin-bottom:10px;padding-bottom:8px}
+.museum .museum-photo-tour{display:grid;gap:8px}
+.museum .museum-photo-stage{position:relative;margin:0;display:grid;place-items:center;height:clamp(135px,53dvh,620px);overflow:hidden;background:#0b1012;border:1px solid var(--m-border);border-radius:7px;text-align:center}
+.museum .museum-photo-stage img{width:100%;height:100%;object-fit:contain}
+.museum .museum-photo-stage img[hidden]{display:none}
+.museum .museum-photo-message{display:grid;justify-items:center;gap:.4rem;padding:1rem}
+.museum .museum-photo-caption .museum-label{margin:0;letter-spacing:.13em;overflow-wrap:anywhere}
+.museum .museum-photo-caption h3{font:400 clamp(1.1rem,2.6vw,1.6rem)/1.14 Georgia,serif;margin:.16rem 0 .12rem;color:var(--m-paper);overflow-wrap:anywhere}
+.museum .museum-photo-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.museum .museum-photo-controls button{min-height:44px;margin:0}
+.museum .museum-photo-position{display:flex;align-items:center;gap:12px;color:var(--m-muted);font:550 .72rem/1.25 system-ui,sans-serif}
+.museum .museum-photo-position input{flex:1;min-width:0;accent-color:#e0bb82;min-height:30px}
+@media(max-height:530px){
+ .museum .museum-photo-stage{height:36dvh}
+}

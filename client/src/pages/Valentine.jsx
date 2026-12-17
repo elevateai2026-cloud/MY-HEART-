@@ -358,7 +358,7 @@ export default function Valentine(){
             disabled={!unlocked} onClick={()=>setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
         {(data.folio||access.role==="admin")&&<div className="rose-keepsake-links">
           {data.folio&&<button type="button" ref={portraitTrigger} aria-haspopup="dialog" onClick={openPortrait}><Palette size={15}/>{data.folio.label}</button>}
-          {access.role==="admin"&&<Link className="rose-museum-link" to="/memory-museum"><Landmark size={16} aria-hidden="true"/> The Museum of Us</Link>}
+          {access.role==="admin"&&<Link className="rose-museum-link" to="/memory-museum"><Landmark size={16} aria-hidden="true"/> MoniVerse Museum</Link>}
         </div>}
       </nav>}
     </div>

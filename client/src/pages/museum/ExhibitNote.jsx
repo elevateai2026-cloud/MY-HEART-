@@ -51,7 +51,7 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
       <span role="status">{at+1} of {photos.length}</span>
       <button type="button" className="museum-plain-action" onClick={()=>select(at+1)} disabled={at+1===photos.length}>Next <ChevronRight aria-hidden="true" size={16}/></button>
     </nav>}
-    <span className="museum-label">{BY_ID[piece.roomId].name}</span>
+    <span className="museum-label">{active?.collection||BY_ID[piece.roomId].name}</span>
     <h3>{piece.title}</h3>
     <p>{hasPhoto?active.caption||"Private original.": curatorReady?"This frame is waiting for a photograph.":""}</p>
     {(visible?.url||full)&&<button className="museum-plain-action" type="button" onClick={()=>setFull(v=>!v)}>{full?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {full?"Fit photo":"View at original size"}</button>}

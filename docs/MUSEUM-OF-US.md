@@ -67,3 +67,12 @@ drawing buffer reduces only during sustained slow camera movement and sharpens
 again when the camera settles. The setting does not change photo resolution.
 Private image delivery aborts when the visitor disconnects, and a timed-out
 image transfer cannot terminate the backend process.
+
+### Full photo tour
+**Start full photo tour** opens the owner's photos one by one, independently
+of the 3D walkthrough. Each slide shows its title, collection and position,
+with previous/next, play/pause, restart and a position slider. Preview files
+load one at a time behind the existing owner session. Playback waits for an
+image to render; a failed image can be retried rather than silently skipped.
+Reduced-motion visits start manually. If private archive labels and order are
+provided, they take priority; remaining photos retain their gallery order.

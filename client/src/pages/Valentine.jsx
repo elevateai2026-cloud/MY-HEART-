@@ -1,12 +1,14 @@
-import {lazy,Suspense,useEffect,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
 import {usersApi,valentineApi} from "../lib/api";
-import {paginateLetter} from "./valentine-letter-pages";
+import {paginateMeasuredLetter} from "./valentine-letter-pages";
 import "./Valentine.css";
 import "./ValentinePresentation.css";
+import "./ValentineEdition.css";
 
 const Folio=lazy(()=>import("./folio/Folio"));
+const edition="/moniverse/valentine/edition";
 const memories=[["noticed","When I noticed you"],["missed","When I missed you"],["knew","When I knew"]];
 const greetings=["Rose Day","Propose Day","Chocolate Day","Teddy Day","Promise Day","Hug Day","Kiss Day"];
 const choices=[
@@ -43,45 +45,79 @@ function Invitation({opened,onOpen}){
   </section>;
 }
 
-function letterCapacity(){
-  const width=Math.min(window.innerWidth-28,570);
-  const height=window.visualViewport?.height??window.innerHeight;
-  const lines=Math.max(5,Math.min(10,Math.floor((height-420)/24)));
-  return Math.min(650,Math.max(155,lines*Math.floor((width-47)/9)));
-}
-
-function LetterReader({paragraphs,heading,onContinue}){
-  const [capacity,setCapacity]=useState(letterCapacity);
-  const [index,setIndex]=useState(0);
-  const pages=paginateLetter(paragraphs??[],capacity);
-  const current=Math.min(index,pages.length-1);
-  useEffect(()=>{
-    const fit=()=>setCapacity(letterCapacity());
-    window.addEventListener("resize",fit);
-    window.visualViewport?.addEventListener("resize",fit);
-    return ()=>{
-      window.removeEventListener("resize",fit);
-      window.visualViewport?.removeEventListener("resize",fit);
+const emptyLetter=["The letter hasn’t been added yet."];
+function LetterReader({paragraphs=emptyLetter,heading,onContinue}){
+  const [layout,setLayout]=useState({leaves:1,pages:[]});
+  const [index,setIndex]=useState(0),[folded,setFolded]=useState(false);
+  const section=useRef(null), book=useRef(null), probe=useRef(null), pagination=useRef(null), foldButton=useRef(null);
+  const {leaves,pages}=layout;
+  useLayoutEffect(()=>{
+    if(folded)return;
+    const node=book.current, measure=probe.current, viewport=window.visualViewport;
+    const fit=()=>{
+      const above=section.current.offsetTop+node.offsetTop;
+      const available=(viewport?.height??window.innerHeight)-above-pagination.current.offsetHeight-27;
+      node.style.setProperty("--book-height",Math.max(132,available)+"px");
+      const count=matchMedia("(min-width: 740px)").matches?2:1;
+      const max=measure.clientHeight;
+      const fits=parts=>{
+        measure.replaceChildren(...parts.map(text=>{
+          const line=document.createElement("p");
+          line.textContent=text;
+          return line;
+        }));
+        return measure.scrollHeight<=max+1;
+      };
+      const next=paginateMeasuredLetter(paragraphs,fits);
+      measure.replaceChildren();
+      setLayout({leaves:count,pages:next});
     };
-  },[]);
-  const last=current===pages.length-1;
-  function next(){if(last)onContinue();else setIndex(current+1);}
-  function previous(){setIndex(Math.max(0,current-1));}
-  return <section className="rose-content rose-arrival rose-letter-wrap rose-letter-reader" onKeyDown={e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    fit();
+    const resize=new ResizeObserver(fit);
+    const header=document.querySelector(".rose-edition-header");
+    if(header)resize.observe(header);
+    window.addEventListener("resize",fit);
+    viewport?.addEventListener("resize",fit);
+    return ()=>{resize.disconnect();window.removeEventListener("resize",fit);viewport?.removeEventListener("resize",fit);};
+  },[folded,paragraphs]);
+  const current=Math.floor(Math.min(index,Math.max(0,pages.length-1))/leaves)*leaves;
+  const last=current+leaves>=pages.length;
+  const next=()=>{if(last)onContinue();else setIndex(current+leaves);};
+  const previous=()=>setIndex(Math.max(0,current-leaves));
+  function toggleFold(){
+    setFolded(value=>!value);
+    requestAnimationFrame(()=>foldButton.current?.focus({preventScroll:true}));
+  }
+  const shown=pages.slice(current,current+leaves);
+  const first=pages.length?current+1:0;
+  const end=Math.min(current+leaves,pages.length);
+  return <section ref={section} className="rose-content rose-arrival rose-layout rose-letter-edition" onKeyDown={e=>{
+    if(folded||e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.key==="ArrowLeft"){e.preventDefault();previous();}
-    if(e.key==="ArrowRight"&&!last){e.preventDefault();setIndex(current+1);}
+    if(e.key==="ArrowRight"&&!last){e.preventDefault();next();}
   }}>
-    <h1 tabIndex={-1} ref={heading}>The Letter Room</h1>
-    <ChapterRule/>
-    <article className="rose-letter rose-stationery" aria-label={`Letter page ${current+1} of ${pages.length}`}>
-      <div key={current} className="rose-sheet-copy" aria-live="polite">{pages[current].map((line,i)=><p key={i} className={(current===0 && i===0 && /^Dear\b/i.test(line))?"rose-salutation":""}>{line}</p>)}</div>
-    </article>
-    <div className="rose-letter-pagination">
-      <button type="button" className="rose-page-back" onClick={previous} disabled={current===0} aria-label="Previous page"><ArrowLeft size={18}/></button>
-      <span aria-label={`Page ${current+1} of ${pages.length}`}>{current+1} / {pages.length}</span>
-      <button type="button" className="rose-button" onClick={next}>{last?"One Last Rose":"Next page"} <ArrowRight size={17}/></button>
-    </div>
+    <header className="rose-letter-edition-head">
+      <time dateTime="2027-02-14">Feb 14, 2027</time>
+      <h1 tabIndex={-1} ref={heading}>The Letter</h1>
+      <button type="button" className="rose-letter-fold" ref={!folded?foldButton:undefined} onClick={toggleFold} hidden={folded}><BookOpen size={17}/> Refold letter</button>
+    </header>
+    {folded?<div className="rose-folded-letter">
+      <img src="/moniverse/valentine/invitation-envelope.webp" alt="" decoding="async"/>
+      <button type="button" className="rose-button" ref={foldButton} onClick={toggleFold}>Open the letter <ArrowRight size={17}/></button>
+    </div>:<>
+      <div className="rose-book" ref={book}>
+        <article className="rose-book-leaf rose-book-measure" aria-hidden="true"><div className="rose-book-copy" ref={probe}/></article>
+        {Array.from({length:leaves},(_,i)=><article className="rose-book-leaf" key={i}
+          aria-label={shown[i]?`Letter page ${current+i+1} of ${pages.length}`:undefined} aria-hidden={!shown[i]||undefined}>
+          <div key={current+i} className="rose-book-copy rose-book-turn">{shown[i]?.map((line,j)=><p key={j}>{line}</p>)}</div>
+        </article>)}
+      </div>
+      <div className="rose-book-pagination" ref={pagination}>
+        <button type="button" onClick={previous} disabled={current===0} aria-label="Previous page"><ArrowLeft size={20}/></button>
+        <span role="status" aria-label={`Pages ${first} to ${end} of ${pages.length}`}>{first}{end>first?`–${end}`:""} / {pages.length}</span>
+        <button type="button" onClick={next} disabled={!pages.length} aria-label={last?"One Last Rose":"Next page"}><ArrowRight size={20}/></button>
+      </div>
+    </>}
   </section>;
 }
 
@@ -235,52 +271,82 @@ export default function Valentine(){
   const canUpload=slot==="date"?data?.liveFinale:day?.live;
   const label=slot==="date"?"Our chosen date":day?greetings[day.day-7]:memories.find(([id])=>id===slot)?.[1];
   const choiceLabel=choices.find(([id])=>id===data?.choice)?.[1];
-  const targetLabel=choices.find(([id])=>id===draft)?.[1];
+  const editionOpen=Boolean(data&&!error&&view!=="invitation");
 
-  return <main className={`rose-chapter rose-view-${view}`}>
+  return <main className={`rose-chapter rose-view-${view}${editionOpen?" rose-edition":""}`}>
     <div className="rose-scene" aria-hidden="true"/>
     <div className="rose-petals" aria-hidden="true">{flowers.map((style,i)=><i key={i} style={style}/>)}</div>
+    <div className={editionOpen?"rose-edition-header":undefined}>
     <header className="rose-nav">
       <Link to="/chapters"><ArrowLeft size={16}/> Chapters</Link>
-      <span><Flower2 size={15}/> MONIVERSE</span>
+      <span className={editionOpen?"rose-wordmark":undefined}>{!editionOpen&&<Flower2 size={15}/>} MONIVERSE</span>
       {data?.preview?<button onClick={e=>openDialog(e,"admin")}><LockKeyhole size={15}/> Preview settings</button>:<span aria-hidden="true"/>}
     </header>
-    {error?<section className="rose-status" role="status"><LockKeyhole/><h1>The Rose Chapter</h1><p>{error==="Unknown error"?"This chapter hasn’t been shared with you yet.":error}</p><button className="rose-button" onClick={()=>setRetry(n=>n+1)}>Try again</button></section>
-    :!data?<section className="rose-status" role="status"><Flower2/> Opening the garden…</section>
-    :view==="invitation"?<Invitation opened={opened} onOpen={enter}/>:<>
-      <nav className="rose-tabs" aria-label="Valentine chapter">
+    {editionOpen&&<nav className="rose-tabs" aria-label="Valentine chapter">
         {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true],...(data.folio?[["folio",data.folio.label,Palette,true]]:[])].map(([id,name,Icon,unlocked])=>
           <button key={id} ref={id==="folio"?portraitTrigger:undefined}
             aria-haspopup={id==="folio"?"dialog":undefined} aria-current={view===id?"page":undefined}
             disabled={!unlocked} onClick={()=>id==="folio"?setPortraitOpen(true):setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
-      </nav>
-      {view==="garden"&&<div className="rose-content rose-arrival">
-        <section className="rose-hero"><p className="rose-kicker">THE ROSE GARDEN</p><h1 tabIndex={-1} ref={heading}>Everything<br/><em>that led to us.</em></h1><ChapterRule/><p>Three roses for the moments I keep coming back to.</p></section>
-        <div className="rose-memory-grid rose-memory-flourish">{memories.map(([id,name],i)=><button key={id} className="rose-memory" onClick={e=>openDialog(e,"memory",id)}><span>0{i+1}</span><span className="rose-emblem"><Flower2 size={29}/></span><strong>{name}</strong><small>Open memory <ArrowRight size={13}/></small></button>)}</div>
-        <section className="rose-days"><p className="rose-kicker">FEBRUARY 7–13</p><h2>Seven Roses for Moni</h2><ChapterRule/><p>One rose opens each day. Add a photo after your surprise, or come back to it later.</p>
-          <div className="rose-day-grid">{data.days.map(({day,open,live})=><button key={day} className="rose-day" disabled={!open} onClick={e=>openDialog(e,"day",String(day))}>
-            <span>FEB {day}</span>{open?<Flower2 size={22}/>:<LockKeyhole size={19}/>}<strong>{greetings[day-7]}</strong>
-            <small>{data.photos[day]?"Photo saved":!open?"Not yet":!live?"Preview":"Open rose"}</small>
+      </nav>}
+    </div>
+    {error?<section className="rose-status" role="status"><LockKeyhole/><h1>The Rose Chapter</h1><p>{error==="Unknown error"?"This chapter hasn’t been shared with you yet.":error}</p><button className="rose-button" onClick={()=>setRetry(n=>n+1)}>Try again</button></section>
+    :!data?<section className="rose-status" role="status"><Flower2/> Opening the garden…</section>
+    :view==="invitation"?<Invitation opened={opened} onOpen={enter}/>:<>
+      {view==="garden"&&<div className="rose-content rose-arrival rose-layout rose-shell-wide">
+        <div className="rose-garden-top">
+          <section className="rose-garden-lead">
+            <h1 tabIndex={-1} ref={heading}>The Rose<br/> Garden</h1>
+            <ChapterRule/>
+            <div className="rose-garden-line"><span>Everything</span><br/>that led to us.</div>
+            <p className="rose-garden-caption">A rose-filled journey through the moments that made us.</p>
+          </section>
+          <div className="rose-memory-list" aria-label="Three memories">
+            {memories.map(([id,name],i)=><button key={id} type="button" className="rose-memory-row" onClick={e=>openDialog(e,"memory",id)}>
+              <img src={edition+"/rose-medallion.webp"} alt="" width={86} height={86} decoding="async"/>
+              <span className="rose-memory-index" aria-hidden="true">0{i+1}</span><strong>{name}</strong><ArrowRight aria-hidden="true"/>
+            </button>)}
+          </div>
+        </div>
+        <section className="rose-days" aria-label="Seven Roses for Moni">
+          <header className="rose-days-title"><p>FEBRUARY 7–13</p><span aria-hidden="true">/</span><h2>Seven Roses for Moni</h2></header>
+          <div className="rose-day-grid">{data.days.map(({day,open,live})=><button key={day} type="button" className="rose-day" disabled={!open} onClick={e=>openDialog(e,"day",String(day))}>
+            <span>FEB {day}</span>{open?<img src={edition+`/rose-${day}.webp`} alt="" decoding="async"/>:<LockKeyhole size={20} aria-hidden="true"/>}
+            <strong>{greetings[day-7]}</strong><small>{data.photos[day]?"Photo saved":!open?"Not yet":!live?"Preview":"Open rose"}</small>
           </button>)}</div>
           {!data.finale&&<p className="rose-date-lock"><LockKeyhole size={14}/> The Letter and One Last Rose open on February 14.</p>}
         </section>
       </div>}
-      {view==="letter"&&<LetterReader paragraphs={data.letter} heading={heading} onContinue={()=>setView("finale")}/>}
-      {view==="finale"&&<section className="rose-content rose-arrival rose-finale">
-        <div className="rose-finale-bloom" aria-hidden="true"><Flower2/></div>
-        <p className="rose-kicker">FEBRUARY 14 · YOUR CHOICE</p><h1 tabIndex={-1} ref={heading}>One Last Rose</h1><ChapterRule/><p>Three ways to spend a little more time together. You pick.</p>
-        <div className="rose-memory-grid">{choices.map(([id,name,copy,Icon])=><button key={id} className="rose-memory rose-choice" aria-pressed={draft===id||(!draft&&data.choice===id)} onClick={()=>{setDraft(id);setFeedback("");}}><span className="rose-emblem"><Icon size={25}/></span><strong>{name}</strong><span>{copy}</span></button>)}</div>
-        {data.preview?<p className="rose-date-lock">{choiceLabel?`Saved choice: ${choiceLabel}`:"Preview only. Moni can save a choice on February 14."}</p>:
-          draft&&<button className="rose-button" disabled={busy} onClick={choose}>{busy?"Saving…":`Choose ${targetLabel}`} <Check size={15}/></button>}
-        {!data.preview&&choiceLabel&&<p>Our date: <strong>{choiceLabel}</strong></p>}
-        <p role="status">{feedback}</p>
-        <button className="rose-inline" onClick={()=>setView("scrapbook")}>Open our scrapbook <ArrowRight size={14}/></button>
+      {view==="letter"&&data.finale&&<LetterReader paragraphs={data.letter} heading={heading} onContinue={()=>setView("finale")}/>}
+      {view==="finale"&&data.finale&&<section className="rose-content rose-arrival rose-layout rose-finale">
+        <header className="rose-finale-head">
+          <div className="rose-finale-date"><img src={edition+"/rose-medallion.webp"} alt="" decoding="async"/><span>February 14 · Your Choice</span></div>
+          <h1 tabIndex={-1} ref={heading}>One Last Rose</h1>
+          <p>A final Valentine’s date to make this chapter ours.</p>
+        </header>
+        <div className="rose-memory-grid rose-date-cards">{choices.map(([id,name,copy,Icon])=>{
+          const selected=draft===id||(!draft&&data.choice===id);
+          return <button type="button" key={id} className="rose-date-choice" aria-pressed={selected} onClick={()=>{setDraft(id);setFeedback("");}}>
+            <img src={edition+`/${id}.webp`} width={510} height={241} alt="" decoding="async"/>
+            <span className="rose-date-details"><strong><Icon aria-hidden="true"/>{name}<i aria-hidden="true">{selected&&<Check size={18}/>}</i></strong><span>{copy}</span></span>
+          </button>;
+        })}</div>
+        <div className="rose-finale-actions">
+          <button type="button" className="rose-button" disabled={data.preview||!draft||busy} onClick={choose}>{busy?"Saving…":"Confirm date"}</button>
+          <button type="button" className="rose-inline" onClick={()=>setView("scrapbook")}>Open our scrapbook <ArrowRight size={16}/></button>
+        </div>
+        <p role="status" className="rose-finale-feedback">{feedback||(
+          choiceLabel?`Our date: ${choiceLabel}`:data.preview?"Preview only. Moni can save a choice on February 14.":""
+        )}</p>
       </section>}
-      {view==="scrapbook"&&<section className="rose-content rose-arrival rose-scrapbook">
-        <p className="rose-kicker">PHOTOS WE TOOK TOGETHER</p><h1 tabIndex={-1} ref={heading}>Our Valentine Week</h1><ChapterRule/><p>Seven days, one date, and a place to keep it all.</p>
-        <div className="rose-scrap-grid">{gallerySlots.map(id=><button className="rose-print" key={id} onClick={e=>openDialog(e,id==="date"?"date":"day",id)}>
+      {view==="scrapbook"&&<section className="rose-content rose-arrival rose-layout rose-scrapbook">
+        <header className="rose-scrap-heading">
+          <div><h1 tabIndex={-1} ref={heading}>Our Valentine Week</h1><p>Seven days, one date, and a place to keep it all.</p></div>
+          <span>FEB 7–14</span>
+        </header>
+        <div className="rose-scrap-grid">{gallerySlots.map(id=><button type="button" className={`rose-print${id==="date"?" rose-print-date":""}`} key={id} onClick={e=>openDialog(e,id==="date"?"date":"day",id)}>
           {data.photos[id]?<PrivatePhoto slot={id} alt={id==="date"?"Our date":greetings[Number(id)-7]}/>:<div className="rose-print-empty"><Camera size={24}/>Photo to come</div>}
-          <strong>{id==="date"?"Our chosen date":greetings[Number(id)-7]}</strong>{data.photos[id]?.caption&&<small>{data.photos[id].caption}</small>}
+          <strong className="rose-print-title"><time dateTime={`2027-02-${id==="date"?"14":id.padStart(2,"0")}`}>FEB {id==="date"?14:id}</time>{id==="date"?"Our chosen date":greetings[Number(id)-7]}</strong>
+          {data.photos[id]?.caption&&<small>{data.photos[id].caption}</small>}
         </button>)}</div>
         {gallerySlots.length===0&&<p>As each rose opens, its photo spot will appear here.</p>}
       </section>}
@@ -309,6 +375,6 @@ export default function Valentine(){
         </Suspense>
       </>}
     </dialog>
-    <footer className="rose-footer"><Heart size={14}/> For Moni, always.</footer>
+    <footer className="rose-footer" hidden={view==="letter"}><Heart size={14}/> For Moni, always.</footer>
   </main>;
 }

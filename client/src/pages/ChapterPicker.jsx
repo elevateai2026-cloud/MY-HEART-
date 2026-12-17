@@ -1,4 +1,5 @@
 import {useEffect,useState} from "react";
+import {warmValentine} from "../lib/valentine-preload";
 import {valentineApi} from "../lib/api";
 import { Link,useNavigate } from "react-router-dom";
 import { ArrowRight,Sparkle } from "lucide-react";
@@ -25,6 +26,9 @@ export default function ChapterPicker(){
     const timer=setInterval(check,60000);
     return ()=>{clearInterval(timer);controller.abort();};
   },[checkRose]);
+  useEffect(()=>{
+    if(access.role==="admin"||roseOpen)warmValentine();
+  },[access.role,roseOpen]);
   function logout(){
     localStorage.removeItem("moniverseToken");
     localStorage.removeItem("moniverseYearSlug");

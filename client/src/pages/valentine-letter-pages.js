@@ -25,3 +25,32 @@ export function paginateLetter(paragraphs, capacity){
   turn();
   return pages.length?pages:[["The letter hasn’t been added yet."]];
 }
+
+/** Paginate using the actual rendered leaf, not a character count. */
+export function paginateMeasuredLetter(paragraphs, fits){
+  const pages=[];
+  let page=[];
+  const turn=()=>{if(page.length)pages.push(page);page=[];};
+  for(const value of paragraphs??[]){
+    const paragraph=String(value).trim();
+    if(!paragraph)continue;
+    if(fits([...page,paragraph])){page.push(paragraph);continue;}
+    if(page.length&&fits([paragraph])){turn();page.push(paragraph);continue;}
+    const words=paragraph.split(/\s+/);
+    for(let start=0;start<words.length;){
+      let low=1,high=words.length-start,best=0;
+      while(low<=high){
+        const mid=Math.floor((low+high)/2);
+        if(fits([...page,words.slice(start,start+mid).join(" ")])){best=mid;low=mid+1;}
+        else high=mid-1;
+      }
+      if(!best&&page.length){turn();continue;}
+      best=Math.max(1,best);
+      page.push(words.slice(start,start+best).join(" "));
+      start+=best;
+      if(start<words.length)turn();
+    }
+  }
+  turn();
+  return pages.length?pages:[["The letter hasn’t been added yet."]];
+}

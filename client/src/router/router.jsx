@@ -1,5 +1,6 @@
 import { lazy,Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
+import { loadValentine } from "../lib/valentine-preload";
 import ChapterPicker from "../pages/ChapterPicker";
 import AdminUsers from "../pages/AdminUsers";
 import ProtectedRoute from "../components/ProtectedRoute";
@@ -19,7 +20,7 @@ function world(path,load){
 }
 
 function valentine(){
-  const Page=lazy(()=>import("../pages/Valentine"));
+  const Page=lazy(loadValentine);
   return <Suspense fallback={worldLoading}><Page/></Suspense>;
 }
 

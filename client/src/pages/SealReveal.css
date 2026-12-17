@@ -32,7 +32,7 @@
   --size:2px;background:#f8cc86;border-radius:50%;box-shadow:0 0 5px #e87938;
   animation:rose-film-fleck .94s var(--delay) ease-out both;
 }
-.rose-film-arch,.rose-film-petals{
+.rose-film-arch{
   position:absolute;left:50%;top:50%;width:0;height:0;
   animation:rose-film-center .87s .22s cubic-bezier(.2,.56,.32,1) both;
 }
@@ -48,10 +48,6 @@
   border-radius:50%;box-shadow:0 0 15px #f1a56830,inset 0 0 35px #b13b455e;
   background:radial-gradient(circle,transparent 46%,#840d361a 59%,#db6e9242 62%,transparent 70%);
   animation:rose-film-ring 1.47s .55s ease both;
-}
-.rose-film-petal{
-  position:absolute;left:0;top:0;width:var(--size);height:var(--size);opacity:0;
-  animation:rose-film-petal 1.57s var(--delay) cubic-bezier(.24,.54,.38,.95) both;
 }
 .rose-film-curtain{
   background:radial-gradient(ellipse at 50% 39%,#491229 0%,#250811 42%,#13060e 80%);
@@ -101,12 +97,6 @@
   42%{opacity:.84}
   100%{opacity:0;transform:translate(-50%,-50%) scale(2)}
 }
-@keyframes rose-film-petal{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0deg)}
-  26%{opacity:.93;transform:translate3d(var(--curl-x),var(--curl-y),0) scale(.85) rotate(calc(var(--turn)*.45))}
-  64%{opacity:.86}
-  100%{opacity:0;transform:translate3d(var(--x),var(--y),0) rotate(var(--turn)) scale(1.9)}
-}
 @keyframes rose-film-curtain{
   0%,43%{opacity:0;clip-path:circle(0% at 50% 50%)}
   62%,69%{opacity:1;clip-path:circle(78% at 50% 50%)}
@@ -126,7 +116,6 @@
 }
 @keyframes rose-film-copy{to{opacity:0;transform:translateX(-10px)}}
 @media(max-width:650px){
-  .rose-film-petal:nth-child(3n){display:none}
   .rose-film-fleck:nth-child(2n){display:none}
 }
 @media(prefers-reduced-motion:reduce){.rose-seal-film{display:none}}
@@ -149,11 +138,9 @@
 .rose-film-crack path+path{animation-delay:.57s;stroke-width:1.6}
 .rose-film-wax{animation-duration:1.36s;animation-delay:calc(1040ms + var(--delay))}
 .rose-film-fleck{animation-duration:1.47s}
-.rose-film-arch,.rose-film-petals{animation-delay:1.45s;animation-duration:.96s}
+.rose-film-arch{animation-delay:1.45s;animation-duration:.96s}
 .rose-film-arch svg{animation-duration:2.32s;animation-delay:2.48s}
 .rose-film-rim{animation-duration:2.14s;animation-delay:2.65s}
-.rose-film-petal{animation-duration:2.5s}
-.rose-film-petal:nth-child(6n+1){z-index:2;filter:drop-shadow(0 0 7px #ffbe9460)}
 .rose-film-vines{
   position:absolute;inset:0;width:100%;height:100%;stroke-width:1.45;
   opacity:0;animation:rose-vine-visibility 2.3s 1.93s ease both;
@@ -198,4 +185,38 @@
   0%,58%{opacity:0;clip-path:circle(0% at 50% 47%)}
   72%,78%{opacity:1;clip-path:circle(100% at 50% 47%)}
   100%{opacity:0;clip-path:circle(100% at 50% 47%)}
+}
+
+.rose-film-petal-depth{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
+.rose-film-bloom{
+  position:absolute;left:50%;top:46%;width:min(49vmin,365px);
+  color:#ffdcae;opacity:0;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 9px #f1a071b0);
+  animation:rose-bloom-engraving 2.1s 2.1s ease both
+}
+.rose-film-bloom path{stroke-width:.8;stroke-dasharray:1;animation:rose-vine-trace 1.25s 2.13s ease both}
+.rose-film-bloom path:nth-child(2){animation-delay:2.29s}
+.rose-film-bloom path:nth-child(3){animation-delay:2.47s}
+.rose-film-bloom path:nth-child(4){animation-delay:2.62s}
+@keyframes rose-bloom-engraving{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.78)}
+  37%,59%{opacity:.8}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.44)}
+}
+@property --rose-iris-opening{
+  syntax:"<percentage>";
+  initial-value:-14%;
+  inherits:false;
+}
+@supports (mask-image:radial-gradient(circle,transparent,black)){
+  .rose-film-curtain{
+    background:radial-gradient(ellipse at 50% 46%,#68283c,#2b0a18 56%,#13060e 84%);
+    mask-image:radial-gradient(circle at 50% 46%,transparent var(--rose-iris-opening),black calc(var(--rose-iris-opening) + 12%));
+    animation-name:rose-garden-through-petals;
+  }
+}
+@keyframes rose-garden-through-petals{
+  0%,55%{opacity:0;clip-path:circle(0% at 50% 46%);--rose-iris-opening:-14%}
+  72%,77%{opacity:1;clip-path:circle(100% at 50% 46%);--rose-iris-opening:-14%}
+  100%{opacity:0;clip-path:circle(100% at 50% 46%);--rose-iris-opening:105%}
 }

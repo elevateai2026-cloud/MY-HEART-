@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
 import {usersApi,valentineApi} from "../lib/api";
@@ -6,6 +6,7 @@ import {paginateMeasuredLetter} from "./valentine-letter-pages";
 import InvitationPetals from "./InvitationPetals";
 import SealReveal,{sealGardenAt,sealEndsAt} from "./SealReveal";
 import ValentineMusic from "./ValentineMusic";
+import {createMemoryPhotoCache} from "./valentine-memory-cache";
 import "./Valentine.css";
 import "./ValentinePresentation.css";
 import "./ValentineEdition.css";
@@ -143,11 +144,13 @@ function PrivatePhoto({slot,alt,fit,onLoad}){
   if(photo.error)return <div className="rose-photo-state" role="status">Photo unavailable. Reopen this card to retry.</div>;
   return <img className={fit?"rose-photo fit":"rose-photo"} src={photo.url} alt={alt} decoding="async" onLoad={onLoad}/>;
 }
-function MemoryCard({slot,label,caption,story,hasPhoto}){
+function MemoryCard({slot,label,caption,story,hasPhoto,cache}){
   const [expanded,setExpanded]=useState(false);
-  const [sourceRatio,setSourceRatio]=useState(null);
+  const image=useSyncExternalStore((update)=>cache.subscribe(slot,update),()=>cache.get(slot));
+  useEffect(()=>{if(hasPhoto)cache.load(slot,true);},[cache,hasPhoto,slot]);
   const rotated=slot==="knew";
   const profile=slot==="noticed"&&!expanded;
+  const sourceRatio=image?.width&&image.height?(rotated?image.height/image.width:image.width/image.height):null;
   const displayedRatio=profile?0.7:sourceRatio??(rotated?16/9:9/16);
   const number=memories.findIndex(([id])=>id===slot)+1;
   return <div className={`rose-memory-layout${expanded?" rose-memory-expanded":""}${hasPhoto?"":" rose-memory-text-only"}`}>
@@ -159,10 +162,7 @@ function MemoryCard({slot,label,caption,story,hasPhoto}){
     </div>
     {hasPhoto&&<figure className="rose-memory-frame" style={{"--memory-ratio":displayedRatio}}>
       <div className={`rose-memory-image${profile?" rose-memory-profile":""}${rotated?" rose-memory-rotated":""}`}>
-        <PrivatePhoto slot={slot} alt={label} fit onLoad={e=>{
-          const {naturalWidth:w,naturalHeight:h}=e.currentTarget;
-          if(w&&h)setSourceRatio(rotated?h/w:w/h);
-        }}/>
+        {image?.url?<img className="rose-photo fit" src={image.url} alt={label}/>:<div className="rose-photo-state" role="status">{image?.error?"Photo unavailable. Reopen this card to retry.":"Opening photo…"}</div>}
       </div>
       <figcaption className="rose-memory-photo-controls">
         {caption&&<span>{caption}</span>}
@@ -227,6 +227,7 @@ export default function Valentine(){
   const [data,setData]=useState(null),[error,setError]=useState(""),[retry,setRetry]=useState(0);
   const [view,setView]=useState("invitation"),[opened,setOpened]=useState(false),[dialog,setDialog]=useState(null);
   const [sealReveal,setSealReveal]=useState(null);
+  const [memoryPhotos]=useState(()=>createMemoryPhotoCache(valentineApi.photo));
   const soundtrack=useRef(null);
   const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState("");
   const [portraitOpen,setPortraitOpen]=useState(false);
@@ -241,15 +242,32 @@ export default function Valentine(){
     const ctrl=new AbortController();
     const read=()=>valentineApi.read(ctrl.signal).then(v=>{
       if(ctrl.signal.aborted)return;
+      memoryPhotos.retain(memories.filter(([id])=>v.photos?.[id]).map(([id])=>id));
       setData(v);setError("");
       if(!v.folio)setPortraitOpen(false);
-    }).catch(e=>{if(!ctrl.signal.aborted){setError(e.message);setPortraitOpen(false);}});
+    }).catch(e=>{
+      if(ctrl.signal.aborted)return;
+      memoryPhotos.clear();setData(null);setDialog(null);setError(e.message);setPortraitOpen(false);
+    });
     read();
     const timer=setInterval(read,60000);
     window.addEventListener("focus",read);
     return ()=>{ctrl.abort();clearInterval(timer);window.removeEventListener("focus",read);};
-  },[retry]);
-  useEffect(()=>()=>{clearTimeout(openTimer.current);clearTimeout(revealTimer.current);},[]);
+  },[memoryPhotos,retry]);
+  useEffect(()=>()=>{
+    clearTimeout(openTimer.current);clearTimeout(revealTimer.current);memoryPhotos.clear();
+  },[memoryPhotos]);
+  const availableMemories=memories.filter(([id])=>data?.photos?.[id]).map(([id])=>id).join(",");
+  useEffect(()=>{
+    if(!availableMemories||error||navigator.connection?.saveData)return;
+    const warm=()=>{for(const id of availableMemories.split(","))memoryPhotos.load(id);};
+    if(typeof window.requestIdleCallback==="function"){
+      const handle=window.requestIdleCallback(warm,{timeout:650});
+      return ()=>window.cancelIdleCallback(handle);
+    }
+    const handle=window.setTimeout(warm,180);
+    return ()=>window.clearTimeout(handle);
+  },[availableMemories,error,memoryPhotos]);
   useEffect(()=>{
     if(!sealReveal)return;
     function skipReveal(e){
@@ -344,6 +362,9 @@ export default function Valentine(){
   function enter(image){
     if(opened)return;
     soundtrack.current?.play();
+    if(!navigator.connection?.saveData&&availableMemories){
+      for(const id of availableMemories.split(","))memoryPhotos.load(id);
+    }
     setOpened(true);
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       setView("garden");
@@ -464,7 +485,7 @@ export default function Valentine(){
     <dialog ref={dialogRef} className={`rose-dialog${dialog?.type==="memory"?" rose-memory-dialog":""}`} aria-labelledby="rose-dialog-heading" onCancel={e=>{e.preventDefault();setDialog(null);}} onClick={e=>{if(e.target===e.currentTarget)setDialog(null);}}>
       {dialog&&<div className="rose-dialog-panel">
         <button className="rose-close" onClick={()=>setDialog(null)} aria-label="Close" autoFocus><X size={20}/></button>
-        {dialog.type==="memory"?<MemoryCard key={slot} slot={slot} label={label} caption={photo?.caption} story={data.memories[slot]} hasPhoto={Boolean(photo)}/>:<>
+        {dialog.type==="memory"?<MemoryCard key={slot} slot={slot} label={label} caption={photo?.caption} story={data.memories[slot]} hasPhoto={Boolean(photo)} cache={memoryPhotos}/>:<>
         <p className="rose-kicker">{day?`FEBRUARY ${day.day}`:"MONIVERSE · PRIVATE"}</p>
         <h2 id="rose-dialog-heading">{dialog.type==="admin"?"Who can open this chapter?":label}</h2>
         {dialog.type==="admin"?<AdminRecipient current={data.recipient} onSave={recipient=>setData(d=>({...d,recipient}))}/>:<>

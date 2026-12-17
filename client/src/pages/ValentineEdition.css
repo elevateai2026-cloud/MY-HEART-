@@ -184,3 +184,14 @@
   .rose-edition .rose-layout .rose-scrap-visual{height:clamp(54px,12dvh,148px)}
   .rose-folded-letter .rose-book-cover img{height:min(52dvh,460px)}
 }
+
+.rose-chapter .rose-nav .rose-sound>button{
+  display:grid;place-items:center;flex:none;width:48px;height:48px;min-height:48px;
+  padding:0;border-radius:50%;color:#fff0dc;transition:background .2s,transform .2s
+}
+.rose-chapter .rose-nav .rose-sound>button svg{width:20px;height:20px;flex:none}
+.rose-chapter .rose-nav .rose-sound>button:hover{background:#51202c}
+.rose-chapter .rose-nav .rose-sound>button:active{transform:scale(.95)}
+@media(max-width:420px){
+  .rose-chapter .rose-nav .rose-nav-actions{gap:4px}
+}

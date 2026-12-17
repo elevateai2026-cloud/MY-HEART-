@@ -1,3 +1,5 @@
+import SealPetals from "./SealPetals";
+
 export const sealGardenAt=4110;
 export const sealEndsAt=5480;
 
@@ -5,18 +7,6 @@ const waxPieces=Array.from({length:16},(_,i)=>{
   const angle=(i*137.508-40)*Math.PI/180;
   const distance=36+i%5*18;
   return {"--x":Math.cos(angle)*distance+"px","--y":Math.sin(angle)*distance+"px","--turn":i*43-120+"deg","--size":7+i%4*2+"px","--delay":i%8*46+"ms"};
-});
-const roseFlight=Array.from({length:43},(_,i)=>{
-  const angle=(i*137.508-73)*Math.PI/180;
-  return {
-    "--x":Math.cos(angle)*(32+(i*41%43))+"vw",
-    "--y":Math.sin(angle)*(22+(i*17%56))+"vh",
-    "--curl-x":Math.cos(angle+1.10)*(8+(i%9)*2)+"vw",
-    "--curl-y":Math.sin(angle+1.10)*(8+(i%8)*2)+"vh",
-    "--turn":(i%2?1:-1)*(190+i%8*46)+"deg",
-    "--size":10+i%9*4+"px","--delay":2210+i%11*55+"ms",
-    "--petal":i%3===0?"#fab6b8":i%3===1?"#bd365f":"#7a1945",
-  };
 });
 const flecks=Array.from({length:28},(_,i)=>{
   const angle=(i*137.508)*Math.PI/180;
@@ -61,13 +51,15 @@ export default function SealReveal({origin}){
       </defs>
       <use href="#rose-vine-stem"/><use href="#rose-vine-stem" transform="translate(800 480) rotate(180)"/>
     </svg>
-    <div className="rose-film-petals">
-      {roseFlight.map((style,i)=><svg className="rose-film-petal" viewBox="0 0 64 64" key={i} style={style}>
-        <path fill="var(--petal)" d="M31 59C21 50 7 39 6 25 4 14 12 6 22 9c6 2 8 5 11 5 5-7 16-11 22-3 13 16-4 35-24 48Z"/>
-        <path fill="#ffd0c6" opacity=".55" d="M7 22C12 7 23 10 34 16 40 11 47 5 55 11 50 18 42 22 36 22 23 16 16 18 7 22Z"/>
-        <path fill="none" stroke="#551630" opacity=".54" d="M31 58Q23 36 16 24M32 57Q34 34 29 22M33 56Q45 37 48 22"/>
-      </svg>)}
-    </div>
+    <svg className="rose-film-bloom" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        <path pathLength="1" d="M100 101C84 96 82 79 94 74S119 82 111 91 94 94 94 87 106 83 107 88"/>
+        <path pathLength="1" d="M100 101C75 92 75 77 79 65 86 63 93 60 101 62 110 59 120 65 123 71 137 88 124 104 100 101Z"/>
+        <path pathLength="1" d="M79 65C62 63 55 56 49 46 43 77 58 116 100 117 132 119 157 95 149 64 139 69 132 73 123 71M100 117c0 21-10 30-8 61"/>
+        <path pathLength="1" d="M97 139C85 139 72 132 62 133 64 152 84 159 94 153M94 157c12-2 20-16 37-17-2 16-17 27-37 23"/>
+      </g>
+    </svg>
     <div className="rose-film-curtain"/>
+    <SealPetals origin={origin} duration={sealEndsAt}/>
   </div>;
 }

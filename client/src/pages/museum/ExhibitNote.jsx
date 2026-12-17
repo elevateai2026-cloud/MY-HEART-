@@ -52,8 +52,8 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
       <button type="button" className="museum-plain-action" onClick={()=>select(at+1)} disabled={at+1===photos.length}>Next <ChevronRight aria-hidden="true" size={16}/></button>
     </nav>}
     <span className="museum-label">{active?.collection||BY_ID[piece.roomId].name}</span>
-    <h3>{piece.title}</h3>
-    <p>{hasPhoto?active.caption||"Private original.": curatorReady?"This frame is waiting for a photograph.":""}</p>
+    <h3>{active?.collection||piece.title}</h3>
+    <p>{hasPhoto?active.collection?(active.collectionNumber?`Photo ${active.collectionNumber}`:"Private original."):(active.caption||"Private original."): curatorReady?"This frame is waiting for a photograph.":""}</p>
     {(visible?.url||full)&&<button className="museum-plain-action" type="button" onClick={()=>setFull(v=>!v)}>{full?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {full?"Fit photo":"View at original size"}</button>}
     {!hasPhoto&&curatorReady&&!editing&&<button type="button" className="museum-plain-action" onClick={()=>setEditing(true)}><ImagePlus size={16}/> Add a private photo</button>}
     {!hasPhoto&&editing&&<form className="museum-upload" onSubmit={submit}>

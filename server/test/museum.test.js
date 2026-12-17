@@ -21,7 +21,7 @@ before(async()=>{
   const sql=await readFile(migration,"utf8");
   await prepared.exec(sql);
   await prepared.exec(sql);
-  for(const name of ["20261218090000_museum_frame_collections.sql","20261218090001_museum_collection_original_size.sql","20261218090002_museum_collection_object_paths.sql"]){
+  for(const name of ["20261218090000_museum_frame_collections.sql","20261218090001_museum_collection_original_size.sql","20261218090002_museum_collection_object_paths.sql","20261218200000_museum_archive_labels.sql"]){
     await prepared.exec(await readFile(new URL("../supabase/migrations/"+name,import.meta.url),"utf8"));
   }
   process.env.MONI_BACKEND="supabase";
@@ -147,8 +147,12 @@ test("private collections use a cover and guard both photo renditions by owner, 
   await prepared.query(q,["active","atrium-1",second,2,"supabase://"+b,"B",null,null]);
   await prepared.query(q,["active","atrium-1",first,1,"supabase://"+a,"A","supabase://"+tiny,20]);
   await prepared.query(q,["active","atrium-2",third,1,"supabase://"+a,"C","supabase://"+tiny,20]);
+  await prepared.query("UPDATE moni_app.museum_exhibit_photos SET collection_label=$1,collection_order=$2,collection_number=$3 WHERE year_id=$4 AND photo_id=$5",["A private album",0,1,"active",first]);
   const catalog=await (await request("/api/museum/exhibits","admin")).json();
   assert.deepEqual(catalog.exhibits["atrium-1"].photos.map(row=>row.id),["legacy",first,second]);
+  const named=catalog.exhibits["atrium-1"].photos.find(row=>row.id===first);
+  assert.deepEqual([named.collection,named.collectionOrder,named.collectionNumber],["A private album",0,1]);
+  assert.equal((await request("/member/exhibits")).status,403);
   assert.deepEqual(catalog.exhibits["atrium-2"].photos.map(row=>row.id),[third]);
   assert.equal(JSON.stringify(catalog).includes("supabase://"),false);
   const selected=path()+"/photos/"+first;

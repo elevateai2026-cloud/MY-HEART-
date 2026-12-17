@@ -16,6 +16,7 @@ export default function PhotoTour({photos,catalogueReady,failed,onRetry,initialP
   const ready=decoded===key&&key!==null&&image?.key===key&&!image.error;
   const broken=image?.key===key&&image.error;
   const last=at+1===count;
+  const collections=[...new Map(photos.flatMap((p,i)=>p.folder?[[p.folder,i]]:[]).reverse()).entries()].sort((a,b)=>a[1]-b[1]);
   const {frameId,photoId,hasPreview}=active??{};
   useEffect(()=>{
     if(!key)return;
@@ -54,7 +55,7 @@ export default function PhotoTour({photos,catalogueReady,failed,onRetry,initialP
   }}>
     <figure className="museum-photo-stage">
       {image?.key===key&&!image.error&&<img
-        key={key} src={image.url} alt={active.title} hidden={!ready}
+        key={key} src={image.url} alt={active.folder?`${active.folder}, ${active.title}`:active.title} hidden={!ready}
         onLoad={()=>setDecoded(key)} onError={()=>setImage({key,error:true})}/>}
       {!ready&&<div className="museum-photo-message" role="status">
         {broken?"This photo didn’t load.":"Opening photo…"}
@@ -71,6 +72,9 @@ export default function PhotoTour({photos,catalogueReady,failed,onRetry,initialP
         <button type="button" className="museum-plain-action" onClick={()=>setPlaying(v=>!v)}>{playing?<><Pause size={16}/> Pause</>:<><Play size={16}/> Play</>}</button>}
       <button type="button" className="museum-plain-action" onClick={()=>move(at+1)} disabled={last}>Next <ChevronRight size={16}/></button>
     </div>
+    {collections.length>0&&<label className="museum-photo-collection"><span>Jump to collection</span><select aria-label="Jump to collection" value={active.folder} onChange={event=>{const first=collections.find(([label])=>label===event.target.value);if(first)move(first[1]);}}>
+      <option value="" disabled>Choose a collection</option>{collections.map(([label])=><option value={label} key={label}>{label}</option>)}
+    </select></label>}
     <label className="museum-photo-position">
       <input type="range" aria-label="Go to photo" min="1" max={count} value={at+1} onChange={event=>move(Number(event.target.value)-1)} />
       <span aria-live={playing&&!last?"off":"polite"}>{at+1} / {count}{last&&ready?" · End of tour":""}</span>

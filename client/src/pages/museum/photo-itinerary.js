@@ -15,9 +15,10 @@ export function photoItinerary(records){
         keys.add(key);
         const folder=typeof photo.collection==="string"?photo.collection.trim():"";
         const order=Number.isSafeInteger(photo.collectionOrder)&&photo.collectionOrder>=0?photo.collectionOrder:null;
+        const number=Number.isSafeInteger(photo.collectionNumber)&&photo.collectionNumber>0?photo.collectionNumber:null;
         entries.push({
           key,frameId:piece.id,photoId:photo.id,
-          title:typeof photo.caption==="string"&&photo.caption.trim()?photo.caption.trim():piece.title,
+          title:folder?(number?`Photo ${number}`:folder):(typeof photo.caption==="string"&&photo.caption.trim()?photo.caption.trim():piece.title),
           group:folder||BY_ID[room].name,folder,order,
           hasPreview:Boolean(photo.hasPreview),
         });

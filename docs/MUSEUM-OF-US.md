@@ -76,3 +76,8 @@ load one at a time behind the existing owner session. Playback waits for an
 image to render; a failed image can be retried rather than silently skipped.
 Reduced-motion visits start manually. If private archive labels and order are
 provided, they take priority; remaining photos retain their gallery order.
+
+Archive collection labels are private metadata stored with each matched photo.
+The slideshow uses the archive order, and **Jump to collection** takes visitors
+to the first photo in a named album. Unmatched photos remain in the tour under
+their existing gallery. Source labels and storage object paths are never bundled.

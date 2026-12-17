@@ -41,7 +41,7 @@ export function createMuseumRouter({
   router.param("id",(req,res,next,id)=>isMuseumFrame(id)?next():res.sendStatus(404));
 
   const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-  const companionFields="frame_id,photo_id,position,caption,mime,bytes,preview_url IS NOT NULL AS has_preview";
+  const companionFields="frame_id,photo_id,position,caption,mime,bytes,collection_label,collection_order,collection_number,preview_url IS NOT NULL AS has_preview";
   router.param("photoId",(req,res,next,id)=>uuid.test(id)?next():res.sendStatus(404));
   router.get("/exhibits",async(req,res)=>{
     const [legacy,collection]=await Promise.all([
@@ -54,7 +54,8 @@ export function createMuseumRouter({
       const frame=exhibits[row.frame_id];
       if(!frame)exhibits[row.frame_id]={...metadata(row),photos:[]};
       else if(!frame.photos)frame.photos=[{id:"legacy",...metadata(frame),hasPreview:false}];
-      exhibits[row.frame_id].photos.push({id:row.photo_id,...metadata(row),hasPreview:row.has_preview});
+      exhibits[row.frame_id].photos.push({id:row.photo_id,...metadata(row),hasPreview:row.has_preview,
+        ...(row.collection_label?{collection:row.collection_label,collectionOrder:row.collection_order,collectionNumber:row.collection_number}:{})});
     }
     res.json({exhibits});
   });

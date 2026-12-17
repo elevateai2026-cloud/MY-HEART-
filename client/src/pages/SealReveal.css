@@ -1,0 +1,132 @@
+/* Seal break → petal spiral → iris reveal. Layers stay decorative and only
+   transform/opacity do sustained work; the chapter is already mounted at the cut. */
+.rose-seal-film{position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none;isolation:isolate}
+.rose-film-vignette,.rose-film-curtain{position:absolute;inset:0}
+.rose-film-vignette{
+  background:radial-gradient(ellipse at var(--seal-x) var(--seal-y),#cc625120 0%,transparent 23%,#15040e55 55%,#10030bc7 100%);
+  animation:rose-film-vignette 1.8s ease both;
+}
+.rose-film-source{position:absolute;left:var(--seal-x);top:var(--seal-y);width:0;height:0}
+.rose-film-crack,.rose-film-ember{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.rose-film-ember{
+  width:calc(var(--seal-size)*2.45);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#ffe1b852,#e96d4059 18%,#bc28553d 35%,#c8486120 52%,transparent 70%);
+  animation:rose-film-ember .88s ease-out both;
+}
+.rose-film-crack{
+  width:var(--seal-size);height:var(--seal-size);overflow:visible;
+  fill:none;stroke:#ffe6a9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;filter:drop-shadow(0 0 3px #ff8c4e);
+  animation:rose-film-crack .67s cubic-bezier(.21,.6,.4,1) both;
+}
+.rose-film-wax,.rose-film-fleck{
+  position:absolute;left:0;top:0;display:block;opacity:0;
+  width:var(--size);height:var(--size);
+}
+.rose-film-wax{
+  clip-path:polygon(8% 22%,67% 0,100% 39%,69% 94%,20% 100%,0 59%);
+  background:linear-gradient(135deg,#eca663,#9e354a 18%,#5b1029 53%,#260713);
+  animation:rose-film-wax .73s calc(230ms + var(--delay)) cubic-bezier(.13,.75,.33,1) both;
+}
+.rose-film-fleck{
+  --size:2px;background:#f8cc86;border-radius:50%;box-shadow:0 0 5px #e87938;
+  animation:rose-film-fleck .94s var(--delay) ease-out both;
+}
+.rose-film-arch,.rose-film-petals{
+  position:absolute;left:50%;top:50%;width:0;height:0;
+  animation:rose-film-center .87s .22s cubic-bezier(.2,.56,.32,1) both;
+}
+.rose-film-arch svg,.rose-film-rim{
+  position:absolute;left:0;top:0;width:min(84vmin,670px);aspect-ratio:1;
+  transform:translate(-50%,-50%);overflow:visible;
+}
+.rose-film-arch svg{
+  stroke:#e9ab78;filter:drop-shadow(0 0 5px #c55d55);
+  animation:rose-film-arc 1.53s .46s cubic-bezier(.14,.52,.28,1) both;
+}
+.rose-film-rim{
+  border-radius:50%;box-shadow:0 0 15px #f1a56830,inset 0 0 35px #b13b455e;
+  background:radial-gradient(circle,transparent 46%,#840d361a 59%,#db6e9242 62%,transparent 70%);
+  animation:rose-film-ring 1.47s .55s ease both;
+}
+.rose-film-petal{
+  position:absolute;left:0;top:0;width:var(--size);height:var(--size);opacity:0;
+  animation:rose-film-petal 1.57s var(--delay) cubic-bezier(.24,.54,.38,.95) both;
+}
+.rose-film-curtain{
+  background:radial-gradient(ellipse at 50% 39%,#491229 0%,#250811 42%,#13060e 80%);
+  animation:rose-film-curtain 2.58s ease-in-out both;
+}
+.rose-invite-stage .rose-prop .rose-film-open-prop{
+  position:absolute;inset:0;z-index:3;width:100%;height:100%;max-height:none;
+  object-fit:contain;opacity:0;visibility:hidden;pointer-events:none;
+}
+.rose-invite-stage.rose-stage-open .rose-prop .rose-film-open-prop{
+  visibility:visible;animation:rose-film-open-prop 1.45s .40s cubic-bezier(.18,.64,.28,.99) both;
+}
+.rose-invite-stage.rose-stage-open .rose-prop .rose-film-closed-prop{
+  animation:rose-film-closed-prop 1.05s cubic-bezier(.23,.39,.34,1) both;
+}
+.rose-invite-stage.rose-stage-open .rose-invite-copy{animation:rose-film-copy .59s .43s ease both}
+@keyframes rose-film-vignette{0%,100%{opacity:0}19%,66%{opacity:1}}
+@keyframes rose-film-ember{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  33%{opacity:.9;transform:translate(-50%,-50%) scale(.86)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}
+}
+@keyframes rose-film-crack{
+  0%{stroke-dashoffset:1;opacity:0}15%{opacity:1}
+  50%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}
+}
+@keyframes rose-film-wax{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  16%{opacity:1}
+  100%{opacity:0;transform:translate3d(var(--x),var(--y),0) rotate(var(--turn)) scale(.58)}
+}
+@keyframes rose-film-fleck{
+  0%{opacity:0;transform:scale(.2)}29%{opacity:.92}
+  100%{opacity:0;transform:translate3d(var(--x),var(--y),0) scale(.2)}
+}
+@keyframes rose-film-center{
+  from{transform:translate3d(calc(var(--seal-x) - 50vw),calc(var(--seal-y) - 50dvh),0)}
+  to{transform:translate3d(0,0,0)}
+}
+@keyframes rose-film-arc{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.18) rotate(-64deg)}
+  32%{opacity:.84}65%{opacity:.68}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(2.3) rotate(48deg)}
+}
+@keyframes rose-film-ring{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.19)}
+  42%{opacity:.84}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(2)}
+}
+@keyframes rose-film-petal{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0deg)}
+  26%{opacity:.93;transform:translate3d(var(--curl-x),var(--curl-y),0) scale(.85) rotate(calc(var(--turn)*.45))}
+  64%{opacity:.86}
+  100%{opacity:0;transform:translate3d(var(--x),var(--y),0) rotate(var(--turn)) scale(1.9)}
+}
+@keyframes rose-film-curtain{
+  0%,43%{opacity:0;clip-path:circle(0% at 50% 50%)}
+  62%,69%{opacity:1;clip-path:circle(78% at 50% 50%)}
+  100%{opacity:0;clip-path:circle(100% at 50% 45%)}
+}
+@keyframes rose-film-open-prop{
+  0%{opacity:0;transform:translate3d(0,6%,0) scale(.94) rotate(-2deg)}
+  41%{opacity:1;transform:translate3d(0,-3%,0) scale(1.035) rotate(0deg)}
+  66%{opacity:.96}
+  100%{opacity:0;transform:translate3d(0,-8%,0) scale(1.12)}
+}
+@keyframes rose-film-closed-prop{
+  0%{opacity:1;transform:scale(1)}
+  20%{opacity:1;transform:scale(.988) rotate(.65deg)}
+  40%{opacity:1;transform:scale(1.028) rotate(-.5deg)}
+  100%{opacity:0;transform:scale(1.06) rotate(0deg)}
+}
+@keyframes rose-film-copy{to{opacity:0;transform:translateX(-10px)}}
+@media(max-width:650px){
+  .rose-film-petal:nth-child(3n){display:none}
+  .rose-film-fleck:nth-child(2n){display:none}
+}
+@media(prefers-reduced-motion:reduce){.rose-seal-film{display:none}}

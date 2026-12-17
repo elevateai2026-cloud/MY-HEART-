@@ -4,9 +4,11 @@ import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyh
 import {usersApi,valentineApi} from "../lib/api";
 import {paginateMeasuredLetter} from "./valentine-letter-pages";
 import InvitationPetals from "./InvitationPetals";
+import SealReveal from "./SealReveal";
 import "./Valentine.css";
 import "./ValentinePresentation.css";
 import "./ValentineEdition.css";
+import "./SealReveal.css";
 
 const loadFolio=()=>import("./folio/Folio");
 const Folio=lazy(loadFolio);
@@ -30,19 +32,19 @@ const flowers=Array.from({length:38},(_,i)=>({
 function ChapterRule(){return <div className="rose-rule" aria-hidden="true"><span/></div>;}
 
 function Invitation({opened,onOpen}){
+  const envelope=useRef(null);
   return <section className={`rose-invitation rose-invite-stage ${opened?"rose-stage-open":""}`}>
     <div className="rose-invite-copy">
       <p className="rose-kicker">MONIVERSE · CHAPTER II<br/>FEBRUARY 2027</p>
       <ChapterRule/>
       <h1>A Rose<br/><em>for Moni</em></h1>
       <p className="rose-invite-subtitle">Seven roses. One letter.</p>
-      <button className="rose-button" onClick={onOpen} aria-disabled={opened}>{opened?"Opening…":"Break the seal"} <ArrowRight size={19}/></button>
+      <button className="rose-button" onClick={()=>onOpen(envelope.current)} aria-disabled={opened}>{opened?"Opening…":"Break the seal"} <ArrowRight size={19}/></button>
     </div>
     <div className="rose-prop" aria-hidden="true">
-      <div className="rose-prop-paper"><Flower2 size={29}/><span>Just for you</span></div>
-      <img src="/moniverse/valentine/invitation-envelope.webp" srcSet="/moniverse/valentine/invitation-envelope-mobile.webp 470w, /moniverse/valentine/invitation-envelope.webp 860w" sizes="(max-width: 650px) 88vw, 52vw" alt="" fetchPriority="high" width={860} height={619}/>
-      <div className="rose-prop-glow"/>
-      {opened&&<div className="rose-seal-sparks">{Array.from({length:12},(_,i)=><i key={i} style={{"--angle":`${i*30}deg`,"--reach":`${42+i%4*17}px`}}/>)}</div>}
+      <img ref={envelope} className="rose-film-closed-prop"
+        src="/moniverse/valentine/invitation-envelope.webp" srcSet="/moniverse/valentine/invitation-envelope-mobile.webp 470w, /moniverse/valentine/invitation-envelope.webp 860w" sizes="(max-width: 650px) 88vw, 52vw" alt="" fetchPriority="high" width={860} height={645}/>
+      <img className="rose-film-open-prop" src={edition+"/seal-open.webp"} alt="" decoding="async" fetchPriority="low" width={960} height={640}/>
     </div>
   </section>;
 }
@@ -222,10 +224,11 @@ function AdminRecipient({current,onSave}){
 export default function Valentine(){
   const [data,setData]=useState(null),[error,setError]=useState(""),[retry,setRetry]=useState(0);
   const [view,setView]=useState("invitation"),[opened,setOpened]=useState(false),[dialog,setDialog]=useState(null);
+  const [sealReveal,setSealReveal]=useState(null);
   const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState("");
   const [portraitOpen,setPortraitOpen]=useState(false);
   const [portraitImmersive,setPortraitImmersive]=useState(false);
-  const dialogRef=useRef(null), heading=useRef(null), returnTo=useRef(null), openTimer=useRef(null);
+  const dialogRef=useRef(null), heading=useRef(null), returnTo=useRef(null), openTimer=useRef(null), revealTimer=useRef(null);
   const portraitDialog=useRef(null), portraitTrigger=useRef(null), portraitClose=useRef(null);
   const portraitSurface=useRef(null), wantsFullscreen=useRef(false), wasNativeFullscreen=useRef(false);
   const lastNativeExit=useRef(-Infinity);
@@ -243,7 +246,19 @@ export default function Valentine(){
     window.addEventListener("focus",read);
     return ()=>{ctrl.abort();clearInterval(timer);window.removeEventListener("focus",read);};
   },[retry]);
-  useEffect(()=>()=>clearTimeout(openTimer.current),[]);
+  useEffect(()=>()=>{clearTimeout(openTimer.current);clearTimeout(revealTimer.current);},[]);
+  useEffect(()=>{
+    if(!sealReveal)return;
+    function skipReveal(e){
+      if(e.key!=="Escape"||e.defaultPrevented||dialog)return;
+      clearTimeout(openTimer.current);
+      clearTimeout(revealTimer.current);
+      setView("garden");
+      setSealReveal(null);
+    }
+    window.addEventListener("keydown",skipReveal);
+    return ()=>window.removeEventListener("keydown",skipReveal);
+  },[dialog,sealReveal]);
   const canWarmPortrait=Boolean(data?.folio&&!error);
   useEffect(()=>{
     if(!canWarmPortrait||navigator.connection?.saveData)return;
@@ -323,11 +338,24 @@ export default function Valentine(){
   function openDialog(e,type,slot){
     returnTo.current=e.currentTarget;setDialog({type,slot});
   }
-  function enter(){
+  function enter(image){
     if(opened)return;
     setOpened(true);
-    const wait=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:950;
-    openTimer.current=setTimeout(()=>setView("garden"),wait);
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      setView("garden");
+      return;
+    }
+    const box=image.getBoundingClientRect();
+    const aspect=(image.naturalWidth||860)/(image.naturalHeight||645);
+    const width=Math.min(box.width,box.height*aspect),height=width/aspect;
+    setSealReveal({
+      x:box.left+(box.width-width)/2+width*.53,
+      y:box.top+(box.height-height)/2+height*.46,
+      size:Math.max(30,width*.16),
+    });
+    // Switch under the opaque iris, then dissolve it over the live garden.
+    openTimer.current=setTimeout(()=>setView("garden"),1640);
+    revealTimer.current=setTimeout(()=>setSealReveal(null),2600);
   }
   async function choose(){
     setBusy(true);setFeedback("");
@@ -458,6 +486,7 @@ export default function Valentine(){
         </>}
       </div>
     </dialog>
+    {sealReveal&&<SealReveal origin={sealReveal}/>}
     <footer className="rose-footer" hidden={view==="letter"}><Heart size={14}/> For Moni, always.</footer>
   </main>;
 }

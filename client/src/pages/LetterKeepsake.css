@@ -223,3 +223,21 @@
 @keyframes keepsake-cover-open{0%{opacity:1;transform:translateY(0) scale(1)}66%,100%{opacity:0;transform:translateY(11px) scale(.87)}}
 @keyframes keepsake-controls-open{0%,62%{opacity:0}86%,100%{opacity:1}}
 @keyframes keepsake-leaf-soft-open{0%,24%{transform:rotateY(-73deg);opacity:0}90%,100%{transform:rotateY(0);opacity:1}}
+
+/* Keep the book and wordmark on the viewport axis, regardless of the
+   different widths of Chapters and the owner's preview controls. */
+.rose-edition.rose-view-letter .rose-nav{
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+}
+.rose-edition.rose-view-letter .rose-nav-actions{justify-self:end}
+.rose-keepsake[data-letter-layout] .rose-letter-edition-head,
+.rose-keepsake[data-letter-layout] .rose-book-copy{text-align:center}
+
+/* Center the writing in each leaf's space, leaving its running header and
+   folio anchored. Keep the measurement copy in normal flow for pagination. */
+.rose-keepsake[data-letter-layout] .rose-book-leaf[data-side] .rose-book-copy{
+  display:flex;
+  flex-direction:column;
+  justify-content:safe center;
+}
+.rose-keepsake[data-letter-layout] .rose-book-leaf[data-side] .rose-book-copy p{flex:none}

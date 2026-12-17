@@ -9,7 +9,7 @@ function Tool({title,icon:Icon,onClick,disabled}){
   return <button type="button" title={title} aria-label={title} disabled={disabled} onClick={onClick}><Icon size={18} strokeWidth={1.6}/></button>;
 }
 
-export default function Folio({copy,heading}){
+export default function Folio({copy}){
   const board=useRef(null),host=useRef(null),stage=useRef(null);
   const [retry,setRetry]=useState(0);
   const [state,update]=useState(null);
@@ -21,10 +21,9 @@ export default function Folio({copy,heading}){
     valentineApi.folio(signal).then(bytes=>{
       if(signal.aborted)return;
       stage.current=mount(host.current,decode(bytes),copy.phrase,update);
-      heading.current?.focus({preventScroll:true});
     }).catch(()=>{if(!signal.aborted)fail(true);});
     return ()=>{controller.abort();stage.current?.dispose();stage.current=null;};
-  },[copy.phrase,heading,retry]);
+  },[copy.phrase,retry]);
   useEffect(()=>{
     const change=()=>expand(document.fullscreenElement===board.current);
     const escape=e=>{if(e.key==="Escape")expand(false);};
@@ -59,7 +58,7 @@ export default function Folio({copy,heading}){
   return <section className="foil-page" data-revealed={Boolean(state?.reveal)}>
     <header className="foil-dedication">
       <p className="rose-kicker">{copy.kicker}</p>
-      <h1 tabIndex={-1} ref={heading}>{copy.title}</h1>
+      <h1>{copy.title}</h1>
       <div className="rose-rule" aria-hidden="true"><span/></div>
       <p className="foil-note">{copy.note}</p>
     </header>
@@ -72,8 +71,7 @@ export default function Folio({copy,heading}){
         !state&&<div className="foil-loading" role="status">Opening…</div>}
       {state&&<div className="foil-caption" data-intro={state.intro}>
         <p className="foil-count"><strong>{count}</strong> <span>{state.count===1?"The first line.":copy.countLabel}</span></p>
-        {state.intro?<button className="foil-skip" onClick={()=>command("skip")}>Skip intro</button>:
-          <span className="foil-caption-note">{copy.instruction}</span>}
+        {!state.intro&&<span className="foil-caption-note">{copy.instruction}</span>}
       </div>}
       <div className="foil-tools" role="group" aria-label="Artwork controls">
         <Tool title="Zoom out" icon={Minus} disabled={!state || state.zoom<=1} onClick={()=>command("out")}/>

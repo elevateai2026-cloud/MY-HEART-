@@ -176,11 +176,18 @@ export default function Valentine(){
   const [data,setData]=useState(null),[error,setError]=useState(""),[retry,setRetry]=useState(0);
   const [view,setView]=useState("invitation"),[opened,setOpened]=useState(false),[dialog,setDialog]=useState(null);
   const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState("");
+  const [portraitOpen,setPortraitOpen]=useState(false);
   const dialogRef=useRef(null), heading=useRef(null), returnTo=useRef(null), openTimer=useRef(null);
+  const portraitDialog=useRef(null), portraitTrigger=useRef(null), portraitClose=useRef(null);
+  const portraitVisible=portraitOpen&&!error&&Boolean(data?.folio);
   const location=useLocation();
   useEffect(()=>{
     const ctrl=new AbortController();
-    const read=()=>valentineApi.read(ctrl.signal).then(v=>{setData(v);setError("");}).catch(e=>{if(!ctrl.signal.aborted)setError(e.message);});
+    const read=()=>valentineApi.read(ctrl.signal).then(v=>{
+      if(ctrl.signal.aborted)return;
+      setData(v);setError("");
+      if(!v.folio)setPortraitOpen(false);
+    }).catch(e=>{if(!ctrl.signal.aborted){setError(e.message);setPortraitOpen(false);}});
     read();
     const timer=setInterval(read,60000);
     window.addEventListener("focus",read);
@@ -192,6 +199,17 @@ export default function Valentine(){
     if(dialog&&!el.open)el.showModal();
     if(!dialog&&el.open){el.close();returnTo.current?.focus();}
   },[dialog]);
+  useEffect(()=>{
+    const el=portraitDialog.current;
+    if(portraitVisible&&!el.open){
+      el.showModal();
+      portraitClose.current?.focus({preventScroll:true});
+    }
+    if(!portraitVisible&&el.open){
+      el.close();
+      portraitTrigger.current?.focus({preventScroll:true});
+    }
+  },[portraitVisible]);
   useEffect(()=>{if(view!=="invitation"){window.scrollTo(0,0);heading.current?.focus({preventScroll:true});}},[view,location.key]);
   function openDialog(e,type,slot){
     returnTo.current=e.currentTarget;setDialog({type,slot});
@@ -232,11 +250,10 @@ export default function Valentine(){
     :view==="invitation"?<Invitation opened={opened} onOpen={enter}/>:<>
       <nav className="rose-tabs" aria-label="Valentine chapter">
         {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true],...(data.folio?[["folio",data.folio.label,Palette,true]]:[])].map(([id,name,Icon,unlocked])=>
-          <button key={id} aria-current={view===id?"page":undefined} disabled={!unlocked} onClick={()=>setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
+          <button key={id} ref={id==="folio"?portraitTrigger:undefined}
+            aria-haspopup={id==="folio"?"dialog":undefined} aria-current={view===id?"page":undefined}
+            disabled={!unlocked} onClick={()=>id==="folio"?setPortraitOpen(true):setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
       </nav>
-      {view==="folio"&&data.folio&&<Suspense fallback={<p className="rose-status" role="status">Opening…</p>}>
-        <Folio copy={data.folio} heading={heading}/>
-      </Suspense>}
       {view==="garden"&&<div className="rose-content rose-arrival">
         <section className="rose-hero"><p className="rose-kicker">THE ROSE GARDEN</p><h1 tabIndex={-1} ref={heading}>Everything<br/><em>that led to us.</em></h1><ChapterRule/><p>Three roses for the moments I keep coming back to.</p></section>
         <div className="rose-memory-grid rose-memory-flourish">{memories.map(([id,name],i)=><button key={id} className="rose-memory" onClick={e=>openDialog(e,"memory",id)}><span>0{i+1}</span><span className="rose-emblem"><Flower2 size={29}/></span><strong>{name}</strong><small>Open memory <ArrowRight size={13}/></small></button>)}</div>
@@ -281,6 +298,16 @@ export default function Valentine(){
         </>}
         </>}
       </div>}
+    </dialog>
+    <dialog ref={portraitDialog} className="rose-portrait-dialog" aria-label={data?.folio?.label}
+      onCancel={e=>{e.preventDefault();setPortraitOpen(false);}}>
+      {portraitVisible&&<>
+        <button className="rose-portrait-close" type="button" ref={portraitClose}
+          aria-label="Close portrait" title="Close portrait" onClick={()=>setPortraitOpen(false)}><X size={23}/></button>
+        <Suspense fallback={<p className="rose-status" role="status">Opening portrait…</p>}>
+          <Folio copy={data.folio}/>
+        </Suspense>
+      </>}
     </dialog>
     <footer className="rose-footer"><Heart size={14}/> For Moni, always.</footer>
   </main>;

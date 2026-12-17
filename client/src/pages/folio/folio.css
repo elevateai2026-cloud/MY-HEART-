@@ -1,7 +1,4 @@
-.rose-view-folio .rose-nav{padding-block:clamp(10px,1.8vh,22px)}
-.rose-view-folio .rose-footer{display:none}
-.rose-view-folio .rose-scene{filter:brightness(.78)}
-.foil-page{position:relative;width:min(1380px,95%);margin:clamp(14px,2.4vh,32px) auto 0;text-align:center}
+.foil-page{position:relative;width:min(1600px,100%);margin:0 auto;text-align:center}
 .foil-dedication .rose-kicker{font-size:clamp(.58rem,.86vw,.7rem);margin-bottom:.4rem;letter-spacing:.27em}
 .foil-page .foil-dedication h1{font-size:clamp(2rem,min(5vw,6vh),4rem);color:var(--cream);font-style:italic;line-height:1.1}
 .foil-dedication .rose-rule{margin:8px auto}
@@ -10,7 +7,7 @@
 .foil-page[data-revealed=false] :is(.foil-dedication h1,.foil-note,.foil-dedication .rose-rule,.foil-end){opacity:0;transform:translateY(6px)}
 .foil-board{
   display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;
-  height:clamp(390px,calc(100svh - 325px),920px);margin:clamp(12px,1.8vh,22px) auto 0;
+  height:clamp(390px,calc(100dvh - 190px),920px);margin:clamp(12px,1.8vh,22px) auto 0;
   border:1px solid #eabb8248;border-radius:20px;
   background:radial-gradient(ellipse at 50% 42%,#240b13 0%,#100609 52%,#14060cee 78%,#270c14c7);
   box-shadow:0 14px 68px #08020478,inset 0 0 80px #120407c9;
@@ -27,12 +24,12 @@
 .foil-count strong{color:var(--gold);font:normal clamp(1.65rem,3.3vw,3.8rem)/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
 .foil-count span,.foil-caption-note{color:#ecc5b5;font:italic 1rem/1.52 Georgia,serif;max-width:135px;text-wrap:balance}
 .foil-caption-note{text-align:right}
-.foil-skip,.foil-loading button{pointer-events:auto;border-radius:50px;border:1px solid #cc9e7359;color:var(--gold);padding:9px 16px;cursor:pointer;background:#260c16a6;font-size:.8rem}
+.foil-loading button{pointer-events:auto;border-radius:50px;border:1px solid #cc9e7359;color:var(--gold);padding:9px 16px;cursor:pointer;background:#260c16a6;font-size:.8rem}
 .foil-board:has([data-zoomed=true]) .foil-caption{opacity:0;visibility:hidden}
 .foil-tools{align-self:center;position:relative;z-index:2;background:#2d0d17b8;border:1px solid #ebb47445;border-radius:50px;gap:3px;padding:3px;margin:4px 0 16px;color:#ffdaba}
 .foil-tools button{display:grid;place-items:center;width:41px;height:41px;color:inherit;border-radius:50%;cursor:pointer}
 .foil-tools button:disabled{opacity:.4;cursor:default}
-.foil-tools button:hover:not(:disabled),.foil-skip:hover{background:#773046;color:var(--cream)}
+.foil-tools button:hover:not(:disabled){background:#773046;color:var(--cream)}
 .foil-tools i{height:19px;width:1px;background:#ffc79a42;margin:0 5px}
 .foil-tools output{font-size:.78rem;min-width:44px;font-variant-numeric:tabular-nums}
 .foil-loading{position:absolute;inset:0 0 70px;gap:1rem;color:var(--gold)}
@@ -50,10 +47,7 @@
   .foil-caption-note,.foil-count span{font-size:.87rem;max-width:none}
 }
 @media (max-width:700px){
-  .rose-view-folio .rose-nav{padding:14px 10px 9px;gap:3px}
-  .rose-view-folio .rose-tabs{gap:2px;padding:4px}
-  .rose-view-folio .rose-tabs button{min-height:33px}
-  .foil-board{height:clamp(395px,calc(100svh - 325px),630px);border-radius:15px}
+  .foil-board{height:clamp(395px,calc(100dvh - 190px),630px);border-radius:15px}
   .foil-note{font-size:.9rem;max-width:340px}
   .foil-canvas{margin:9px 4px 0}
   .foil-caption{padding:5px 14px;min-height:53px;gap:10px}
@@ -67,3 +61,6 @@
   .foil-end{margin:26px auto 0}
 }
 @media (max-height:520px){.foil-board.foil-expanded .foil-tools{margin:2px 0 9px}.foil-tools button{height:36px}}
+@media (max-width:700px){
+  .foil-board{height:clamp(285px,calc(100dvh - 210px),780px)}
+}

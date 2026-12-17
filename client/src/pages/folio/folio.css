@@ -37,9 +37,6 @@
 .foil-end p{margin:12px auto 4px}
 .foil-end em{font-size:1.55rem;color:#ffcfbd}
 .foil-signature{gap:9px;color:var(--gold);font:600 .64rem system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
-.foil-board.foil-expanded,.foil-board:fullscreen{position:fixed;inset:0;z-index:1000;background:#100609;width:100%;height:100dvh;border:none;border-radius:0;margin:0;padding-bottom:env(safe-area-inset-bottom)}
-.foil-expanded .foil-caption[data-intro=false],.foil-board:fullscreen .foil-caption[data-intro=false]{display:none}
-.foil-expanded .foil-caption[data-intro=true]{position:relative;inset:auto;padding:4px 28px}
 @media (max-width:1100px), (max-aspect-ratio: 7/5){
   .foil-caption{position:relative;inset:auto;min-height:48px;padding:3px 22px;gap:18px}
   .foil-count{width:auto;flex-direction:row;align-items:center}
@@ -60,7 +57,6 @@
   .foil-tools i{margin-inline:2px}
   .foil-end{margin:26px auto 0}
 }
-@media (max-height:520px){.foil-board.foil-expanded .foil-tools{margin:2px 0 9px}.foil-tools button{height:36px}}
 @media (max-width:700px){
   .foil-board{height:clamp(285px,calc(100dvh - 210px),780px)}
 }
@@ -76,7 +72,7 @@
 .rose-portrait-dialog .foil-dedication .rose-rule{opacity:1;transform:none}
 .rose-portrait-dialog .foil-dedication .rose-rule{margin:4px auto}
 .rose-portrait-dialog .foil-dedication h1{font-size:clamp(1.65rem,min(4vw,5.25dvh),3.7rem)}
-.rose-portrait-dialog .foil-board:not(.foil-expanded):not(:fullscreen){
+.rose-portrait-dialog .foil-board{
   width:100%;flex:1;min-height:clamp(270px,55dvh,490px);height:auto;margin:8px 0 0;
 }
 .rose-portrait-dialog .foil-end{
@@ -86,6 +82,16 @@
 .rose-portrait-dialog .foil-end p{margin:3px auto 2px}
 .rose-portrait-dialog .foil-end em{font-size:clamp(.85rem,1.22vw,1.2rem)}
 @media(max-width:700px){
-  .rose-portrait-dialog .foil-board:not(.foil-expanded):not(:fullscreen){min-height:260px;margin-top:6px}
+  .rose-portrait-dialog .foil-board{min-height:260px;margin-top:6px}
   .rose-portrait-dialog .foil-tools{margin-block:3px 8px}
 }
+
+/* Fullscreen and the in-page fallback share one canvas and camera. */
+.rose-portrait-dialog .rose-portrait-surface:is(:fullscreen,[data-immersive=true]) .foil-page{
+  height:100%;min-height:0;padding:0 0 env(safe-area-inset-bottom);
+}
+.rose-portrait-surface:is(:fullscreen,[data-immersive=true]) :is(.foil-dedication,.foil-end,.foil-caption){display:none}
+.rose-portrait-dialog .rose-portrait-surface:is(:fullscreen,[data-immersive=true]) .foil-board{
+  min-height:0;height:100%;flex:1;margin:0;border:0;border-radius:0;
+}
+.rose-portrait-surface:is(:fullscreen,[data-immersive=true]) .foil-canvas{margin-top:max(8px,env(safe-area-inset-top))}

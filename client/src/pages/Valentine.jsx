@@ -223,8 +223,11 @@ export default function Valentine(){
   const [view,setView]=useState("invitation"),[opened,setOpened]=useState(false),[dialog,setDialog]=useState(null);
   const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState("");
   const [portraitOpen,setPortraitOpen]=useState(false);
+  const [portraitImmersive,setPortraitImmersive]=useState(false);
   const dialogRef=useRef(null), heading=useRef(null), returnTo=useRef(null), openTimer=useRef(null);
   const portraitDialog=useRef(null), portraitTrigger=useRef(null), portraitClose=useRef(null);
+  const portraitSurface=useRef(null), wantsFullscreen=useRef(false), wasNativeFullscreen=useRef(false);
+  const lastNativeExit=useRef(-Infinity);
   const portraitVisible=portraitOpen&&!error&&Boolean(data?.folio);
   const location=useLocation();
   useEffect(()=>{
@@ -257,16 +260,64 @@ export default function Valentine(){
     if(!dialog&&el.open){el.close();returnTo.current?.focus();}
   },[dialog]);
   useEffect(()=>{
-    const el=portraitDialog.current;
-    if(portraitVisible&&!el.open){
-      el.showModal();
-      portraitClose.current?.focus({preventScroll:true});
+    function syncNativeFullscreen(){
+      const native=Boolean(portraitSurface.current&&document.fullscreenElement===portraitSurface.current);
+      if(native&&!wantsFullscreen.current){
+        void document.exitFullscreen().catch(()=>{});
+      }else if(!native&&wasNativeFullscreen.current){
+        lastNativeExit.current=performance.now();
+        wantsFullscreen.current=false;
+        setPortraitImmersive(false);
+      }
+      wasNativeFullscreen.current=native;
     }
-    if(!portraitVisible&&el.open){
+    document.addEventListener("fullscreenchange",syncNativeFullscreen);
+    return ()=>document.removeEventListener("fullscreenchange",syncNativeFullscreen);
+  },[]);
+  useEffect(()=>{
+    const el=portraitDialog.current;
+    if(portraitVisible){
+      if(!el.open)el.showModal();
+      portraitClose.current?.focus({preventScroll:true});
+    }else if(el.open){
+      wantsFullscreen.current=false;
+      if(document.fullscreenElement===portraitSurface.current)void document.exitFullscreen().catch(()=>{});
       el.close();
       portraitTrigger.current?.focus({preventScroll:true});
     }
   },[portraitVisible]);
+  function enterPortraitFullscreen(){
+    const surface=portraitSurface.current;
+    wantsFullscreen.current=true;
+    setPortraitImmersive(true);
+    // Must be called inside the click, not after the portrait chunk or data loads.
+    // The persistent div (not the dialog itself) is the native fullscreen target.
+    if(document.fullscreenEnabled&&typeof surface.requestFullscreen==="function"){
+      void surface.requestFullscreen().then(()=>{
+        if(!wantsFullscreen.current&&document.fullscreenElement===surface)void document.exitFullscreen().catch(()=>{});
+      }).catch(()=>{/* Keep the immersive in-page fallback when native fullscreen is blocked. */});
+    }
+  }
+  function leavePortraitFullscreen(){
+    wantsFullscreen.current=false;
+    setPortraitImmersive(false);
+    if(document.fullscreenElement===portraitSurface.current)void document.exitFullscreen().catch(()=>{});
+  }
+  function openPortrait(){
+    if(!data?.folio||error)return;
+    const el=portraitDialog.current;
+    if(!el.open)el.showModal();
+    lastNativeExit.current=-Infinity;
+    setPortraitOpen(true);
+    enterPortraitFullscreen();
+  }
+  function closePortraitOrExitFullscreen(){
+    if(portraitImmersive||document.fullscreenElement===portraitSurface.current){
+      leavePortraitFullscreen();
+    }else{
+      setPortraitOpen(false);
+    }
+  }
   useEffect(()=>{if(view!=="invitation"){window.scrollTo(0,0);heading.current?.focus({preventScroll:true});}},[view,location.key]);
   function openDialog(e,type,slot){
     returnTo.current=e.currentTarget;setDialog({type,slot});
@@ -307,7 +358,7 @@ export default function Valentine(){
         {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true],...(data.folio?[["folio",data.folio.label,Palette,true]]:[])].map(([id,name,Icon,unlocked])=>
           <button key={id} ref={id==="folio"?portraitTrigger:undefined}
             aria-haspopup={id==="folio"?"dialog":undefined} aria-current={view===id?"page":undefined}
-            disabled={!unlocked} onClick={()=>id==="folio"?setPortraitOpen(true):setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
+            disabled={!unlocked} onClick={()=>id==="folio"?openPortrait():setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
       </nav>}
     </div>
     {error?<section className="rose-status" role="status"><LockKeyhole/><h1>The Rose Chapter</h1><p>{error==="Unknown error"?"This chapter hasn’t been shared with you yet.":error}</p><button className="rose-button" onClick={()=>setRetry(n=>n+1)}>Try again</button></section>
@@ -389,14 +440,22 @@ export default function Valentine(){
       </div>}
     </dialog>
     <dialog ref={portraitDialog} className="rose-portrait-dialog" aria-label={data?.folio?.label}
-      onCancel={e=>{e.preventDefault();setPortraitOpen(false);}}>
-      {portraitVisible&&<>
-        <button className="rose-portrait-close" type="button" ref={portraitClose}
-          aria-label="Close portrait" title="Close portrait" onClick={()=>setPortraitOpen(false)}><X size={23}/></button>
-        <Suspense fallback={<p className="rose-status" role="status">Opening portrait…</p>}>
-          <Folio copy={data.folio}/>
-        </Suspense>
-      </>}
+      onCancel={e=>{
+        e.preventDefault();
+        // Some browsers deliver the same Escape to the dialog after fullscreen exits.
+        if(performance.now()-lastNativeExit.current>300)closePortraitOrExitFullscreen();
+      }}>
+      <div ref={portraitSurface} className="rose-portrait-surface" data-immersive={portraitVisible&&portraitImmersive}>
+        {portraitVisible&&<>
+          <button className="rose-portrait-close" type="button" ref={portraitClose}
+            aria-label={portraitImmersive?"Exit fullscreen":"Close portrait"}
+            title={portraitImmersive?"Exit fullscreen":"Close portrait"} onClick={closePortraitOrExitFullscreen}><X size={23}/></button>
+          <Suspense fallback={<p className="rose-status" role="status">Opening portrait…</p>}>
+            <Folio copy={data.folio} immersive={portraitImmersive}
+              onToggleFullscreen={portraitImmersive?leavePortraitFullscreen:enterPortraitFullscreen}/>
+          </Suspense>
+        </>}
+      </div>
     </dialog>
     <footer className="rose-footer" hidden={view==="letter"}><Heart size={14}/> For Moni, always.</footer>
   </main>;

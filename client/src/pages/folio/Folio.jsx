@@ -9,11 +9,10 @@ function Tool({title,icon:Icon,onClick,disabled}){
   return <button type="button" title={title} aria-label={title} disabled={disabled} onClick={onClick}><Icon size={18} strokeWidth={1.6}/></button>;
 }
 
-export default function Folio({copy}){
-  const board=useRef(null),host=useRef(null),stage=useRef(null);
+export default function Folio({copy,immersive,onToggleFullscreen}){
+  const host=useRef(null),stage=useRef(null);
   const [retry,setRetry]=useState(0);
   const [state,update]=useState(null);
-  const [expanded,expand]=useState(false);
   const [failed,fail]=useState(false);
   useEffect(()=>{
     const controller=new AbortController();
@@ -24,32 +23,6 @@ export default function Folio({copy}){
     }).catch(()=>{if(!signal.aborted)fail(true);});
     return ()=>{controller.abort();stage.current?.dispose();stage.current=null;};
   },[copy.phrase,retry]);
-  useEffect(()=>{
-    const change=()=>expand(document.fullscreenElement===board.current);
-    const escape=e=>{if(e.key==="Escape")expand(false);};
-    document.addEventListener("fullscreenchange",change);
-    document.addEventListener("keydown",escape);
-    return ()=>{
-      document.removeEventListener("fullscreenchange",change);
-      document.removeEventListener("keydown",escape);
-    };
-  },[]);
-  useEffect(()=>{
-    if(!expanded)return;
-    const previous=document.body.style.overflow;
-    document.body.style.overflow="hidden";
-    host.current.focus({preventScroll:true});
-    return ()=>{document.body.style.overflow=previous;};
-  },[expanded]);
-  async function toggle(){
-    if(document.fullscreenElement){await document.exitFullscreen();return;}
-    if(expanded){expand(false);return;}
-    if(board.current.requestFullscreen){
-      try{await board.current.requestFullscreen();return;}
-      catch{/* Embedded and mobile browsers may only allow the expanded layout. */}
-    }
-    expand(true);
-  }
   function command(id){
     stage.current?.action(id);
     host.current.focus({preventScroll:true});
@@ -62,7 +35,7 @@ export default function Folio({copy}){
       <div className="rose-rule" aria-hidden="true"><span/></div>
       <p className="foil-note">{copy.note}</p>
     </header>
-    <div ref={board} className={"foil-board"+(expanded?" foil-expanded":"")}>
+    <div className="foil-board">
       <div ref={host} className="foil-canvas" role="group" tabIndex={0}
         aria-label={copy.label+". Focus to zoom with the wheel or plus and minus. Use arrows to pan and zero to reset."}
         data-zoomed={!state?.intro && state?.zoom>1.01}/>
@@ -83,7 +56,7 @@ export default function Folio({copy}){
         <Tool title="Love wave" icon={Sparkles} onClick={()=>command("wave")}/>
         {!state?.reduced&&<Tool title="Scatter and reconstruct" icon={Orbit} onClick={()=>command("scatter")}/>}
         <i/>
-        <Tool title={expanded?"Exit fullscreen":"Fullscreen"} icon={expanded?Minimize2:document.fullscreenEnabled?Maximize2:Expand} onClick={toggle}/>
+        <Tool title={immersive?"Return to portrait view":"Fullscreen"} icon={immersive?Minimize2:document.fullscreenEnabled?Maximize2:Expand} onClick={onToggleFullscreen}/>
       </div>
     </div>
     <footer className="foil-end">

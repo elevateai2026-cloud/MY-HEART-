@@ -47,7 +47,7 @@ export default function ChapterPicker(){
       </article>}
       {!visible.length&&<p role="status" className="moni-chapter-empty">No chapters have been shared with you yet.</p>}
       {coming.filter(chapter=>visible.includes(chapter.permission)).map(chapter=><article className={`moni-chapter moni-${chapter.id}`} key={chapter.id}>
-        <div className="moni-chapter-copy"><h2>{chapter.title}</h2>{chapter.id==="rose"&&(access.role==="admin"||roseOpen)?<><span className="moni-available">{access.role==="admin"?"Owner preview":"● Available"}</span><Link to="/valentine-2027">{access.role==="admin"?"Preview chapter":"Open the Rose chapter"} <ArrowRight aria-hidden="true"/></Link></>:<><span className="moni-upcoming">Coming soon</span><p>{chapter.subtitle}</p></>}</div>
+        <div className="moni-chapter-copy"><h2>{chapter.title}</h2>{chapter.id==="rose"&&(access.role==="admin"||roseOpen)?<><span className="moni-available">{access.role==="admin"?"Owner preview":"● Available"}</span><Link to="/valentine-2027">{access.role==="admin"?"Preview chapter":"Open the Rose chapter"} <ArrowRight aria-hidden="true"/></Link></>:chapter.id==="museum"&&access.role==="admin"?<><span className="moni-available">Owner preview</span><Link to="/memory-museum">Enter the museum <ArrowRight aria-hidden="true"/></Link></>:<><span className="moni-upcoming">Coming soon</span><p>{chapter.subtitle}</p></>}</div>
       </article>)}
     </section>
   </main>;

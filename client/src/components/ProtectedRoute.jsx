@@ -51,6 +51,8 @@ export default function ProtectedRoute() {
   if(!identity?.valid)return <Navigate to="/" replace/>;
   const base=`/year/${encodeURIComponent(identity.yearSlug)}/home`;
   const route=pathname.replace(/\/+$/,"");
+  // This exhibition is an owner's preview. The birthday chapter is not released.
+  if(route==="/memory-museum"&&identity.role!=="admin")return <Navigate to="/chapters" replace/>;
   if(identity.role==="member"&&route==="/valentine-2027"&&!(identity.chapters??defaultChapters).includes("valentine-2027"))return <Navigate to="/chapters" replace/>;
   if(identity.role==="member"&&route!=="/chapters"&&route!=="/valentine-2027"&&!(identity.chapters??defaultChapters).includes(primaryChapter))return <Navigate to="/chapters" replace/>;
   if(slug&&identity.yearSlug!==slug)return <Navigate to={base} replace/>;

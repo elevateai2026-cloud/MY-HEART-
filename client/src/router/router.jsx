@@ -28,6 +28,11 @@ function valentine(){
   return <Suspense fallback={worldLoading}><Page/></Suspense>;
 }
 
+function museum(){
+  const Page=lazy(()=>import("../pages/museum/Museum"));
+  return <Suspense fallback={worldLoading}><Page/></Suspense>;
+}
+
 export const router=createBrowserRouter([
   yearLoginRoute,
   {
@@ -35,6 +40,7 @@ export const router=createBrowserRouter([
     children:[
       {path:"/chapters",element:<ChapterPicker/>},
       {path:"/valentine-2027",element:valentine()},
+      {path:"/memory-museum",element:museum()},
       landingPageRoute,
       universeHomeRoute,
       {path:"/year/:slug/users",element:adminUsers()},

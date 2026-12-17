@@ -1,7 +1,5 @@
-import {useEffect, useRef, useState} from "react";
+import {useLayoutEffect, useRef, useState} from "react";
 import {Expand, Heart, Maximize2, Minimize2, Minus, Orbit, Plus, RotateCcw, Scan, Sparkles} from "lucide-react";
-import {valentineApi} from "../../lib/api";
-import {decode} from "./ink";
 import {mount} from "./stage";
 import "./folio.css";
 
@@ -9,20 +7,23 @@ function Tool({title,icon:Icon,onClick,disabled}){
   return <button type="button" title={title} aria-label={title} disabled={disabled} onClick={onClick}><Icon size={18} strokeWidth={1.6}/></button>;
 }
 
-export default function Folio({copy,immersive,onToggleFullscreen}){
+export default function Folio({copy,resource,immersive,onToggleFullscreen}){
   const host=useRef(null),stage=useRef(null);
   const [retry,setRetry]=useState(0);
   const [state,update]=useState(null);
   const [failed,fail]=useState(false);
-  useEffect(()=>{
-    const controller=new AbortController();
-    const {signal}=controller;
-    valentineApi.folio(signal).then(bytes=>{
-      if(signal.aborted)return;
-      stage.current=mount(host.current,decode(bytes),copy.phrase,update);
-    }).catch(()=>{if(!signal.aborted)fail(true);});
-    return ()=>{controller.abort();stage.current?.dispose();stage.current=null;};
-  },[copy.phrase,retry]);
+  useLayoutEffect(()=>{
+    let alive=true;
+    const paint=data=>{
+      if(!alive)return;
+      try {stage.current=mount(host.current,data,copy.phrase,update);}
+      catch {fail(true);}
+    };
+    const ready=resource.peek();
+    if(ready)paint(ready);
+    else resource.load().then(paint).catch(()=>{if(alive)fail(true);});
+    return ()=>{alive=false;stage.current?.dispose();stage.current=null;};
+  },[copy.phrase,resource,retry]);
   function command(id){
     stage.current?.action(id);
     host.current.focus({preventScroll:true});

@@ -195,3 +195,75 @@
 @media(max-width:420px){
   .rose-chapter .rose-nav .rose-nav-actions{gap:4px}
 }
+
+/* A keepsake, not a full-width document. Keep the cover and measured pages mounted. */
+.rose-keepsake-stage{position:relative;width:min(100%,990px);margin-inline:auto}
+.rose-keepsake-reader[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.rose-keepsake .rose-book{
+  height:min(var(--book-height,43dvh),43dvh,428px);
+  background:#5d241b;outline-color:#e7b878;border-radius:10px 8px 11px;
+  box-shadow:0 4px 0 #6f3524,0 8px 0 -1px #bd925e,0 10px 0 -2px #512216,0 15px 0 -3px #a86c43,0 22px 35px #140408a0
+}
+.rose-keepsake .rose-book-leaf{
+  display:grid;grid-template-rows:minmax(0,1fr);
+  padding:clamp(25px,4.15dvh,37px) clamp(18px,4.1vw,52px) clamp(24px,4.15dvh,36px);
+  background:linear-gradient(90deg,#a9723726,transparent 12% 88%,#94512f21),radial-gradient(ellipse at 50% 37%,#ffefd5,#f4dfbb 69%,#e4bd8e);
+  color:#432715;font:400 clamp(.99rem,1.5vw,1.27rem)/1.45 var(--rose-serif);
+}
+.rose-keepsake .rose-book-leaf::before{
+  content:"";position:absolute;pointer-events:none;inset:7px 9px;border:1px solid #b17d5266;border-radius:inherit
+}
+.rose-keepsake .rose-book-copy{height:100%;position:relative;overflow-wrap:anywhere}
+.rose-book-running,.rose-book-folio{
+  position:absolute;pointer-events:none;color:#80472e;
+  font:700 clamp(.53rem,1vw,.74rem)/1 var(--rose-serif);letter-spacing:.21em;text-transform:uppercase
+}
+.rose-book-running{top:13px;inset-inline:clamp(13px,4.1vw,52px);display:flex;justify-content:space-between;border-bottom:1px solid #a8754945;padding-bottom:4px}
+.rose-book-folio{bottom:13px;inset-inline:0;text-align:center}
+.rose-book-folio::before,.rose-book-folio::after{content:"✦";font-size:.6em;display:inline-block;margin-inline:.65em;vertical-align:.17em;color:#a36b43}
+.rose-keepsake .rose-book-pagination{margin-top:14px}
+.rose-keepsake .rose-folded-letter{
+  position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;pointer-events:none;gap:0
+}
+.rose-keepsake[data-folded=true] .rose-folded-letter{visibility:visible;pointer-events:auto}
+.rose-keepsake .rose-book-cover{position:relative;isolation:isolate;gap:7px}
+.rose-keepsake .rose-book-cover img{
+  height:min(34dvh,306px);max-width:62vw;width:auto;z-index:1;
+  transition:transform .24s ease;filter:drop-shadow(0 10px 18px #130106c9)
+}
+.rose-keepsake .rose-book-cover:hover img{filter:drop-shadow(0 12px 22px #130106ce)}
+.rose-cover-halo{
+  position:absolute;inset:-16% -38% 2%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,#993c476e,#4d142a50 34%,transparent 70%)
+}
+.rose-cover-ticket{
+  color:#f9dfb0;border-bottom:1px solid #d7a4574a;padding:.22rem .6rem;
+  font:700 clamp(.54rem,1vw,.72rem)/1.1 var(--rose-serif);letter-spacing:.19em
+}
+.rose-keepsake .rose-book-cover .rose-button{
+  min-height:38px;padding:.42rem 1.1rem;margin:0;
+  font:700 clamp(.85rem,1.4vw,1.14rem)/1.15 var(--rose-serif)
+}
+@media(max-width:739px){
+  .rose-keepsake-stage{width:min(100%,460px)}
+  .rose-keepsake .rose-book{height:min(var(--book-height,49dvh),49dvh,415px)}
+  .rose-keepsake .rose-book-leaf{font-size:clamp(.94rem,4.15vw,1.07rem)}
+  .rose-keepsake .rose-book-cover img{height:min(31dvh,273px)}
+}
+@media(max-height:650px){
+  .rose-book-running{top:9px}
+  .rose-book-folio{bottom:8px}
+  .rose-keepsake .rose-book-leaf{padding-block:22px 18px}
+  .rose-keepsake .rose-keepsake-stage .rose-book-cover img{height:min(28dvh,235px)}
+  .rose-keepsake .rose-book-cover{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rose-keepsake .rose-book-cover img{transition:none}
+}
+.rose-leaf-sprig{position:absolute;right:12px;bottom:10px;color:#9a6230;width:clamp(37px,6vw,76px);opacity:.4;pointer-events:none}
+.rose-book-colophon{
+  display:grid;align-content:center;justify-items:center;gap:6px;color:#824426;text-align:center;letter-spacing:.22em;
+  font:400 clamp(.94rem,1.8vw,1.36rem)/1.1 var(--rose-serif)
+}
+.rose-book-colophon img{width:clamp(42px,6.4dvh,65px);height:auto;margin-bottom:6px}
+.rose-book-colophon small{font-size:.57em;color:#9b6442}

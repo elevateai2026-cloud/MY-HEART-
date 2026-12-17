@@ -5,15 +5,14 @@ import {bindCamera} from "./camera";
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const ease=t=>t<=0?0:t>=1?1:t*t*t*(t*(t*6-15)+10);
 const duration=12.8;
-// Compress the automatic opener; the Replay control still plays the uncut scene.
-const openingRate=2.65;
+// Open on the finished composition; formation is available on demand through Replay.
 
 export function mount(host, data, phrase, report){
-  let canvas,renderer,gl,frame=0,last=0,slow=0,quality=1,disposed=false, introRate=openingRate;
+  let canvas,renderer,gl,frame=0,last=0,slow=0,quality=1,disposed=false;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const home={x:data.width*.5,y:data.height*.5,z:1};
   const target={...home},camera={...home};
-  const s={w:1,h:1,px:-1e4,py:-1e4,push:0,time:reduced.matches?duration:0,
+  const s={w:1,h:1,px:-1e4,py:-1e4,push:0,time:duration,
     wave:1,ripple:1,scatter:0,start:0,end:data.count};
   let hovering=false,burst=5,base,limit,velocity=[0,0],notifyAt=0;
   const wake=()=>{
@@ -86,7 +85,7 @@ export function mount(host, data, phrase, report){
   }
   function action(name){
     finish();
-    if(name==="replay"&&!reduced.matches){s.time=0;last=0;introRate=1;reset(true);}
+    if(name==="replay"&&!reduced.matches){s.time=0;last=0;reset(true);}
     if(name==="reset")reset();
     if(name==="scatter"&&!reduced.matches){reset();burst=0;}
     if(name==="wave")s.wave=0;
@@ -123,7 +122,7 @@ export function mount(host, data, phrase, report){
     const dt=last?Math.min(.75,(now-last)/1000):0;
     if(last && dt>.038 && ++slow===14 && quality>.65){quality*=.79;slow=0;resize();}
     last=now;
-    s.time=Math.min(duration,s.time+dt*introRate);
+    s.time=Math.min(duration,s.time+dt);
     burst+=dt;
     s.scatter=ease((burst-.45)/1.55)*(1-ease((burst-2.28)/2.25));
     s.wave=Math.min(1,s.wave+dt*.53);

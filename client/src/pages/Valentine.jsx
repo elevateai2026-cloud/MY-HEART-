@@ -1,12 +1,13 @@
-import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from "react";
+import {lazy,Suspense,useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
 import {usersApi,valentineApi} from "../lib/api";
-import {paginateMeasuredLetter} from "./valentine-letter-pages";
+import LetterReader from "./LetterReader";
 import InvitationPetals from "./InvitationPetals";
 import SealReveal from "./SealReveal";
 import {sealGardenAt,sealEndsAt,sealPlaybackRate} from "./seal-timing";
 import ValentineMusic from "./ValentineMusic";
+import {createPortraitResource} from "./folio/resource";
 import {createMemoryPhotoCache} from "./valentine-memory-cache";
 import "./Valentine.css";
 import "./ValentinePresentation.css";
@@ -16,6 +17,7 @@ import "./SealReveal.css";
 const loadFolio=()=>import("./folio/Folio");
 const Folio=lazy(loadFolio);
 const edition="/moniverse/valentine/edition";
+const coverSrc=edition+"/book-cover-compact.webp";
 const memories=[["noticed","When I noticed you"],["missed","When I missed you"],["knew","When I knew"]];
 const greetings=["Rose Day","Propose Day","Chocolate Day","Teddy Day","Promise Day","Hug Day","Kiss Day"];
 const choices=[
@@ -50,84 +52,6 @@ function Invitation({opened,onOpen}){
       {opened&&<div className="rose-film-lightwell"/>}
       <img className="rose-film-open-prop" src={edition+"/seal-open.webp"} alt="" decoding="async" fetchPriority="low" width={960} height={640}/>
     </div>
-  </section>;
-}
-
-const emptyLetter=["The letter hasn’t been added yet."];
-function LetterReader({paragraphs=emptyLetter,heading,onContinue}){
-  const [layout,setLayout]=useState({leaves:1,pages:[]});
-  const [index,setIndex]=useState(0),[folded,setFolded]=useState(false);
-  const section=useRef(null), book=useRef(null), probe=useRef(null), pagination=useRef(null), foldButton=useRef(null);
-  const {leaves,pages}=layout;
-  useLayoutEffect(()=>{
-    if(folded)return;
-    const node=book.current, measure=probe.current, viewport=window.visualViewport;
-    const fit=()=>{
-      const above=section.current.offsetTop+node.offsetTop;
-      const available=(viewport?.height??window.innerHeight)-above-pagination.current.offsetHeight-27;
-      node.style.setProperty("--book-height",Math.max(132,available)+"px");
-      const count=matchMedia("(min-width: 740px)").matches?2:1;
-      const max=measure.clientHeight;
-      const fits=parts=>{
-        measure.replaceChildren(...parts.map(text=>{
-          const line=document.createElement("p");
-          line.textContent=text;
-          return line;
-        }));
-        return measure.scrollHeight<=max+1;
-      };
-      const next=paginateMeasuredLetter(paragraphs,fits);
-      measure.replaceChildren();
-      setLayout({leaves:count,pages:next});
-    };
-    fit();
-    const resize=new ResizeObserver(fit);
-    const header=document.querySelector(".rose-edition-header");
-    if(header)resize.observe(header);
-    window.addEventListener("resize",fit);
-    viewport?.addEventListener("resize",fit);
-    return ()=>{resize.disconnect();window.removeEventListener("resize",fit);viewport?.removeEventListener("resize",fit);};
-  },[folded,paragraphs]);
-  const current=Math.floor(Math.min(index,Math.max(0,pages.length-1))/leaves)*leaves;
-  const last=current+leaves>=pages.length;
-  const next=()=>{if(last)onContinue();else setIndex(current+leaves);};
-  const previous=()=>setIndex(Math.max(0,current-leaves));
-  function toggleFold(){
-    setFolded(value=>!value);
-    requestAnimationFrame(()=>foldButton.current?.focus({preventScroll:true}));
-  }
-  const shown=pages.slice(current,current+leaves);
-  const first=pages.length?current+1:0;
-  const end=Math.min(current+leaves,pages.length);
-  return <section ref={section} className="rose-content rose-arrival rose-layout rose-letter-edition" onKeyDown={e=>{
-    if(folded||e.altKey||e.ctrlKey||e.metaKey)return;
-    if(e.key==="ArrowLeft"){e.preventDefault();previous();}
-    if(e.key==="ArrowRight"&&!last){e.preventDefault();next();}
-  }}>
-    <header className="rose-letter-edition-head">
-      <time dateTime="2027-02-14">Feb 14, 2027</time>
-      <h1 tabIndex={-1} ref={heading}>The Letter</h1>
-      <button type="button" className="rose-letter-fold" ref={!folded?foldButton:undefined} onClick={toggleFold} hidden={folded}><BookOpen size={17}/> Refold letter</button>
-    </header>
-    {folded?<div className="rose-folded-letter">
-      <button type="button" className="rose-book-cover" ref={foldButton} onClick={toggleFold}>
-        <img src={edition+"/moniverse-book.webp"} width={591} height={794} alt="" decoding="async"/>
-        <span className="rose-button">Open the letter <ArrowRight size={17}/></span>
-      </button>
-    </div>:<>
-      <div className="rose-book" ref={book}>
-        <article className="rose-book-leaf rose-book-measure" aria-hidden="true"><div className="rose-book-copy" ref={probe}/></article>
-        {Array.from({length:leaves},(_,i)=><article className="rose-book-leaf" key={i}
-          aria-label={shown[i]?`Letter page ${current+i+1} of ${pages.length}`:undefined} aria-hidden={!shown[i]||undefined}>
-          <div key={current+i} className="rose-book-copy rose-book-turn">{shown[i]?.map((line,j)=><p key={j}>{line}</p>)}</div>
-        </article>)}
-      </div>
-      <div className="rose-book-pagination" ref={pagination}>
-        <button type="button" onClick={previous} disabled={current===0} aria-label="Previous page"><ArrowLeft size={20}/></button>
-        <span role="status" aria-label={`Pages ${first} to ${end} of ${pages.length}`}>{first}{end>first?`–${end}`:""} / {pages.length}</span>
-        <button type="button" onClick={next} disabled={!pages.length} aria-label={last?"One Last Rose":"Next page"}><ArrowRight size={20}/></button>
-      </div>
-    </>}
   </section>;
 }
 
@@ -231,6 +155,7 @@ export default function Valentine(){
   const [memoryPhotos]=useState(()=>createMemoryPhotoCache(valentineApi.photo));
   const soundtrack=useRef(null);
   const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState("");
+  const [portraitResource]=useState(()=>createPortraitResource(valentineApi.folio));
   const [portraitOpen,setPortraitOpen]=useState(false);
   const [portraitImmersive,setPortraitImmersive]=useState(false);
   const dialogRef=useRef(null), heading=useRef(null), returnTo=useRef(null), openTimer=useRef(null), revealTimer=useRef(null);
@@ -239,22 +164,31 @@ export default function Valentine(){
   const lastNativeExit=useRef(-Infinity);
   const portraitVisible=portraitOpen&&!error&&Boolean(data?.folio);
   const location=useLocation();
+  const letterAvailable=Boolean(data?.finale&&!error);
+  useEffect(()=>{
+    if(!letterAvailable||navigator.connection?.saveData)return;
+    const art=new Image();
+    art.fetchPriority="low";
+    art.src=coverSrc;
+    art.decode().catch(()=>{});
+  },[letterAvailable]);
   useEffect(()=>{
     const ctrl=new AbortController();
     const read=()=>valentineApi.read(ctrl.signal).then(v=>{
       if(ctrl.signal.aborted)return;
       memoryPhotos.retain(memories.filter(([id])=>v.photos?.[id]).map(([id])=>id));
       setData(v);setError("");
-      if(!v.folio)setPortraitOpen(false);
+      if(!v.folio){portraitResource.clear();setPortraitOpen(false);}
     }).catch(e=>{
       if(ctrl.signal.aborted)return;
-      memoryPhotos.clear();setData(null);setDialog(null);setError(e.message);setPortraitOpen(false);
+      memoryPhotos.clear();setData(null);setDialog(null);setError(e.message);portraitResource.clear();setPortraitOpen(false);
     });
     read();
     const timer=setInterval(read,60000);
     window.addEventListener("focus",read);
     return ()=>{ctrl.abort();clearInterval(timer);window.removeEventListener("focus",read);};
-  },[memoryPhotos,retry]);
+  },[memoryPhotos,portraitResource,retry]);
+  useEffect(()=>()=>portraitResource.clear(),[portraitResource]);
   useEffect(()=>()=>{
     clearTimeout(openTimer.current);clearTimeout(revealTimer.current);memoryPhotos.clear();
   },[memoryPhotos]);
@@ -284,14 +218,17 @@ export default function Valentine(){
   const canWarmPortrait=Boolean(data?.folio&&!error);
   useEffect(()=>{
     if(!canWarmPortrait||navigator.connection?.saveData)return;
-    const warm=()=>{void loadFolio().catch(()=>{});};
+    const warm=()=>{
+      void loadFolio().catch(()=>{});
+      void portraitResource.load().catch(()=>{});
+    };
     if(typeof window.requestIdleCallback==="function"){
       const timer=window.requestIdleCallback(warm,{timeout:700});
       return ()=>window.cancelIdleCallback(timer);
     }
     const timer=window.setTimeout(warm,125);
     return ()=>window.clearTimeout(timer);
-  },[canWarmPortrait]);
+  },[canWarmPortrait,portraitResource]);
   useEffect(()=>{
     const el=dialogRef.current;
     if(dialog&&!el.open)el.showModal();
@@ -446,7 +383,7 @@ export default function Valentine(){
           {!data.finale&&<p className="rose-date-lock"><LockKeyhole size={14}/> The Letter and One Last Rose open on February 14.</p>}
         </section>
       </div>}
-      {view==="letter"&&data.finale&&<LetterReader paragraphs={data.letter} heading={heading} onContinue={()=>setView("finale")}/>}
+      {view==="letter"&&data.finale&&<LetterReader coverSrc={coverSrc} paragraphs={data.letter} heading={heading} onContinue={()=>setView("finale")}/>}
       {view==="finale"&&data.finale&&<section className="rose-content rose-arrival rose-layout rose-finale">
         <header className="rose-finale-head">
           <div className="rose-finale-date"><img src={edition+"/rose-medallion.webp"} alt="" decoding="async"/><span>February 14 · Your Choice</span></div>
@@ -456,7 +393,7 @@ export default function Valentine(){
         <div className="rose-memory-grid rose-date-cards">{choices.map(([id,name,copy,Icon])=>{
           const selected=draft===id||(!draft&&data.choice===id);
           return <button type="button" key={id} className="rose-date-choice" aria-pressed={selected} onClick={()=>{setDraft(id);setFeedback("");}}>
-            <img src={edition+`/${id}.webp`} width={510} height={241} alt="" decoding="async"/>
+            <img src={edition+`/date-${id}-scene.webp`} width={960} height={540} alt="" decoding="async"/>
             <span className="rose-date-details"><strong><Icon aria-hidden="true"/>{name}<i aria-hidden="true">{selected&&<Check size={18}/>}</i></strong><span>{copy}</span></span>
           </button>;
         })}</div>
@@ -509,7 +446,7 @@ export default function Valentine(){
             aria-label={portraitImmersive?"Exit fullscreen":"Close portrait"}
             title={portraitImmersive?"Exit fullscreen":"Close portrait"} onClick={closePortraitOrExitFullscreen}><X size={23}/></button>
           <Suspense fallback={<p className="rose-status" role="status">Opening portrait…</p>}>
-            <Folio copy={data.folio} immersive={portraitImmersive}
+            <Folio copy={data.folio} resource={portraitResource} immersive={portraitImmersive}
               onToggleFullscreen={portraitImmersive?leavePortraitFullscreen:enterPortraitFullscreen}/>
           </Suspense>
         </>}

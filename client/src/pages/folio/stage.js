@@ -5,14 +5,14 @@ import {bindCamera} from "./camera";
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const ease=t=>t<=0?0:t>=1?1:t*t*t*(t*(t*6-15)+10);
 const duration=12.8;
-// Open on the finished composition; formation is available on demand through Replay.
+// Each opening starts the complete formation. Reduced-motion users start on the finished composition.
 
 export function mount(host, data, phrase, report){
   let canvas,renderer,gl,frame=0,last=0,slow=0,quality=1,disposed=false;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const home={x:data.width*.5,y:data.height*.5,z:1};
   const target={...home},camera={...home};
-  const s={w:1,h:1,px:-1e4,py:-1e4,push:0,time:duration,
+  const s={w:1,h:1,px:-1e4,py:-1e4,push:0,time:reduced.matches?duration:0,
     wave:1,ripple:1,scatter:0,start:0,end:data.count};
   let hovering=false,burst=5,base,limit,velocity=[0,0],notifyAt=0;
   const wake=()=>{

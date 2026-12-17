@@ -6,6 +6,15 @@ const point=(w,along,depth)=>w.axis==="x"?{x:w.at+w.side*depth,z:along}:{x:along
 const ID=new Map(EXHIBITS.map(p=>[p.id,p]));
 const width=1.18,height=1.55;
 const galleryPoses=new Map();
+// Projecting stonework that can occlude a print without narrowing the
+// walking footprint: the window surrounds and salon's stone pier.
+const relief={
+  origins:[["z",8,-14.57],["z",8,-19.43]],
+  her:[["x",24,1.21]],
+  places:[["x",-24,-21.97]],
+  little:[["z",-7,-25.33],["z",-7,-36.67]],
+};
+
 export function wallSlots(roomId,step=roomId==="her"?1.42:1.62){
   const key=roomId+":"+step;
   if(galleryPoses.has(key))return galleryPoses.get(key);
@@ -14,7 +23,8 @@ export function wallSlots(roomId,step=roomId==="her"?1.42:1.62){
   // Use the exact solid wall segments between real doors. Avoid furniture,
   // the existing cinema screen and atrium entry sightline.
   const list=WALLS.filter(w=>w.roomId===roomId&&!(roomId==="cinema"&&w.axis==="z"&&w.at===room.z0)&&
-    !(roomId==="atrium"&&w.axis==="z"&&w.at===room.z1));
+    !(roomId==="atrium"&&w.axis==="z"&&w.at===room.z1)&&
+    !(roomId==="forever"&&w.axis==="x"));
   const wallRank=w=>w.axis==="z"?(w.side===1?0:2):(w.side===-1?1:3);
   const rank=(w)=>w.axis==="z"?(w.side===1?1:-1):(w.side===-1?1:-1);
   const seats=[];
@@ -22,6 +32,7 @@ export function wallSlots(roomId,step=roomId==="her"?1.42:1.62){
     const margin=.87,n=Math.max(0,1+Math.floor((w.to-w.from-margin*2)/step));
     for(let i=0;i<n;i++){
       const along=(w.from+w.to)/2+(i-(n-1)/2)*step*rank(w);
+      if(relief[roomId]?.some(([axis,at,near])=>w.axis===axis&&w.at===at&&Math.abs(along-near)<.17))continue;
       const mount=point(w,along,.25);
       const clear=![along-width*.43,along,along+width*.43].some(v=>{
         const dot=point(w,v,.56);

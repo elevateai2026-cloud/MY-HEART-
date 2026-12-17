@@ -82,3 +82,11 @@ test('all near and distant room batches have finite UVs, positions and normals',
     }
   }
 });
+
+test('the ten-slot phone window keeps the long gallery sight line populated',()=>{
+  const records=Object.fromEntries(EXHIBITS.map(e=>[e.id,{photos:[{hasPreview:true}]}]));
+  const first=coverPlan('atrium',records).slice(0,10).map(e=>e.id);
+  assert.ok(first.includes('forever-1')&&first.includes('timeline-3'));
+  assert.ok(first.includes('her-1')&&first.includes('origins-2'));
+  assert.deepEqual(first.slice(0,2),['atrium-1','atrium-2']);
+});

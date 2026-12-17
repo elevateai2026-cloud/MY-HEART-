@@ -19,6 +19,17 @@ export function coverPlan(roomId,records,destination){
       if(room===roomId||preview)plan.push({id:e.id,preview,record});
     }
   }
+  // The long axis reaches Forever through Timeline. On phones, defer the
+  // south return walls in both side rooms until the visitor rounds the corner.
+  if(roomId==='atrium'){
+    const rank=item=>{
+      const frame=EXHIBITS.find(e=>e.id===item.id);
+      if(frame.roomId===roomId)return 0;
+      if(frame.roomId===destination)return 1;
+      return frame.axis==='z'&&frame.side===-1?3:2;
+    };
+    plan.sort((a,b)=>rank(a)-rank(b));
+  }
   return plan;
 }
 

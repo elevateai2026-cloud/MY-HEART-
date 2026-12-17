@@ -8,7 +8,7 @@ The local Vite application ran against synthetic owner and media responses. The 
 
 - **Exterior.** Compared the original forecourt, the view from z = 26 m and the approach at z = 19 m. The new opening begins at z = 31 m. The level entrance, column order, fanlight, bronze leaves, pool edges and stepped flanks read together. Revised the first lighting pass to deepen the shadow behind the colonnade.
 - **Atrium.** Checked the original z = 8 m pose, upward vault view and oblique sculpture close-up. Continuous glazing closes the original gaps. A smaller section and longer approach reveal the two loops, their support and the next gallery. The new entrance stop is z = 9.55 m.
-- **Her.** Compared the east and south walls, direct print inspection, all three aspect ratios and the 390 × 844 touch layout. The fixtures now clear the prints. The matched phone view still centres a window. The guided stop faces the lead exhibit on narrow screens.
+- **Her.** Compared the east and south walls, direct print inspection, all three aspect ratios and the 390 × 844 touch layout. The fixtures now clear the prints. The matched phone view centres a window. The final cache order keeps Forever ahead of the side galleries’ return walls on phones. The guided stop faces the lead exhibit on narrow screens.
 - **Other galleries.** Walked all ten galleries, including the walnut salon, intimate cases, acoustic screening room, clock passage and pale north room. Reviewed both map modes, reader, curtain and reserved screen. Reduced the cinema lettering after inspecting the first render.
 - **Mobile.** Chromium tested at 390 × 844, 412 × 915, 915 × 412 and 820 × 1180, with simulated touch. Verified thumbstick displacement, drag, floor travel, tap-to-inspect, map controls, original-size viewing, tour interruption and skipping entry. A synthetic metadata-rotated JPEG exercised native orientation. A deliberately missing preview recovered after retry. The empty frame offered the single-photo form. No live write was attempted.
 
@@ -18,7 +18,7 @@ From `client`, run `node --test test/museum*.js`, `node_modules/.bin/eslint src/
 
 | Check | Result |
 | --- | --- |
-| Client navigation and museum regression tests | 12 passed. All ten thresholds, every room pair, furniture, walls, sculpture, twenty frame assignments, cover priorities, stale decodes, eviction, finite geometry and UVs |
+| Client navigation and museum regression tests | 13 passed. All ten thresholds, every room pair, furniture, walls, sculpture, twenty frame assignments, cover priorities, stale decodes, eviction, finite geometry and UVs |
 | Existing server museum suite | 8 passed. Signed out, member, stale and disabled access, owner access, malformed upload, arbitrary frame IDs, storage protection, cross-year isolation, collection ordering, original and preview requests |
 | Museum lint and production build | Passed. Vite also reports its chunk-size advisory for the application |
 | Browser compatibility | Chromium 151 with SwiftShader and WebKit 26.5 rendered WebGL. Firefox 153 exercised the forced no-WebGL map and reader. Actual Edge, branded Chrome, Safari, physical iPhone/iPad and Android hardware were not tested |

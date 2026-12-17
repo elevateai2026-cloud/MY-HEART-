@@ -44,6 +44,16 @@ router.get("/",async(req,res)=>{
   });
 });
 
+// A continuous chapter soundtrack, behind the same access and date gates as the invitation.
+router.get("/soundtrack",async(req,res)=>{
+  const {rows:[track]}=await db().query(
+    "SELECT audio FROM moni_app.valentine_soundtrack WHERE year_id=$1",[req.yearId]
+  );
+  if(!track)return res.sendStatus(404);
+  res.set({"X-Content-Type-Options":"nosniff","Cache-Control":"private, no-store"})
+    .type("audio/mpeg").send(track.audio);
+});
+
 // The server alone decides whether the next page exists. Never mint a public URL.
 router.get("/folio",async(req,res)=>{
   if(!req.preview && req.valentineNow<finaleTime)return res.sendStatus(404);

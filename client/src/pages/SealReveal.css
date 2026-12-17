@@ -130,3 +130,72 @@
   .rose-film-fleck:nth-child(2n){display:none}
 }
 @media(prefers-reduced-motion:reduce){.rose-seal-film{display:none}}
+
+/* Three separate beats: hold on the wax, lift the paper, then cross into the garden. */
+.rose-film-vignette{animation-duration:4.25s}
+.rose-film-focus{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at var(--seal-x) var(--seal-y),transparent 4%,#21091218 21%,#1c061285 65%,#140510c9);
+  animation:rose-focus-beat 3.55s ease both
+}
+.rose-film-imprint{
+  position:absolute;left:0;top:0;width:calc(var(--seal-size)*1.17);aspect-ratio:1;
+  border:1px solid #ffce87a6;border-radius:50%;box-shadow:0 0 14px #ffaf6680,inset 0 0 18px #ff98704a;
+  animation:rose-imprint-beat 1.58s ease both
+}
+.rose-film-ember{animation-duration:1.65s}
+.rose-film-crack{animation:none;stroke-width:2.55;filter:drop-shadow(0 0 4px #ff813a) drop-shadow(0 0 9px #e24d55)}
+.rose-film-crack path{animation:rose-film-crack 1.48s .23s cubic-bezier(.27,.7,.38,1) both}
+.rose-film-crack path+path{animation-delay:.57s;stroke-width:1.6}
+.rose-film-wax{animation-duration:1.36s;animation-delay:calc(1040ms + var(--delay))}
+.rose-film-fleck{animation-duration:1.47s}
+.rose-film-arch,.rose-film-petals{animation-delay:1.45s;animation-duration:.96s}
+.rose-film-arch svg{animation-duration:2.32s;animation-delay:2.48s}
+.rose-film-rim{animation-duration:2.14s;animation-delay:2.65s}
+.rose-film-petal{animation-duration:2.5s}
+.rose-film-petal:nth-child(6n+1){z-index:2;filter:drop-shadow(0 0 7px #ffbe9460)}
+.rose-film-vines{
+  position:absolute;inset:0;width:100%;height:100%;stroke-width:1.45;
+  opacity:0;animation:rose-vine-visibility 2.3s 1.93s ease both;
+}
+.rose-film-vines path{stroke-dasharray:1;animation:rose-vine-trace 1.7s 1.93s ease both}
+.rose-film-vines path:nth-child(2){animation-delay:2.21s}
+.rose-film-vines path:nth-child(3){animation-delay:2.43s}
+.rose-film-curtain{z-index:4;animation:rose-garden-iris 5.48s cubic-bezier(.32,.05,.29,1) both}
+.rose-invite-stage.rose-stage-open .rose-prop .rose-film-open-prop{animation:rose-paper-lift 2.57s 1.23s cubic-bezier(.17,.58,.27,1) both}
+.rose-invite-stage.rose-stage-open .rose-prop .rose-film-closed-prop{animation:rose-wax-hold 2.4s cubic-bezier(.22,.53,.32,1) both}
+.rose-invite-stage.rose-stage-open .rose-invite-copy{animation:rose-film-copy .86s .72s ease both}
+.rose-film-lightwell{
+  position:absolute;inset:-16%;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at 52% 48%,#fff3b290,#e4a06d60 12%,#cc356355 28%,transparent 62%);
+  animation:rose-open-light 2.83s 1.12s ease both;
+}
+@keyframes rose-focus-beat{0%,100%{opacity:0}19%,50%{opacity:1}}
+@keyframes rose-imprint-beat{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+  33%{opacity:.88;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}
+}
+@keyframes rose-wax-hold{
+  0%{opacity:1;transform:scale(1)}
+  28%{opacity:1;transform:scale(1.018)}
+  50%{opacity:1;transform:scale(1.018)}
+  100%{opacity:0;transform:scale(1.035) translateY(3%)}
+}
+@keyframes rose-paper-lift{
+  0%{opacity:0;transform:translate3d(0,6%,0) scale(.96) rotate(-2deg)}
+  30%{opacity:1;transform:translate3d(0,-4%,0) scale(1.035) rotate(-1deg)}
+  70%{opacity:1;transform:translate3d(0,-6%,0) scale(1.095)}
+  100%{opacity:.55;transform:translate3d(0,-10%,0) scale(1.16)}
+}
+@keyframes rose-open-light{
+  0%,100%{opacity:0;transform:scale(.7)}
+  30%,62%{opacity:1;transform:scale(1.12)}
+}
+@keyframes rose-vine-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rose-vine-visibility{0%,100%{opacity:0}32%,70%{opacity:.87}}
+@keyframes rose-garden-iris{
+  0%,58%{opacity:0;clip-path:circle(0% at 50% 47%)}
+  72%,78%{opacity:1;clip-path:circle(100% at 50% 47%)}
+  100%{opacity:0;clip-path:circle(100% at 50% 47%)}
+}

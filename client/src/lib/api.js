@@ -179,6 +179,11 @@ export const usersApi = {
 };
 
 export const valentineApi = {
+  async soundtrack(signal) {
+    const response=await fetch(`${BASE_URL}/api/valentine/soundtrack`,{signal,cache:"no-store",headers:{Authorization:`Bearer ${getToken()}`}});
+    if(!response.ok||!response.headers.get("content-type")?.startsWith("audio/mpeg"))throw new Error("Valentine music is unavailable.");
+    return response.blob();
+  },
   status: signal=>request("/api/valentine/status",{signal,cache:"no-store"}),
   read: signal=>request("/api/valentine",{signal,cache:"no-store"}),
   recipient: recipient=>request("/api/valentine/recipient",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipient})}),

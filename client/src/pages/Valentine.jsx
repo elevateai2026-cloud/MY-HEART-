@@ -4,7 +4,8 @@ import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyh
 import {usersApi,valentineApi} from "../lib/api";
 import {paginateMeasuredLetter} from "./valentine-letter-pages";
 import InvitationPetals from "./InvitationPetals";
-import SealReveal from "./SealReveal";
+import SealReveal,{sealGardenAt,sealEndsAt} from "./SealReveal";
+import ValentineMusic from "./ValentineMusic";
 import "./Valentine.css";
 import "./ValentinePresentation.css";
 import "./ValentineEdition.css";
@@ -44,6 +45,7 @@ function Invitation({opened,onOpen}){
     <div className="rose-prop" aria-hidden="true">
       <img ref={envelope} className="rose-film-closed-prop"
         src="/moniverse/valentine/invitation-envelope.webp" srcSet="/moniverse/valentine/invitation-envelope-mobile.webp 470w, /moniverse/valentine/invitation-envelope.webp 860w" sizes="(max-width: 650px) 88vw, 52vw" alt="" fetchPriority="high" width={860} height={645}/>
+      {opened&&<div className="rose-film-lightwell"/>}
       <img className="rose-film-open-prop" src={edition+"/seal-open.webp"} alt="" decoding="async" fetchPriority="low" width={960} height={640}/>
     </div>
   </section>;
@@ -225,6 +227,7 @@ export default function Valentine(){
   const [data,setData]=useState(null),[error,setError]=useState(""),[retry,setRetry]=useState(0);
   const [view,setView]=useState("invitation"),[opened,setOpened]=useState(false),[dialog,setDialog]=useState(null);
   const [sealReveal,setSealReveal]=useState(null);
+  const soundtrack=useRef(null);
   const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState("");
   const [portraitOpen,setPortraitOpen]=useState(false);
   const [portraitImmersive,setPortraitImmersive]=useState(false);
@@ -340,6 +343,7 @@ export default function Valentine(){
   }
   function enter(image){
     if(opened)return;
+    soundtrack.current?.play();
     setOpened(true);
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       setView("garden");
@@ -354,8 +358,8 @@ export default function Valentine(){
       size:Math.max(30,width*.16),
     });
     // Switch under the opaque iris, then dissolve it over the live garden.
-    openTimer.current=setTimeout(()=>setView("garden"),1640);
-    revealTimer.current=setTimeout(()=>setSealReveal(null),2600);
+    openTimer.current=setTimeout(()=>setView("garden"),sealGardenAt);
+    revealTimer.current=setTimeout(()=>setSealReveal(null),sealEndsAt);
   }
   async function choose(){
     setBusy(true);setFeedback("");
@@ -381,7 +385,10 @@ export default function Valentine(){
     <header className="rose-nav">
       <Link to="/chapters"><ArrowLeft size={16}/> Chapters</Link>
       <span className={editionOpen?"rose-wordmark":undefined}>{!editionOpen&&<Flower2 size={15}/>} MONIVERSE</span>
-      {data?.preview?<button onClick={e=>openDialog(e,"admin")}><LockKeyhole size={15}/> Preview settings</button>:<span aria-hidden="true"/>}
+      <span className="rose-nav-actions">
+        {data&&!error&&<ValentineMusic ref={soundtrack}/>}
+        {data?.preview&&<button type="button" aria-label="Preview settings" onClick={e=>openDialog(e,"admin")}><LockKeyhole size={15}/> <span>Preview settings</span></button>}
+      </span>
     </header>
     {editionOpen&&<nav className="rose-tabs" aria-label="Valentine chapter">
         {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true],...(data.folio?[["folio",data.folio.label,Palette,true]]:[])].map(([id,name,Icon,unlocked])=>

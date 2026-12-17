@@ -210,3 +210,11 @@ body:has(.rose-portrait-dialog[open]){overflow:hidden}
   background:#100609;color:var(--cream);
 }
 .rose-portrait-surface:fullscreen::backdrop{background:#100609}
+
+.rose-nav-actions{display:flex;align-items:center;justify-content:flex-end;gap:clamp(.22rem,1.1vw,.8rem)}
+.rose-nav .rose-sound button{width:2.25rem;height:2.25rem;justify-content:center;padding:0;border-radius:50%;color:#fff0dc}
+.rose-sound{display:inline-flex}
+@media(max-width:420px){
+  .rose-nav-actions>button span{display:none}
+  .rose-nav-actions>button{padding:.45rem;min-height:2.05rem}
+}

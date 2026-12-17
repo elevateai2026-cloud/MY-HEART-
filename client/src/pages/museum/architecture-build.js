@@ -1,238 +1,119 @@
 import * as T from 'three';
+import {Kit,half,PI,crown,curve} from './architecture-kit.js';
+import {portico,leaf} from './portico.js';
+import {galleries} from './galleries.js';
+import {mount} from './exhibition.js';
+import {atrium} from './atrium.js';
+import {BY_ID,WALLS,DOORS,OBSTACLES,EXHIBITS,centerOf} from './museum-layout.js';
 
-
-export function pointOn(axis,at,along,y=0) {
-  return axis==='x'?[at,y,along]:[along,y,at];
+export function wallPose({axis,at,along,side}){
+  return axis==='x'?[at,0,along,side*half]:[along,0,at,side===1?0:PI];
 }
-
-export function planArchitecture(rooms,walls,doors,exterior) {
-  const batches=new Map();
-  let zone="arrival";
-  const add=(kind,mat,x,y,z,sx=1,sy=1,sz=1,ry=0,rx=0,rz=0)=>{
-    const key=kind+':'+mat;
-    if(!batches.has(key))batches.set(key,{kind,mat,poses:[]});
-    batches.get(key).poses.push([x,y,z,sx,sy,sz,rx,ry,rz,zone]);
-  };
-  const box=(m,x,y,z,sx,sy,sz,ry=0)=>add('box',m,x,y,z,sx,sy,sz,ry);
-  const along=(m,axis,at,o,y,span,height,depth,shift=0)=>{
-    const [x,,z]=pointOn(axis,at+shift,o);
-    if(axis==='x')box(m,x,y,z,depth,height,span);
-    else box(m,x,y,z,span,height,depth);
-  };
-  const pillar=(x,z,height,diameter=.80,mat='limestone')=>{
-    const width=diameter*1.35;
-    box('black',x,.08,z,width,.16,width);
-    box('ivory',x,.21,z,width*.98,.15,width*.98);
-    add('cylinder','ivory',x,.35,z,diameter*1.16,.15,diameter*1.16);
-    add('column',mat,x,height*.50,z,diameter,height*.84,diameter);
-    add('cylinder','ivory',x,height*.93,z,diameter*1.14,.15,diameter*1.14);
-    add('cylinder','gold',x,height*.949,z,diameter*1.12,.08,diameter*1.12);
-    box('ivory',x,height*.975,z,width,.24,width);
-  };
-
-  function roomFloor(r) {
-    const id=r.id, cy=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,wx=r.x1-r.x0,wz=r.z1-r.z0;
-    box(id+':floor',cy,-.109,cz,wx,.18,wz);
-    const inset=id==='atrium'?.53:.43;
-    for(const x of [r.x0+inset,r.x1-inset]){
-      box('black',x,-.012,cz,.10,.025,wz-inset*2);
-      box('bronze',x+(x<cy?.10:-.10),.004,cz,.028,.015,wz-inset*2);
-    }
-    for(const z of [r.z0+inset,r.z1-inset]){
-      box('black',cy,-.012,z,wx-inset*2,.025,.10);
-      box('bronze',cy,.004,z+(z<cz?.10:-.10),wx-inset*2,.013,.029);
-    }
-    if(id==='atrium'){
-      for(let nx=0;nx<8;nx++)for(let nz=0;nz<8;nz++){
-        const x=cy+(nx-3.5)*1.61,z=cz+(nz-3.5)*1.61;
-        box((nx+nz)%2===0?'ivory':'sand',x,-.012,z,1.59,.024,1.59);
-        if((nx%3===0||nx%3===1)&&(nz%3===0||nz%3===1))box('black',x+.794,.004,z+.794,.134,.012,.134,Math.PI/4);
+const clamp=x=>Math.min(1,Math.max(0,x));
+const tones={atrium:'#eddbbe',her:'#883b46',art:'#ffe5bf',places:'#689392',little:'#d5b484',
+  timeline:'#dfc7aa',cinema:'#512936',secret:'#f2c3ab',forever:'#fff8ed'};
+function floor(k,r){
+  const {x,z}=centerOf(r),w=r.x1-r.x0,d=r.z1-r.z0;
+  if(k.far){k.panel("marble",x,0,z,w,d,.79,-half);return;}
+  const bays=Math.round(w/1.46),rows=Math.round(d/1.19),a=w/bays,b=d/rows;
+  const obs=OBSTACLES.filter(o=>o.roomId===r.id);
+  const edge=(p,l,h)=>Math.max(l-p,p-h,0);
+  const pools=EXHIBITS.filter(e=>e.roomId===r.id).map(e=>wallPose({...e,at:e.at+e.side*1.38}));
+  k.panel('paving',x,-.012,z,w,d,.57,-half);
+  for(let i=0;i<bays;i++)for(let j=0;j<rows;j++){
+    const xx=r.x0+(i+.5)*a,zz=r.z0+(j+.5)*b;
+    const variation=.86+.066*Math.cos(i*571+j*89);
+    k.panel('marble',xx,0,zz,a-.012,b-.012,(u,v)=>{
+      const X=xx+u,Z=zz-v;
+      const margin=Math.min(X-r.x0,r.x1-X,Z-r.z0,r.z1-Z);
+      let ao=.38+.62*clamp(margin/1.18);
+      for(const o of obs){
+        const dx=edge(X,o.x0,o.x1),dz=edge(Z,o.z0,o.z1);
+        const gap=o.roomId==='atrium'&&o.guide?Math.max(0,Math.hypot(X,Z-1.8)-1.63)**2:dx*dx+dz*dz;
+        ao*=1-.86*Math.exp(-gap*6);
       }
-      for(const x of [-7.7,7.7])for(const z of [-4.5,-.4,4.1,8.4]){
-        pillar(x,z,r.height*.62,.77);
-        box('ivory',x,r.height*.67,z,1.42,.25,1.40);
+      let wash=0;
+      for(const [cx,,cz] of pools)wash+=Math.exp(-((cx-X)**2+(cz-Z)**2)*.54);
+      const sky=r.id==='atrium'?1.03*Math.exp(-((X/4)**2)):.27;
+      return new T.Color(.56+sky+wash,.51+sky+.63*wash,.48+sky*1.13+.33*wash).multiplyScalar(ao*variation);
+    },-half,k.low?.51:.37);
+  }
+  for(const [inset,width,mat] of [[.83,.037,'brass'],[1,.15,'black'],[1.27,.023,'black']]){
+    k.surround(mat,x,.005,z,w-inset*2,d-inset*2,[[0,0],[width,0]],.78,-half);
+  }
+}
+function wall(k,r,segment,h){
+  const {axis,at,from,to,side}=segment;
+  const mid=(from+to)/2,w=to-from;
+  const centers=EXHIBITS.filter(e=>e.roomId===r.id&&e.axis===axis&&e.at===at&&e.along>from&&e.along<to)
+    .map(e=>(e.along-mid)*(axis==='x'?-side:side));
+  const colour=new T.Color(tones[r.id]||'#d5bea3');
+  k.at(...wallPose({...segment,along:mid}),()=>{
+    k.panel(({her:'fabric',little:'fabric',cinema:'fabric',art:'walnut',secret:'rosewood'})[r.id]||'plaster',0,h/2,.008,w,h,(x,y)=>{
+      const height=h/2+y,margin=Math.min(w/2-Math.abs(x),h-height,height);
+      const ao=.37+.63*clamp(margin/.55);
+      let power=.18*Math.exp(-((height-2)**2)/2);
+      for(const i of centers){
+        const radius=Math.max(.18,(4.2-height)*.45);
+        power+=2.13*Math.exp(-((x-i)**2)/(radius*radius)-((height-2.55)**2)*.56);
       }
-      for(const s of [-1,1]){
-        box('ivory',s*7.85,r.height*.69,cz,1.55,.68,wz-.58);
-        box('black',s*7.85,r.height*.647,cz,1.62,.10,wz-.57);
-        box('limestone',s*8.18,r.height*.67,cz,.08,.17,wz-.20);
-      }
-      return;
+      return new T.Color(.61+power,.59+.69*power,.64+.36*power).multiply(colour).multiplyScalar(ao);
+    },0,k.low?.41:.245);
+    if(r.id==='her'){
+      k.box('rosewood',0,5.48,.036,w,1.01,.046);
+      k.box('brass',0,4.97,.053,w,.044,.063);
+      for(let i=0;i<Math.floor(w/.18);i++)k.box('rosewood',-w/2+.09+i*.18,5.42,.066,.073,.84,.057,1.16);
     }
-    if(id==='timeline'){
-      box('jade',cy,.026,cz,3.15,.045,wz-2.6);
-      for(let z=r.z0+2.20;z<r.z1-1.4;z+=2.32){box('gold',cy,.055,z,.12,.012,1.45);box('black',cy,.053,z-1.13,.52,.012,.52,Math.PI/4);}
-      for(const x of [cy-1.42,cy+1.42])box('bronze',x,.052,cz,.045,.009,wz-2.7);
-    }else if(id==='her'||id==='secret'||id==='forever'||id==='cinema'){
-      const carpet={her:'velvet',secret:'jade',forever:'burgundy',cinema:'ink'}[id];
-      const w=Math.min(7.7,wx*.66), d=wz*.67;
-      box(carpet,cy,.026,cz,w,.04,d);
-      for(const x of [cy-w/2+.17,cy+w/2-.17])box('line',x,.055,cz,.055,.008,d-.3);
-      for(const z of [cz-d/2+.15,cz+d/2-.15])box('line',cy,.052,z,w-.3,.009,.05);
-    }else{
-      for(const s of [-1,1])box('line',cy+s*1.76,.006,cz,.045,.015,wz-1.9);
-      for(let iz=r.z0+2;iz<r.z1-.6;iz+=2.04)for(const s of [-1,1])box('black',cy+s*1.76,.009,iz,.18,.011,.18,Math.PI/4);
-    }
-
-    box(id+':accent',cy,r.height,cz,wx,.26,wz);
-    const nx=Math.max(2,Math.floor(wx/4)), nz=Math.max(2,Math.floor(wz/4));
-    for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
-      const xx=r.x0+wx*(a+.5)/nx,zz=r.z0+wz*(b+.5)/nz;
-      const sw=wx/nx-.20,sd=wz/nz-.20;
-      box('walnut',xx,r.height-.16,zz,sw,.10,sd);
-      box('woodTrim',xx,r.height-.219,zz,sw-.16,.04,sd-.18);
-      box(id+':accent',xx,r.height-.246,zz,sw-.30,.037,sd-.30);
-      if((a+b)%2===0){
-        add('cylinder','darkBronze',xx,r.height-.35,zz,.46,.24,.46);
-        add('cylinder','ivoryLight',xx,r.height-.48,zz,.34,.12,.34);
-      }
-    }
-  }
-
-  rooms.forEach(r=>{zone=r.id;roomFloor(r);});
-  const roomById=Object.fromEntries(rooms.map(r=>[r.id,r]));
-  for(const wall of walls){
-    const {axis,at,from,to,roomId}=wall, r=roomById[roomId];if(!r)continue;
-    const h=wall.height??r.height,len=to-from,o=(from+to)/2;
-    if(len<.045)continue;
-    zone=roomId;
-    const interior=axis==='x'?(Math.abs(at-r.x0)<.01?1:-1):(Math.abs(at-r.z0)<.01?1:-1);
-    // Skin sits to the appropriate side of a shared partition.
-    along(roomId+':wall',axis,at,o,h/2,len,h,.16,interior*.051);
-    along('black',axis,at,o,.17,len,.28,.21,interior*.117);
-    along('ivory',axis,at,o,.335,len,.06,.19,interior*.121);
-    along(roomId==='atrium'?'limestone':'walnut',axis,at,o,.65,len,.61,.09,interior*.133);
-    along('gold',axis,at,o,.967,len,.041,.083,interior*.165);
-    along(roomId==='atrium'?'ivory':'woodTrim',axis,at,o,h-.39,len,.29,.21,interior*.16);
-    along('line',axis,at,o,h-.57,len,.046,.225,interior*.155);
-    for(let k=1;k<Math.floor(len/3.85)+1;k++){
-      const p=from+len*k/(Math.floor(len/3.85)+1);
-      along(roomId==='atrium'?'limestone':'woodTrim',axis,at,p,h*.75,.15,h*.31,.09,interior*.145);
-      along('gold',axis,at,p,h*.595,.23,.09,.10,interior*.155);
-    }
-    if(len>1.48&&roomId!=='atrium'){
-      const count=Math.max(1,Math.round(len/3.6));const pitch=len/count;
-      const bot=1.063,top=Math.max(2.86,h-.77),py=(top+bot)*.5;
-      for(let i=0;i<count;i++){
-        const px=from+pitch*(i+.5),span=pitch-.28;
-        // Thin walnut or brass profiles retain the gallery's dark wall field.
-        const trim=roomId==='secret'||roomId==='cinema'?'woodTrim':'line';
-        for(const q of [-1,1])along(trim,axis,at,px+q*span*.50,py,.035,top-bot,.029,interior*.159);
-        for(const y of [bot,top])along(trim,axis,at,px,y,span,.036,.029,interior*.159);
-        for(const q of [-1,1])along(roomId+':accent',axis,at,px+q*(span*.50-.067),py,.020,top-bot-.072,.036,interior*.161);
-        for(const y of [bot+.063,top-.063])along(roomId+':accent',axis,at,px,y,span-.112,.020,.035,interior*.16);
-      }
-    }
-    if(len>2.75){
-      const sconceY=roomId==='atrium'?3.48:2.65;
-      for(const p of len>8?[from+len*.22,from+len*.78]:[o]){
-        along('darkBronze',axis,at,p,sconceY,.28,.62,.12,interior*.23);
-        const [x,y,z]=pointOn(axis,at+interior*.39,p,sconceY);
-        add('cylinder','gold',x,y-.12,z,.27,.14,.27);
-        add('cylinder','honey',x,y+.04,z,.139,.43,.139);
-        if(len>3){
-          const [lx,ly,lz]=pointOn(axis,at+interior*.202,p,sconceY-.36);
-          add('wallPlane','sconcePool',lx,ly,lz,Math.min(3.20,len*.43),2.78,1,
-            axis==='x'?interior*Math.PI/2:interior===1?0:Math.PI);
-        }
-        add('cylinder','darkBronze',x,y+.265,z,.19,.052,.19);
-      }
-    }
-  }
-  for(const d of doors){
-    const {axis,at,from,to}=d,o=(from+to)*.5, width=to-from;
-    const r=roomById[d.a]??roomById[d.b];
-    if(!r)continue;
-    zone=r.id;
-    const spring=d.a==='arrival'||d.b==='arrival'?3.5:2.52;
-    const height=Math.min(r.height,Math.max(spring+width/2+.18,3.75));
-    if(r.height>height)along('limestone',axis,at,o,(r.height+height)/2,width+.06,r.height-height,.46);
-    for(const [p,s] of [[from-.205,-1],[to+.205,1]]){
-      const [x,,z]=pointOn(axis,at,p);
-      const w=axis==='x'?.63:.37,dc=axis==='x'?.37:.63;
-      box('ivory',x,spring/2,z,w,spring,dc);
-      box('darkBronze',x,.116,z,w+.12,.21,dc+.12);
-      box('ivory',x,spring-.05,z,w+.15,.17,dc+.15);
-      const [x2,y2,z2]=pointOn(axis,at,o+s*width*.42,0.018);
-      box('gold',x2,y2,z2,axis==='x'?.61:.12,.015,axis==='x'?.12:.61);
-    }
-  }
-
-  // Broad landscaped forecourt, fixed axis reflecting pools and lanterns.
-  zone="arrival";
-  const e=exterior;
-  const cx=(e.x0+e.x1)*.5, cz=(e.z0+e.z1)*.5;
-  box('slate',cx,-.24,cz,48,.4,56);
-  box('exterior',cx,-.028,cz,10.10,.07,e.z1-e.z0);
-  const start=e.z0+.45;
-  for(let z=start;z<e.z1;z+=.87){
-    box('black',cx,.014,z,9.91,.013,.037);
-    for(const s of [-1,1])box('line',cx+s*4.82,.025,z+.43,.039,.02,.85);
-  }
-  for(const s of [-1,1]){
-    const xp=cx+s*6.2;
-    box('black',xp,.015,cz+1,2.98,.13,13.80);
-    box('pool',xp,.087,cz+1,2.70,.033,13.51);
-    for(let n=0;n<6;n++){
-      const z=e.z0+1.6+n*3.03;
-      box('black',cx+s*4.40,.12,z,.48,.24,.48);
-      add('cylinder','darkBronze',cx+s*4.40,.59,z,.12,.83,.12);
-      box('darkBronze',cx+s*4.40,1.02,z,.25,.12,.25,Math.PI/4);
-      add('cylinder','honey',cx+s*4.40,1.11,z,.105,.13,.105);
-      box('darkBronze',cx+s*4.40,1.20,z,.21,.07,.21,Math.PI/4);
-    }
-    for(let n=0;n<6;n++){
-      const x=cx+s*(9.18+n%2*.43), z=e.z0+2.5+n*2.78;
-      box('ivory',x,.25,z,1.28,.50,1.28);
-      box('limestone',x,.51,z,1.43,.09,1.43);
-      add('cylinder','bark',x,.70,z,.13,.41,.13);
-      add('icosahedron',n%2===0?'moss':'young',x,1.78,z,1.29,2.18,1.16);
-      add('icosahedron','moss',x+s*.22,1.54,z-.12,.94,1.7,1.05);
-    }
-  }
-
-  const entranceZ=e.z0;
-  for(const x of [-7.75,-5.42,-3.44,3.44,5.42,7.75]){
-    pillar(x,entranceZ+.56,6.3,x===-3.44||x===3.44?.64:.88,'exterior');
-    box('black',x,.06,entranceZ+.53,1.26,.14,1.23);
-  }
-  box('exterior',0,6.52,entranceZ+.55,19.6,.77,1.11);
-  box('ivory',0,6.20,entranceZ+.65,20.03,.17,1.50);
-  box('ivory',0,7.02,entranceZ+.42,20.38,.24,1.45);
-  box('line',0,6.97,entranceZ+1.18,19.76,.055,.065);
-  for(const x of [-6.7,6.7]){
-    box('exterior',x,3.14,entranceZ-.08,6.56,6.24,.38);
-    box('darkBronze',x,3.24,entranceZ+.131,2.52,3.2,.05);
-    box('black',x,3.24,entranceZ+.166,2.22,2.95,.05);
+    k.box('black',0,.105,.068,w,.21,.13);
+    k.box('brass',0,.223,.067,w,.032,.118);
+    crown(k,w,h-.54,0,'stone',1.65);
+    k.box('stone',0,h-.65,.062,w,.18,.12,.85);
+    k.box('brass',0,h-.78,.051,w,.055,.094);
+  });
+}
+function portal(k,r,door,h){
+  const {axis,at,from,to}=door;
+  const side=(axis==='x'?r.x0:r.z0)===at?1:-1;
+  const front=door.a==='arrival',radius=(to-from)/2,spring=front?4.22:2.7,rise=front?1.96:2.18;
+  k.at(...wallPose({axis,at,side,along:(from+to)/2}),()=>{
+    const points=[[radius,spring],[radius,h],[-radius,h],...curve(radius,rise).reverse().map(([x,y])=>[x,y+spring])];
+    k.shape('stone',points,0,0,0,.068,.85);
+    k.arch('stone',0,spring,.05,radius,rise,.29,.225);
+    k.arch('brass',0,spring,.275,radius+.05,rise+.05,.025,.02);
+    k.arch('marble',0,spring,.21,radius+.24,rise+.24,.105,.1);
     for(const s of [-1,1]){
-      box('ivoryLight',x+s*.63,3.24,entranceZ+.2,.62,2.64,.025);
-      box('darkBronze',x+s*.63,3.24,entranceZ+.225,.046,2.65,.033);
+      k.box('stone',s*(radius+.155),spring/2,.146,.31,spring,.29,1,.016);
+      k.box('marble',s*(radius+.16),spring,.18,.49,.16,.36,.98,.02);
+      k.box('brass',s*(radius+.065),spring/2,.299,.025,spring,.024);
+      k.box('marble',s*(radius+.15),.21,.16,.39,.42,.33);
     }
-    box('darkBronze',x,3.22,entranceZ+.25,2.12,.049,.02);
-  }
-  // Pediment and east/west silhouettes make the actual galleries visible
-  // as part of the same continuous building.
-  for(const s of [-1,1]){
-    for(let k=0;k<14;k++){
-      const x=s*(10.7+k*2.47), height=5.75+(k%4===0?.42:0);
-      box('slate',x,height*.49,e.z0-.9,2.47,height,2.23);
-      box('exterior',x,height,e.z0-.55,2.55,.23,2.5);
-      box('bronze',x,3.02,e.z0+.245,1.39,2.65,.05);
-      box('black',x,3.02,e.z0+.285,1.24,2.51,.035);
-      box(k%3===0?'ivoryLight':'ink',x,3.03,e.z0+.31,1.06,2.31,.023);
-      box('darkBronze',x,3.03,e.z0+.13,.058,2.32,.04);
-    }
-  }
-  return Array.from(batches.values());
+    if(!front){crown(k,to-from,h-.54,.06,"stone",1.65);k.box("stone",0,h-.65,.12,to-from,.18,.12,.85);k.box("brass",0,h-.78,.111,to-from,.055,.094);}
+    if(!front)k.shape('marble',[[-.13,0],[.13,0],[.19,.47],[-.19,.47]],0,spring+rise-.035,.23,.128,1.1,.015);
+  });
 }
 
-export function archShape(radius,spring,thickness) {
-  const s=new T.Shape();
-  const R=radius+thickness;
-  s.moveTo(radius,spring);
-  s.absarc(0,spring,radius,0,Math.PI,false);
-  s.lineTo(-R,spring);
-  s.absarc(0,spring,R,Math.PI,0,true);
-  s.lineTo(radius,spring);
-  return s;
+export function buildZone(m,quality,id){
+  const k=new Kit(m,quality),r=BY_ID[id];
+  if(id==='arrival')portico(k);
+  else{
+    const h=id==='atrium'?6.46:r.height;
+    floor(k,r);
+    WALLS.filter(s=>s.roomId===id).forEach(s=>wall(k,r,s,h));
+    DOORS.filter(d=>d.a===id||d.b===id).forEach(d=>portal(k,r,d,h));
+    if(id==='atrium')atrium(k,r);
+    else{
+      const {x,z}=centerOf(r);
+      k.panel(['cinema','secret'].includes(id)?'walnut':'plaster',x,h,z,r.x1-r.x0,r.z1-r.z0,.92,half);
+      galleries[id](k,r);
+    }
+    for(const item of EXHIBITS.filter(e=>e.roomId===id))k.at(...wallPose(item),()=>mount(k,item));
+  }
+  return k.finish();
+}
+export function bronzeDoor(m,quality,side){
+  const k=new Kit(m,quality);
+  leaf(k,side);
+  const model=k.finish();
+  model.traverse(o=>{o.castShadow=false;});
+  return model;
 }

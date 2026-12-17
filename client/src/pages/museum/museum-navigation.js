@@ -1,10 +1,10 @@
 import {DOORS,EXTERIOR,OBSTACLES,ROOMS,WALLS} from "./museum-layout.js";
 
 export const EYE_HEIGHT=1.66;
-export const ENTRANCE_MS=2950;
+export const ENTRANCE_MS=5250;
 export const PLAYER_RADIUS=.33;
-export const SPAWN={x:0,z:26};
-export const ENTRY={x:0,z:8};
+export const SPAWN={x:0,z:31};
+export const ENTRY={x:0,z:9.55};
 const space=[EXTERIOR,...ROOMS];
 const point=(x,z)=>({x,z});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

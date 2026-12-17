@@ -17,6 +17,7 @@ export const ALL_ROOMS=[EXTERIOR,...ROOMS];
 export const BY_ID=Object.fromEntries(ALL_ROOMS.map(r=>[r.id,r]));
 const obstacle=(roomId,x,z,w,d,guide=false)=>({roomId,x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,guide});
 export const OBSTACLES=[
+  ...[-1,1].flatMap(s=>[obstacle("arrival",s*6.85,13.94,7.56,4),obstacle("arrival",s*5.05,24,4.1,14.4),obstacle("arrival",s*3.4,13.78,.28,3.58),...[16.3,22,27].map(z=>obstacle("arrival",s*7.8,z,1.4,1.4))]),
   obstacle("atrium",0,1.8,4,4,true),
   ...[-7.7,7.7].flatMap(x=>[-4.5,-.4,4.1,8.4].map(z=>obstacle("atrium",x,z,1,.97))),
   obstacle("her",20.6,-5.8,3.13,.54),obstacle("her",20.6,6.6,3.13,.54),
@@ -25,7 +26,7 @@ export const OBSTACLES=[
   obstacle("places",-12.4,-15.24,.54,2.88),
   ...[-32.9,-31.5,-30.1,-28.7].map((x,i)=>obstacle("little",x,-21.85,i%2?.97:.7,i%2?.97:.7)),
   obstacle("cinema",17,-38.4,9,2.5),
-  ...[12.66,21.34].flatMap(x=>[-34.8,-31.55].map(z=>obstacle("cinema",x,z,.54,2.65))),
+  ...[12.66,21.34].flatMap(x=>[-34.8,-31.55].map(z=>obstacle("cinema",x,z,2.54,1.04,true))),
   obstacle("secret",-11.25,-35.8,.54,3.01),obstacle("secret",-22.72,-36.34,.97,.97),
   obstacle("forever",-5.14,-38.3,.54,3.1),obstacle("forever",5.14,-38.3,.54,3.1),
 ];

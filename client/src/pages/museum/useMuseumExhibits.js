@@ -1,39 +1,28 @@
-import {useCallback,useEffect,useState} from "react";
-import {EXHIBITS} from "./museum-layout";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {framedTexture,listExhibits} from "./museum-media";
+import {coverCache,coverPlan} from "./museum-cache";
 
-const EMPTY_TEXTURES=Object.freeze({});
-export default function useMuseumExhibits(roomId,settled){
-  const [records,setRecords]=useState(null),[cache,setCache]=useState(null);
+export default function useMuseumExhibits(roomId,settled,destination,graphics){
+  const [records,setRecords]=useState(null),[textures,setTextures]=useState({});
+  const [attempt,setAttempt]=useState(0),[failed,setFailed]=useState(false);
+  const cache=useRef(null);
   useEffect(()=>{
     if(!settled)return;
     const ctrl=new AbortController();
-    listExhibits(ctrl.signal).then(v=>{if(!ctrl.signal.aborted)setRecords(v);}).catch(()=>{});
+    listExhibits(ctrl.signal).then(v=>{
+      if(!ctrl.signal.aborted){setRecords(v);setFailed(false);}
+    }).catch(()=>{if(!ctrl.signal.aborted)setFailed(true);});
     return ()=>ctrl.abort();
-  },[settled]);
+  },[settled,attempt]);
   const save=useCallback((id,value)=>setRecords(prior=>({...prior,[id]:value})),[]);
   useEffect(()=>{
-    if(!records||!settled)return;
-    const want=EXHIBITS.filter(e=>e.roomId===roomId&&records[e.id]);
-    if(!want.length)return;
-    const ctrl=new AbortController();
-    const textures={};
-    // Permit only one full original in flight; retain only this gallery's
-    // 640px GPU derivatives and dispose them when the visitor leaves it.
-    async function load(){
-      for(const exhibit of want){
-        if(ctrl.signal.aborted)return;
-        try{
-          const entry=await framedTexture(exhibit.id,ctrl.signal);
-          if(ctrl.signal.aborted){entry.texture.dispose();return;}
-          textures[exhibit.id]=entry;
-          setCache({roomId,records,visible:{...textures}});
-        }catch{/* A private original can still be opened in the exhibit reader. */}
-      }
-    }
-    void load();
-    return ()=>{ctrl.abort();for(const {texture} of Object.values(textures))texture.dispose();};
-  },[records,roomId,settled]);
-  const textures=cache?.roomId===roomId&&cache.records===records?cache.visible:EMPTY_TEXTURES;
-  return {records,textures,save};
+    if(!graphics||!settled)return;
+    const store=coverCache(framedTexture,setTextures,matchMedia("(pointer:coarse)").matches?10:12);
+    cache.current=store;
+    return ()=>{store.dispose();cache.current=null;};
+  },[graphics,settled]);
+  useEffect(()=>{
+    if(records&&graphics)cache.current?.update(coverPlan(roomId,records,destination));
+  },[roomId,destination,records,graphics]);
+  return {records,textures,save,failed,retry:()=>setAttempt(i=>i+1)};
 }

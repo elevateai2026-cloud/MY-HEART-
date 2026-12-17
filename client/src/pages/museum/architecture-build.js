@@ -26,7 +26,7 @@ export function planArchitecture(rooms,walls,doors,exterior) {
     add('cylinder','ivory',x,.35,z,diameter*1.16,.15,diameter*1.16);
     add('column',mat,x,height*.50,z,diameter,height*.84,diameter);
     add('cylinder','ivory',x,height*.93,z,diameter*1.14,.15,diameter*1.14);
-    add('cylinder','gold',x,height*.949,z,diameter*1.12,.08,diameter*1.12);
+    add('cylinder','ivory',x,height*.949,z,diameter*1.12,.08,diameter*1.12);
     box('ivory',x,height*.975,z,width,.24,width);
   };
 
@@ -76,6 +76,25 @@ export function planArchitecture(rooms,walls,doors,exterior) {
 
     box(id+':accent',cy,r.height,cz,wx,.26,wz);
     const nx=Math.max(2,Math.floor(wx/4)), nz=Math.max(2,Math.floor(wz/4));
+    // The portrait gallery has a pale plaster compartment ceiling rather
+    // than the dark coffer grid used in the smaller cabinets.
+    if(id==='her'){
+      for(let n=1;n<5;n++){
+        const z=r.z0+wz*n/5;
+        box('walnut',cy,r.height-.31,z,wx-.25,.23,.28);
+        for(const side of [-1,1])box('woodTrim',cy,r.height-.45,z+side*.112,wx-.28,.037,.040);
+      }
+      for(const side of [-1,1]){
+        box('ivory',cy+side*2.9,r.height-.226,cz,.035,.035,wz-.52);
+        box('line',cy+side*3.21,r.height-.241,cz,.033,.030,wz-.53);
+      }
+      for(const z of [cz-3.1,cz+3.1]){
+        add('cylinder','ivory',cy,r.height-.22,z,1.49,.12,1.49);
+        add('cylinder','darkBronze',cy,r.height-.34,z,.43,.16,.43);
+        add('cylinder','ivoryLight',cy,r.height-.447,z,.28,.066,.28);
+      }
+      return;
+    }
     for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
       const xx=r.x0+wx*(a+.5)/nx,zz=r.z0+wz*(b+.5)/nz;
       const sw=wx/nx-.20,sd=wz/nz-.20;
@@ -166,7 +185,7 @@ export function planArchitecture(rooms,walls,doors,exterior) {
   box('exterior',cx,-.028,cz,10.10,.07,e.z1-e.z0);
   const start=e.z0+.45;
   for(let z=start;z<e.z1;z+=.87){
-    box('black',cx,.014,z,9.91,.013,.037);
+    box('line',cx,.010,z,9.91,.010,.019);
     for(const s of [-1,1])box('line',cx+s*4.82,.025,z+.43,.039,.02,.85);
   }
   for(const s of [-1,1]){
@@ -175,7 +194,7 @@ export function planArchitecture(rooms,walls,doors,exterior) {
     box('pool',xp,.087,cz+1,2.70,.033,13.51);
     for(let n=0;n<6;n++){
       const z=e.z0+1.6+n*3.03;
-      box('black',cx+s*4.40,.12,z,.48,.24,.48);
+      box('exterior',cx+s*4.40,.055,z,.35,.11,.35);
       add('cylinder','darkBronze',cx+s*4.40,.59,z,.12,.83,.12);
       box('darkBronze',cx+s*4.40,1.02,z,.25,.12,.25,Math.PI/4);
       add('cylinder','honey',cx+s*4.40,1.11,z,.105,.13,.105);
@@ -186,12 +205,23 @@ export function planArchitecture(rooms,walls,doors,exterior) {
       box('ivory',x,.25,z,1.28,.50,1.28);
       box('limestone',x,.51,z,1.43,.09,1.43);
       add('cylinder','bark',x,.70,z,.13,.41,.13);
-      add('icosahedron',n%2===0?'moss':'young',x,1.78,z,1.29,2.18,1.16);
-      add('icosahedron','moss',x+s*.22,1.54,z-.12,.94,1.7,1.05);
+      add('icosahedron','moss',x,1.58,z,1.18,1.78,1.05);
+      for(let k=0;k<12;k++){
+        const a=k*2.39996+n*.73,shell=.21+.25*((k*11)%13)/13;
+        const crown=1.03+k*.109;
+        const scale=.45+(k*23%17)*.014;
+        add('icosahedron',k%4===0?'young':'moss',x+Math.cos(a)*shell,crown,z+Math.sin(a)*shell,scale,.69,scale*.91,a);
+      }
     }
   }
 
   const entranceZ=e.z0;
+  // Low dressed-stone treads follow the existing level walkable approach.
+  for(const [n,w,depth,h] of [[0,19.8,2.15,.036],[1,19.2,1.54,.064],[2,18.9,1.03,.087]]){
+    box('limestone',0,h/2,entranceZ+depth/2,w,h,depth);
+    box('ivory',0,h+.003,entranceZ+depth,w,.011,.075);
+    for(let k=-4;k<=4;k++)box('line',k*1.82+(n%2)*.42,h+.007,entranceZ+depth*.76,.012,.008,depth*.47);
+  }
   for(const x of [-7.75,-5.42,-3.44,3.44,5.42,7.75]){
     pillar(x,entranceZ+.56,6.3,x===-3.44||x===3.44?.64:.88,'exterior');
     box('black',x,.06,entranceZ+.53,1.26,.14,1.23);
@@ -200,8 +230,27 @@ export function planArchitecture(rooms,walls,doors,exterior) {
   box('ivory',0,6.20,entranceZ+.65,20.03,.17,1.50);
   box('ivory',0,7.02,entranceZ+.42,20.38,.24,1.45);
   box('line',0,6.97,entranceZ+1.18,19.76,.055,.065);
+  for(let i=-15;i<=15;i++){
+    box('exterior',i*.61,6.92,entranceZ+1.168,.191,.11,.182);
+    box('ivory',i*.61,6.98,entranceZ+1.213,.214,.029,.092);
+  }
   for(const x of [-6.7,6.7]){
-    box('exterior',x,3.14,entranceZ-.08,6.56,6.24,.38);
+    box('exterior',x,3.14,entranceZ-.08,6.56,6.24,.39);
+    // Recessed ashlar joints: alternate bond; never draw courses across the glazing.
+    for(let row=0;row<9;row++){
+      const y=.34+row*.69;
+      const spans=y>1.45&&y<4.92?[[-3.26,-1.28],[1.28,3.26]]:[[-3.26,3.26]];
+      for(const [from,to] of spans){
+        const n=Math.ceil((to-from)/1.30),shift=row%2?.45:0;
+        const cuts=[from,...Array.from({length:n},(_,i)=>from+(i+shift)*(to-from)/n).filter(v=>v>from+.27&&v<to-.26),to];
+        for(let i=0;i<cuts.length-1;i++){
+          const w=cuts[i+1]-cuts[i];
+          box((row+i)%7===0?'limestone':'exterior',x+(cuts[i]+cuts[i+1])/2,y,entranceZ+.128+((i+row)%3)*.006,w-.028,.660,.071);
+        }
+      }
+    }
+    box('ivory',x,1.58,entranceZ+.24,2.83,.125,.19);
+    box('limestone',x,4.86,entranceZ+.23,2.83,.112,.17);
     box('darkBronze',x,3.24,entranceZ+.131,2.52,3.2,.05);
     box('black',x,3.24,entranceZ+.166,2.22,2.95,.05);
     for(const s of [-1,1]){

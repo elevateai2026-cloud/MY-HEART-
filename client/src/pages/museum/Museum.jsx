@@ -180,7 +180,7 @@ export default function Museum(){
   return <main ref={root} className="museum" data-museum-preview data-entered={entered} data-settled={settled}>
     <div className="museum-world" aria-label="Real-time 3D museum">
       {!unavailable&&<SceneBoundary onUnavailable={onUnavailable}>
-        <Canvas frameloop="demand" camera={{position:[0,1.9,26],fov:56,near:.09,far:155}} dpr={quality==="high"?[1,1.45]:.9}
+        <Canvas frameloop="demand" shadows={quality==="high"} camera={{position:[0,1.9,26],fov:56,near:.09,far:155}} dpr={quality==="high"?[1,1.45]:.9}
           gl={{antialias:quality==="high",alpha:false,powerPreference:"high-performance"}}
           onCreated={({gl})=>{gl.toneMapping=ACESFilmicToneMapping;gl.toneMappingExposure=1.12;gl.outputColorSpace=SRGBColorSpace;setLoaded(true);}}
           fallback={<span>This device cannot show the 3D view.</span>}>

@@ -4,11 +4,12 @@ import * as T from 'three';
 import {EXTERIOR,ROOMS,DOORS,WALLS,EXHIBITS} from './museum-layout';
 import {createMaterials,makeEnvironment,makeLabel,makeShadow,roomMaterials} from './architecture-materials';
 import {archShape,planArchitecture,pointOn} from './architecture-build';
+import {flutedShaft,pictureMoulding} from './architecture-profiles';
 
 const boxGeo=new T.BoxGeometry();
 const geos={
   box:boxGeo,wallPlane:new T.PlaneGeometry(1,1),cylinder:new T.CylinderGeometry(.5,.5,1,20),
-  column:new T.LatheGeometry([[.47,-.5],[.50,-.47],[.48,-.44],[.44,-.41],[.42,-.36],[.43,-.29],[.42,.22],[.40,.34],[.36,.43],[.44,.46],[.45,.5]].map(p=>new T.Vector2(...p)),24),
+  column:flutedShaft(),columnBalanced:flutedShaft(72),
   icosahedron:new T.IcosahedronGeometry(.73,1),
   sphere:new T.SphereGeometry(.5,24,16)
 };
@@ -31,7 +32,7 @@ function visibilityOf(roomId,hops=2){
   return set;
 }
 
-function Batch({kind,poses,material,stream}) {
+function Batch({kind,poses,material,stream,quality}) {
   const ref=useRef(null),seen=useRef(-1);
   const matrices=useMemo(()=>{
     const transform=new T.Object3D();
@@ -51,7 +52,7 @@ function Batch({kind,poses,material,stream}) {
     el.visible=count>0;
     if(count){el.instanceMatrix.needsUpdate=true;el.computeBoundingSphere();}
   });
-  return <instancedMesh ref={ref} args={[geos[kind],material,poses.length]}/>;
+  return <instancedMesh ref={ref} args={[geos[kind==="column"&&quality==="balanced"?"columnBalanced":kind],material,poses.length]} castShadow={kind==="column"} receiveShadow={kind!=="wallPlane"}/>;
 }
 
 function ExhibitZone({ids,stream,children,structure=false}){
@@ -67,41 +68,52 @@ function Block({at,size,mat,rotation=[0,0,0]}) {
   return <mesh geometry={boxGeo} position={at} scale={size} material={mat} rotation={rotation}/>;
 }
 
-function World({exterior, atrium, allRooms, lights}) {
+function World({exterior, lights, quality}) {
   const get=useThree(s=>s.get);
   const env=useMemo(()=>makeEnvironment(),[]);
-  const refs=useRef([]);
+  const key=useRef(null),wash=useRef(null),fill=useRef(null),active=useRef("");
+  const target=useMemo(()=>new T.Object3D(),[]);
+  const washTarget=useMemo(()=>new T.Object3D(),[]);
   useEffect(()=>{
     const scene=get().scene;
-    const prev=scene.environment, prevFog=scene.fog, prevBackground=scene.background;
-    scene.environment=env;
-    scene.environmentIntensity=.95;
-    scene.background=new T.Color('#111b32');
-    scene.fog=new T.FogExp2('#0b111e',.0105);
-    return ()=>{scene.environment=prev;scene.fog=prevFog;scene.background=prevBackground;};
+    const prev=scene.environment,prevFog=scene.fog,prevBackground=scene.background,prevIntensity=scene.environmentIntensity;
+    scene.environment=env;scene.environmentIntensity=.63;
+    scene.background=new T.Color("#152236");
+    scene.fog=new T.FogExp2("#151c27",.008);
+    return ()=>{scene.environment=prev;scene.environmentIntensity=prevIntensity;scene.fog=prevFog;scene.background=prevBackground;};
   },[get,env]);
+  useEffect(()=>()=>env.dispose(),[env]);
   useFrame(({camera})=>{
-    const room=allRooms.find(r=>camera.position.x>=r.x0&&camera.position.x<=r.x1&&camera.position.z>=r.z0&&camera.position.z<=r.z1)??atrium;
-    const inside=camera.position.z<exterior.z0+.16;
-    if(refs.current[0]) {
-      const x=(room.x0+room.x1)*.5,z=(room.z0+room.z1)*.5;
-      refs.current[0].position.lerp(new T.Vector3(x,room.height*.77,z),.13);
-      refs.current[0].intensity=T.MathUtils.lerp(refs.current[0].intensity,inside?(room.id==='atrium'?64:45):0,.1);
-    }
-    if(refs.current[1]) {
-      const x=(room.x0+room.x1)*.5,z=(room.z0+room.z1)*.5;
-      refs.current[1].position.lerp(new T.Vector3(x-3,room.height*.45,z+2),.12);
-      refs.current[1].intensity=T.MathUtils.lerp(refs.current[1].intensity,inside?23:0,.08);
-    }
+    const room=findRoom(camera.position),id=room.id;
+    if(active.current===id||!key.current||!wash.current||!fill.current)return;
+    active.current=id;
+    const [x,z]=[(room.x0+room.x1)*.5,(room.z0+room.z1)*.5];
+    const pool=id==="atrium", outside=id==="arrival";
+    // These are anchored to architectural fixtures, never to the moving viewer.
+    key.current.position.set(outside?-6.4:x-(pool?4.7:2.6),outside?8:room.height-.52,outside?20:z+(pool?-2.5:1.7));
+    target.position.set(outside?0:x,pool?1.8:outside?2.8:1.1,outside?exterior.z0+.45:pool?1.8:z-.1);
+    key.current.intensity=outside?330:pool?420:194;
+    key.current.color.set(outside?"#d6e0f0":pool?"#fff0d7":"#ffe4c6");
+    wash.current.position.set(outside?5.7:x+2.55,outside?5.7:room.height-.50,outside?16:z+2.3);
+    washTarget.position.set(outside?1:x-1.05,outside?2.1:1.8,outside?exterior.z0:z-2.25);
+    wash.current.intensity=outside?125:pool?151:105;
+    fill.current.position.set(x,room.height*.81,z);
+    fill.current.intensity=outside?0:pool?63:45;
+    if(key.current.castShadow)key.current.shadow.needsUpdate=true;
   });
   return <>
-    <ambientLight intensity={.33} color="#fff0df"/>
-    <hemisphereLight intensity={.59} color="#e0d9d5" groundColor="#4a3330"/>
-    <directionalLight intensity={.71} position={[-21,26,13]} color="#c2d8fc"/>
-    <directionalLight intensity={.48} position={[8,12,-20]} color="#ffd3a3"/>
-    <pointLight ref={el=>{refs.current[0]=el;}} color="#ffd59e" intensity={0} distance={17} decay={2}/>
-    <pointLight ref={el=>{refs.current[1]=el;}} color="#ffcfa1" intensity={0} distance={12} decay={2}/>
-    {lights.map(([x,y,z,intensity,color])=><pointLight key={`${x}:${y}:${z}`} position={[x,y,z]} intensity={intensity} distance={16} decay={2} color={color}/>)}
+    <primitive object={target}/>
+    <primitive object={washTarget}/>
+    <ambientLight intensity={.17} color="#f5ebdc"/>
+    <hemisphereLight intensity={.53} color="#c1d5ee" groundColor="#66534b"/>
+    <directionalLight intensity={.42} position={[-21,26,13]} color="#d6e2f1"/>
+    <spotLight ref={key} target={target} color="#fff0d8" intensity={0} distance={30}
+      angle={.62} penumbra={.79} decay={2} castShadow={quality==="high"}
+      shadow-mapSize-width={1024} shadow-mapSize-height={1024}
+      shadow-camera-near={.5} shadow-camera-far={23} shadow-bias={-.00018} shadow-normalBias={.026}/>
+    <spotLight ref={wash} target={washTarget} color="#ffdbaf" intensity={0} distance={24} angle={.68} penumbra={.9} decay={2}/>
+    <pointLight ref={fill} color="#ffdfb7" intensity={0} distance={19} decay={2}/>
+    {lights.map(([x,y,z,intensity,color])=><pointLight key={`${x}:${y}:${z}`} position={[x,y,z]} intensity={intensity} distance={15} decay={2} color={color}/>)}
   </>;
 }
 
@@ -122,7 +134,7 @@ function Portal({door,mat}) {
   const rot=axis==='x'?half:0;
   const adj=ROOMS.find(r=>r.id===door.b)??ROOMS.find(r=>r.id===door.a);
   const shapes=useMemo(()=>{
-    const geom=new T.ExtrudeGeometry(archShape(radius,spring,.43),{depth:.68,bevelEnabled:false,curveSegments:24});geom.translate(0,0,-.34);
+    const geom=new T.ExtrudeGeometry(archShape(radius,spring,.43),{depth:.65,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:2,curveSegments:36});geom.translate(0,0,-.34);
     const trim=new T.ExtrudeGeometry(archShape(radius+.09,spring,.078),{depth:.045,bevelEnabled:false,curveSegments:20});
     const wedge=new T.ExtrudeGeometry(archShape(radius+.21,spring,.028),{depth:.041,bevelEnabled:false,curveSegments:20});
     const spandrel=new T.Shape();
@@ -164,11 +176,20 @@ function Gates({door,entered,mat}) {
       return <group key={side} position={[side*radius,0,.13]} ref={side<0?first:second}>
         <Block mat={mat.darkBronze} at={[c,1.68,0]} size={[radius-.03,3.33,.21]}/>
         <Block mat={mat.walnut} at={[c,1.68,.115]} size={[radius-.21,3.14,.06]}/>
-        {[.65,1.68,2.70].map((y,i)=><group key={y}>
-          <Block mat={mat.bronze} at={[c,y,.16]} size={[radius-.30,.85,.075]}/>
-          <Block mat={mat.darkBronze} at={[c,y,.207]} size={[radius-.44,.73,.042]}/>
-          {i>0&&<Block mat={mat.bronze} at={[c,y,.243]} size={[radius*.33,radius*.33,.03]} rotation={[0,0,Math.PI/4]}/>}
-          {i>0&&<Block mat={mat.gold} at={[c,y,.25]} size={[radius*.20,radius*.20,.045]} rotation={[0,0,Math.PI/4]}/>}
+        {[.63,1.67,2.69].map((y,i)=><group key={y}>
+          <Block mat={mat.darkBronze} at={[c,y,.152]} size={[radius-.30,.88,.067]}/>
+          <Block mat={mat.bronze} at={[c,y,.189]} size={[radius-.37,.80,.035]}/>
+          <Block mat={mat.darkBronze} at={[c,y,.218]} size={[radius-.44,.71,.031]}/>
+          {[1,-1].map(sign=><group key={sign}>
+            <Block mat={mat.bronze} at={[c+sign*(radius-.48)*.5,y,.235]} size={[.026,.707,.027]}/>
+            <Block mat={mat.bronze} at={[c,y+sign*.346,.235]} size={[radius-.48,.022,.027]}/>
+          </group>)}
+          {i===2&&<group position={[c,y,.254]}>
+            <mesh material={mat.bronze}><torusGeometry args={[.204,.013,8,32]}/></mesh>
+            <mesh material={mat.darkBronze}><circleGeometry args={[.191,32]}/></mesh>
+            <mesh position={[0,0,.017]} material={mat.bronze}><torusGeometry args={[.085,.011,7,25]}/></mesh>
+            {[0,Math.PI/2,Math.PI,3*Math.PI/2].map(a=><Block key={a} mat={mat.bronze} at={[Math.cos(a)*.105,Math.sin(a)*.105,.022]} size={[.10,.042,.019]} rotation={[0,0,a]}/>)}
+          </group>}
         </group>)}
         <mesh position={[-side*(radius-.25),1.52,.29]} rotation={[half,0,0]} material={mat.gold}>
           <torusGeometry args={[.12,.025,12,28]}/>
@@ -315,11 +336,12 @@ function Ribbon({which,mat}) {
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();
     return g;
   },[which]);
-  return <mesh geometry={geo} material={which===0?mat.bronze:mat.gold} position={[which*.31,which*.42,which*.19]} rotation={[.88+which*.36,-.41+which*.9,.16-which*.6]} scale={[1.69,2.15,1.58]}/>;
+  return <mesh castShadow receiveShadow geometry={geo} material={which===0?mat.bronze:mat.gold} position={[which*.31,which*.42,which*.19]} rotation={[.88+which*.36,-.41+which*.9,.16-which*.6]} scale={[1.69,2.15,1.58]}/>;
 }
 
 function AtriumCenter({mat}) {
   const shadow=useMemo(()=>makeShadow(),[]);
+  useEffect(()=>()=>shadow.dispose(),[shadow]);
   return <group position={[0,0,1.8]}>
     <mesh position={[0,.02,0]} rotation={[-half,0,0]}><planeGeometry args={[6.3,5.2]}/><meshBasicMaterial map={shadow} transparent depthWrite={false}/></mesh>
     <mesh position={[0,.029,0]} rotation={[-half,0,0]} material={mat.line}><ringGeometry args={[2.04,2.085,100]}/></mesh>
@@ -350,17 +372,21 @@ function Frame({item,seq,mat,onExhibit,photo}) {
   const visibleWidth=Math.min(width*.72,height*.72*aspect);
   const visibleHeight=visibleWidth/aspect;
   const pos=pointOn(axis,at+side*.198,along,y);
-  const plaque=useMemo(()=>[{s:`STUDY ${String(seq+1).padStart(2,'0')}  ·  RESERVED`,size:52,spacing:8}],[seq]);
+  const filled=Boolean(photo?.texture);
+  const plaque=useMemo(()=>filled?[{s:item.title.toUpperCase(),size:51,spacing:1.4}]
+    :[{s:`STUDY ${String(seq+1).padStart(2,'0')}  ·  RESERVED`,size:52,spacing:6}],[filled,item.title,seq]);
+  const moulding=useMemo(()=>pictureMoulding(width+.105,height+.105),[width,height]);
+  useEffect(()=>()=>moulding.dispose(),[moulding]);
   return <group position={pos} rotation={[0,angle,0]} userData={{museumExhibit:true}}
     onClick={(event)=>{event.stopPropagation();onExhibit?.(item);}}>
     <Block mat={mat.black} at={[0,0,0]} size={[width+.198,height+.204,.13]}/>
     <Block mat={mat.woodTrim} at={[0,0,.069]} size={[width+.138,height+.14,.046]}/>
-    <Block mat={mat.bronze} at={[0,0,.091]} size={[width+.086,height+.090,.028]}/>
+    <mesh geometry={moulding} position={[0,0,.086]} material={mat.bronze} receiveShadow/>
     <Block mat={mat.walnut} at={[0,0,.110]} size={[width+.032,height+.036,.024]}/>
     <Block mat={mat.passe} at={[0,0,.128]} size={[width-.018,height-.018,.021]}/>
     <Block mat={mat.dormant} at={[0,0,.146]} size={[width*.765,height*.77,.022]}/>
     <Block mat={mat.linen} at={[0,0,.163]} size={[width*.751,height*.75,.018]}/>
-    {photo?.texture&&<mesh position={[0,0,.180]}><planeGeometry args={[visibleWidth,visibleHeight]}/><meshBasicMaterial map={photo.texture} toneMapped={false}/></mesh>}
+    {photo?.texture&&<mesh position={[0,0,.180]}><planeGeometry args={[visibleWidth,visibleHeight]}/><meshStandardMaterial map={photo.texture} emissiveMap={photo.texture} emissive="#ffffff" emissiveIntensity={.30} roughness={.78} metalness={0}/></mesh>}
     <Block mat={mat.gold} at={[0,hush(height),.17]} size={[Math.min(width*.38,.7),.046,.13]}/>
     <Block mat={mat.ivoryLight} at={[0,hush(height)-.037,.19]} size={[Math.min(width*.32,.60),.018,.087]}/>
     <Block mat={mat.black} at={[0,-height*.5-.20,.11]} size={[Math.min(1.12,width*.79),.16,.025]}/>
@@ -370,17 +396,38 @@ function Frame({item,seq,mat,onExhibit,photo}) {
 const hush=h=>h*.5+.101;
 
 function WindowBay({at,mat,width=3.25,height=4.8}) {
-  const shape=useMemo(()=>{
-    const s=new T.Shape();const radius=width/2,spring=height-radius;
-    s.moveTo(-radius,0);s.lineTo(radius,0);s.lineTo(radius,spring);s.absarc(0,spring,radius,0,Math.PI,false);s.closePath();
-    return new T.ShapeGeometry(s,28);
+  const [pane,reveal]=useMemo(()=>{
+    const s=new T.Shape(),radius=width/2,spring=height-radius;
+    s.moveTo(-radius,0);s.lineTo(radius,0);s.lineTo(radius,spring);
+    s.absarc(0,spring,radius,0,Math.PI,false);s.closePath();
+    return [new T.ShapeGeometry(s,36),new T.ExtrudeGeometry(archShape(radius,spring,.09),
+      {depth:.12,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2,curveSegments:36})];
   },[width,height]);
+  const glazing=useMemo(()=>new T.ShaderMaterial({
+    uniforms:{height:{value:height},width:{value:width}},
+    vertexShader:`varying vec2 local;void main(){local=position.xy;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 local;uniform float height;uniform float width;
+      void main(){
+        vec2 p=vec2(local.x/width+.5,local.y/height);
+        vec3 sky=mix(vec3(.39,.40,.45),vec3(.12,.19,.29),smoothstep(.12,1.,p.y));
+        float reflection=exp(-35.*abs(p.x-.21-p.y*.23));
+        float horizon=.22+.025*sin(p.x*38.)+.018*sin(p.x*73.)+.027*sin(p.x*21.);
+        sky=mix(vec3(.105,.130,.155),sky,smoothstep(horizon,horizon+.058,p.y));
+        float edge=smoothstep(0.,.12,p.x)*smoothstep(0.,.12,1.-p.x);
+        gl_FragColor=vec4(sky*(.77+.23*edge)+reflection*vec3(.10,.09,.08),1.);
+      }`,
+  }),[height,width]);
+  useEffect(()=>()=>{pane.dispose();reveal.dispose();glazing.dispose();},[pane,reveal,glazing]);
   return <group position={at}>
-    <mesh geometry={shape} material={mat.blueLight}/>
-    <Block at={[0,height*.39,.065]} size={[.07,height*.78,.09]} mat={mat.bronze}/>
-    <Block at={[0,height*.5,.072]} size={[width,.048,.08]} mat={mat.bronze}/>
-    <Block at={[0,-.049,.11]} size={[width+.16,.12,.28]} mat={mat.ivory}/>
-    {[-1,1].map(s=><Block key={s} at={[s*width*.267,height*.31,.074]} size={[.042,height*.62,.075]} mat={mat.bronze}/>)}
+    <mesh geometry={pane} material={glazing}/>
+    <mesh geometry={reveal} position={[0,0,.035]} material={mat.limestone}/>
+    {[-1,1].map(side=><Block key={side} at={[side*(width*.5+.044),(height-width/2)*.5,.089]} size={[.095,height-width/2,.12]} mat={mat.limestone}/>)}
+    <Block at={[0,height*.470,.110]} size={[.067,height*.94,.083]} mat={mat.darkBronze}/>
+    {[.29,.58,.76].map(f=><Block key={f} at={[0,height*f,.107]} size={[width,.039,.071]} mat={mat.darkBronze}/>)}
+    {[.22,-.22].map(f=><Block key={f} at={[width*f,height*.416,.109]} size={[.036,height*.832,.068]} mat={mat.bronze}/>)}
+    <Block at={[0,-.049,.15]} size={[width+.23,.12,.34]} mat={mat.ivory}/>
+    <Block at={[0,-.132,.103]} size={[width+.15,.049,.20]} mat={mat.limestone}/>
   </group>;
 }
 
@@ -497,9 +544,9 @@ export default function Architecture({onExhibit,entered,exhibitTextures=emptyExh
     }
   },-3);
   return <>
-    <World exterior={EXTERIOR} atrium={atrium} allRooms={allRooms} lights={quality==="balanced"?balancedLights:exteriorLights}/>
+    <World exterior={EXTERIOR} quality={quality} lights={quality==="balanced"?balancedLights:exteriorLights}/>
     <Dusk exterior={EXTERIOR}/>
-    {batches.map(b=><Batch key={b.kind+':'+b.mat} {...b} stream={stream} material={matFor(b.mat,mats,roomMats)}/>)}
+    {batches.map(b=><Batch key={b.kind+':'+b.mat} {...b} stream={stream} quality={quality} material={matFor(b.mat,mats,roomMats)}/>)}
     {DOORS.map((door)=><ExhibitZone key={door.a+':'+door.b} ids={[door.a,door.b]} stream={stream} structure><Portal door={door} mat={mats}/></ExhibitZone>)}
     <ExhibitZone ids={["arrival"]} stream={stream} structure>
     <Gates mat={mats} entered={entered} door={entrance}/>

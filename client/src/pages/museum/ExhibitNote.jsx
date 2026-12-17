@@ -1,23 +1,29 @@
 import {useEffect,useRef,useState} from "react";
-import {GalleryVerticalEnd,ImagePlus,Maximize2,Minimize2} from "lucide-react";
+import {ChevronLeft,ChevronRight,GalleryVerticalEnd,ImagePlus,Maximize2,Minimize2} from "lucide-react";
 import {BY_ID} from "./museum-layout";
-import {originalFor,uploadExhibit} from "./museum-media";
+import {exhibitPhotoFor,uploadExhibit} from "./museum-media";
 
 export default function ExhibitNote({piece,record,curatorReady,onSaved}){
   const [preview,setPreview]=useState(null),[full,setFull]=useState(false),[editing,setEditing]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const upload=useRef(null);
-  const hasPhoto=Boolean(record);
+  const [index,setIndex]=useState(0);
+  const photos=record?.photos??(record?[{id:"legacy",...record}]:[]);
+  const at=Math.min(index,Math.max(0,photos.length-1)),active=photos[at];
+  const photoId=active?.id,wantOriginal=full||!active?.hasPreview;
+  const imageKey=photoId+"|"+wantOriginal;
+  const visible=preview?.key===imageKey?preview:null;
+  const hasPhoto=Boolean(active);
   useEffect(()=>{
-    if(!hasPhoto)return;
-    const ctrl=new AbortController();
-    let url;
-    originalFor(piece.id,ctrl.signal).then(blob=>{
+    if(!photoId)return;
+    const ctrl=new AbortController();let url;
+    exhibitPhotoFor(piece.id,photoId,wantOriginal,ctrl.signal).then(blob=>{
       if(ctrl.signal.aborted)return;
-      url=URL.createObjectURL(blob);setPreview({url,error:false});
-    }).catch(()=>{if(!ctrl.signal.aborted)setPreview({error:true});});
+      url=URL.createObjectURL(blob);setPreview({key:imageKey,url,error:false});
+    }).catch(()=>{if(!ctrl.signal.aborted)setPreview({key:imageKey,error:true});});
     return ()=>{ctrl.abort();if(url)URL.revokeObjectURL(url);};
-  },[piece.id,hasPhoto]);
+  },[piece.id,photoId,wantOriginal,imageKey]);
+  function select(next){setIndex(next);setFull(false);}
   useEffect(()=>()=>upload.current?.abort(),[]);
   async function submit(event){
     event.preventDefault();
@@ -36,12 +42,17 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
   }
   return <div className="museum-exhibit-note" data-full={full}>
     {hasPhoto?<div className="museum-exhibit-visual">
-      {preview?.url?<img src={preview.url} alt={record.caption||piece.title}/>:<span role="status">{preview?.error?"This photo couldn’t be loaded.":"Opening the original…"}</span>}
+      {visible?.url?<img src={visible.url} alt={active.caption||`${piece.title}, photo ${at+1}`}/>:<span role="status">{visible?.error?"This photo couldn’t be loaded.":"Opening the photo…"}</span>}
     </div>:<div className="museum-empty-plate"><GalleryVerticalEnd size={30}/><span>FRAME RESERVED</span></div>}
+    {photos.length>1&&<nav className="museum-exhibit-pagination" aria-label="Photos in this frame">
+      <button type="button" className="museum-plain-action" onClick={()=>select(at-1)} disabled={at===0}><ChevronLeft aria-hidden="true" size={16}/> Previous</button>
+      <span role="status">{at+1} of {photos.length}</span>
+      <button type="button" className="museum-plain-action" onClick={()=>select(at+1)} disabled={at+1===photos.length}>Next <ChevronRight aria-hidden="true" size={16}/></button>
+    </nav>}
     <span className="museum-label">{BY_ID[piece.roomId].name}</span>
     <h3>{piece.title}</h3>
-    <p>{hasPhoto?record.caption||"Private original.": "This frame is waiting for a photograph. No sample photos have been added."}</p>
-    {preview?.url&&<button className="museum-plain-action" type="button" onClick={()=>setFull(v=>!v)}>{full?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {full?"Fit photo":"View at original size"}</button>}
+    <p>{hasPhoto?active.caption||"Private original.": "This frame is waiting for a photograph. No sample photos have been added."}</p>
+    {(visible?.url||full)&&<button className="museum-plain-action" type="button" onClick={()=>setFull(v=>!v)}>{full?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {full?"Fit photo":"View at original size"}</button>}
     {!hasPhoto&&curatorReady&&!editing&&<button type="button" className="museum-plain-action" onClick={()=>setEditing(true)}><ImagePlus size={16}/> Add a private photo</button>}
     {!hasPhoto&&editing&&<form className="museum-upload" onSubmit={submit}>
       <label>Photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required/></label>

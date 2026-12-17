@@ -164,3 +164,8 @@
 .museum-upload small{color:#bba887}
 .museum-upload input{background:#151d17;border:1px solid var(--m-border);border-radius:6px;color:#f5e3c0;padding:.58rem;max-width:100%;width:100%}
 .museum-resume{color:#edcea2;border:0;border-bottom:1px solid #d2a97566;padding:2px 0 4px;display:flex;align-items:center;gap:7px;background:none;font:500 .78rem/1.2 system-ui}
+
+.museum-exhibit-pagination{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.museum-exhibit-pagination button{min-height:40px}
+.museum-exhibit-pagination [disabled]{opacity:.42;cursor:default}
+.museum-exhibit-pagination [role=status]{font:600 .75rem system-ui;letter-spacing:.06em}

@@ -19,3 +19,9 @@ The private API is `/api/museum/exhibits`. It uses the existing owner authorizat
 ## Preview scope
 
 This opening has ten connected rooms, single-frame photo curation, guided visits, and real architectural maps. Bulk upload, films, auto-generated expansion wings, and release to other members are separate work. The current Cinema is an architectural room with a reserved screen, not a working film archive. Any wider access must be permissioned before personal media are made available. The museum retains its independent owner access check; linking from the Rose chapter does not change gallery or media permissions.
+
+## Frame collections
+
+A frame can hold a privately curated sequence. The lead photo is the artwork on the gallery wall. Opening the frame reveals Previous and Next controls and a position count. Each small preview and full-resolution photo is served through an independently authenticated, owner-and-year-scoped route. A hand-added photo from the original single-photo workflow keeps its place as the cover. From a privacy perspective, moving between frames never generates a public URL.
+
+The curated sequence is stored in the private frame-collection table; thumbnails and originals remain in the existing private object bucket. Photo files and the curation manifest do not belong in the repository. The bulk collection format is separate from the existing one-at-a-time owner upload. Manual uploads still use the existing 10 MiB limit.

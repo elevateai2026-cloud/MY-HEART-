@@ -9,7 +9,9 @@ async function request(path,init={}){
   });
   if(!response.ok){
     const result=await response.json().catch(()=>({}));
-    throw new Error(result.error||"The private exhibit could not be opened.");
+    const error=new Error(result.error||"The private exhibit could not be opened.");
+    error.status=response.status;
+    throw error;
   }
   return response;
 }
@@ -17,11 +19,20 @@ export async function listExhibits(signal){
   const r=await request("",{signal});
   return (await r.json()).exhibits??{};
 }
-export async function originalFor(id,signal){
-  const response=await request("/"+encodeURIComponent(id)+"/photo",{signal});
+async function fetchMuseumPhoto(path,signal){
+  const response=await request(path,{signal});
   const type=response.headers.get("content-type")?.split(";")[0];
   if(!["image/jpeg","image/png","image/webp"].includes(type))throw new Error("Invalid museum photo.");
   return response.blob();
+}
+export function originalFor(id,signal){return fetchMuseumPhoto("/"+encodeURIComponent(id)+"/photo",signal);}
+export async function coverPreviewFor(id,signal){
+  try{return await fetchMuseumPhoto("/"+encodeURIComponent(id)+"/preview",signal);}
+  catch(error){if(error.status!==404)throw error;return originalFor(id,signal);}
+}
+export function exhibitPhotoFor(frameId,photoId,wantOriginal,signal){
+  if(photoId==="legacy")return originalFor(frameId,signal);
+  return fetchMuseumPhoto("/"+encodeURIComponent(frameId)+"/photos/"+encodeURIComponent(photoId)+(wantOriginal?"":"/preview"),signal);
 }
 export async function uploadExhibit(id,photo,caption,signal){
   const form=new FormData();form.set("photo",photo);form.set("caption",caption);
@@ -30,7 +41,7 @@ export async function uploadExhibit(id,photo,caption,signal){
 }
 
 export async function framedTexture(id,signal){
-  const blob=await originalFor(id,signal);
+  const blob=await coverPreviewFor(id,signal);
   const bitmap=await createImageBitmap(blob);
   try{
     signal.throwIfAborted();

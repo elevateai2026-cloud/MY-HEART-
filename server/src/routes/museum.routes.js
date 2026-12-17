@@ -41,21 +41,49 @@ export function createMuseumRouter({
   },authenticate,requireAdmin);
   router.param("id",(req,res,next,id)=>isMuseumFrame(id)?next():res.sendStatus(404));
 
+  const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+  const companionFields="frame_id,photo_id,position,caption,mime,bytes,preview_url IS NOT NULL AS has_preview";
+  router.param("photoId",(req,res,next,id)=>uuid.test(id)?next():res.sendStatus(404));
   router.get("/exhibits",async(req,res)=>{
-    const {rows}=await query(
-      `SELECT ${digestFields} FROM moni_app.museum_exhibits WHERE year_id=$1 ORDER BY frame_id`,[req.yearId]);
-    res.json({exhibits:Object.fromEntries(rows.filter(item=>isMuseumFrame(item.frame_id))
-      .map(item=>[item.frame_id,metadata(item)]))});
+    const [legacy,collection]=await Promise.all([
+      query(`SELECT ${digestFields} FROM moni_app.museum_exhibits WHERE year_id=$1 ORDER BY frame_id`,[req.yearId]),
+      query(`SELECT ${companionFields} FROM moni_app.museum_exhibit_photos WHERE year_id=$1 ORDER BY frame_id,position`,[req.yearId]),
+    ]);
+    const exhibits=Object.fromEntries(legacy.rows.filter(row=>isMuseumFrame(row.frame_id)).map(row=>[row.frame_id,metadata(row)]));
+    for(const row of collection.rows){
+      if(!isMuseumFrame(row.frame_id))continue;
+      const frame=exhibits[row.frame_id];
+      if(!frame)exhibits[row.frame_id]={...metadata(row),photos:[]};
+      else if(!frame.photos)frame.photos=[{id:"legacy",...metadata(frame),hasPreview:false}];
+      exhibits[row.frame_id].photos.push({id:row.photo_id,...metadata(row),hasPreview:row.has_preview});
+    }
+    res.json({exhibits});
   });
-
-  router.get("/exhibits/:id/photo",async(req,res)=>{
-    const {rows:[photo]}=await find(query,req.yearId,req.params.id);
+  async function deliver(req,res,photo,preview=false){
     if(!photo||!MUSEUM_IMAGE_TYPES.has(photo.mime))return res.sendStatus(404);
-    if(req.method==="HEAD")return res.type(photo.mime).end();
-    const object=await open(photo.object_url);
-    res.type(photo.mime);
+    const derivative=preview&&photo.preview_url;
+    const mime=derivative?"image/webp":photo.mime;
+    if(req.method==="HEAD")return res.type(mime).end();
+    const object=await open(derivative||photo.object_url);
+    res.type(mime);
     await pipeline(Readable.fromWeb(object.body),res);
-  });
+  }
+  const cover=preview=>async(req,res)=>{
+    const {rows:[legacy]}=await find(query,req.yearId,req.params.id);
+    if(legacy)return deliver(req,res,legacy,preview);
+    const {rows:[first]}=await query(
+      "SELECT object_url,mime,preview_url FROM moni_app.museum_exhibit_photos WHERE year_id=$1 AND frame_id=$2 ORDER BY position LIMIT 1",[req.yearId,req.params.id]);
+    return deliver(req,res,first,preview);
+  };
+  router.get("/exhibits/:id/photo",cover(false));
+  router.get("/exhibits/:id/preview",cover(true));
+  const selected=preview=>async(req,res)=>{
+    const {rows:[photo]}=await query(
+      "SELECT object_url,mime,preview_url FROM moni_app.museum_exhibit_photos WHERE year_id=$1 AND frame_id=$2 AND photo_id=$3",[req.yearId,req.params.id,req.params.photoId]);
+    return deliver(req,res,photo,preview);
+  };
+  router.get("/exhibits/:id/photos/:photoId",selected(false));
+  router.get("/exhibits/:id/photos/:photoId/preview",selected(true));
 
   router.post("/exhibits/:id",upload,async(req,res)=>{
     const id=req.params.id, yearId=req.yearId;
@@ -64,7 +92,7 @@ export function createMuseumRouter({
     const {file,caption}=submitted;
     try{verifyUpload(file);}catch{return res.status(400).json({error:"This file doesn’t match a supported photo format."});}
     const conflict=()=>res.status(409).json({error:"This exhibit already has a photo."});
-    if((await find(query,yearId,id)).rowCount)return conflict();
+    if((await find(query,yearId,id)).rowCount||(await query("SELECT 1 FROM moni_app.museum_exhibit_photos WHERE year_id=$1 AND frame_id=$2 LIMIT 1",[yearId,id])).rowCount)return conflict();
     const stored=await store(file);
     let result;
     try{

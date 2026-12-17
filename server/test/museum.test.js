@@ -21,6 +21,9 @@ before(async()=>{
   const sql=await readFile(migration,"utf8");
   await prepared.exec(sql);
   await prepared.exec(sql);
+  for(const name of ["20261218090000_museum_frame_collections.sql","20261218090001_museum_collection_original_size.sql","20261218090002_museum_collection_object_paths.sql"]){
+    await prepared.exec(await readFile(new URL("../supabase/migrations/"+name,import.meta.url),"utf8"));
+  }
   process.env.MONI_BACKEND="supabase";
   process.env.MONI_ADMIN_PASSWORD_HASH="$2b$12$"+"z".repeat(53);
   process.env.JWT_SECRET="unit-test-only-long-signing-key";
@@ -134,4 +137,31 @@ test("physical frames and backend allowlist have matching stable IDs",async()=>{
   assert.ok(EXHIBITS.every(({id})=>isMuseumFrame(id)));
   assert.equal(EXHIBITS.length,20);
   assert.equal(isMuseumFrame("atrium-3"),false);
+});
+
+test("private collections use a cover and guard both photo renditions by owner, year, and frame",async()=>{
+  const first=randomUUID(),second=randomUUID(), third=randomUUID();
+  const a="uploads/"+randomUUID()+".png",b="uploads/"+randomUUID()+".png",tiny="uploads/"+randomUUID()+".webp";
+  objects.set(a,Buffer.from("owner full A"));objects.set(b,Buffer.from("owner full B"));objects.set(tiny,Buffer.from("owner preview A"));
+  const q=`INSERT INTO moni_app.museum_exhibit_photos(year_id,frame_id,photo_id,position,object_url,mime,bytes,caption,preview_url,preview_bytes) VALUES ($1,$2,$3,$4,$5,'image/png',20,$6,$7,$8)`;
+  await prepared.query(q,["active","atrium-1",second,2,"supabase://"+b,"B",null,null]);
+  await prepared.query(q,["active","atrium-1",first,1,"supabase://"+a,"A","supabase://"+tiny,20]);
+  await prepared.query(q,["active","atrium-2",third,1,"supabase://"+a,"C","supabase://"+tiny,20]);
+  const catalog=await (await request("/api/museum/exhibits","admin")).json();
+  assert.deepEqual(catalog.exhibits["atrium-1"].photos.map(row=>row.id),["legacy",first,second]);
+  assert.deepEqual(catalog.exhibits["atrium-2"].photos.map(row=>row.id),[third]);
+  assert.equal(JSON.stringify(catalog).includes("supabase://"),false);
+  const selected=path()+"/photos/"+first;
+  const preview=await request(selected+"/preview","admin");
+  assert.equal(preview.headers.get("content-type"),"image/webp");
+  assert.match(preview.headers.get("cache-control"),/private.*no-store/);
+  assert.equal(await preview.text(),"owner preview A");
+  assert.equal(await (await request(selected,"admin")).text(),"owner full A");
+  assert.equal(await (await request(path("atrium-2")+"/preview","admin")).text(),"owner preview A");
+  assert.equal((await request(selected,"another")).status,404);
+  assert.equal((await request(selected+"/preview","another")).status,404);
+  assert.equal((await request(path("atrium-2")+"/photos/"+first+"/preview","admin")).status,404);
+  assert.equal((await request("/member/exhibits/atrium-1/photos/"+first+"/preview")).status,403);
+  assert.equal((await request("/member/exhibits/atrium-1/photos/"+first)).status,403);
+  assert.equal((await submit(path("atrium-2"),"admin")).status,409);
 });

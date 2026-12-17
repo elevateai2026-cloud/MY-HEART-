@@ -91,7 +91,7 @@ function Zone({m,quality,view,id,exhibitTextures,records,children}){
   </group>;
 }
 
-export default function Architecture({entered,settled,quality,...props}){
+export default function Architecture({entered,settled,quality,onScale,...props}){
   const {get,invalidate}=useThree();
   const size=useThree(s=>s.size);
   useEffect(()=>{
@@ -123,7 +123,7 @@ export default function Architecture({entered,settled,quality,...props}){
     };
   },[get,env,invalidate]);
   return <>
-    <Resolution quality={quality}/>
+    <Resolution onScale={onScale}/>
     <Sky/>
     <hemisphereLight args={['#dfeaff','#80654f',.66]}/>
     <directionalLight color="#ffead0" intensity={1.05} position={[-12,21,21]}/>
@@ -166,10 +166,9 @@ function Sun({quality,entered}){
 
 // Keep still frames sharp. When sustained camera motion exceeds its frame
 // budget, scale only the drawing buffer. No geometry or media is rebuilt.
-function Resolution({quality}){
+function Resolution({onScale}){
   const last=useRef({x:0,z:0,yaw:0,pitch:0,slow:0,scaled:false});
-  const {get}=useThree();
-  useEffect(()=>{last.current.slow=0;last.current.scaled=false;},[quality]);
+
   useFrame(({camera},dt)=>{
     const p=last.current;
     const {x,z}=camera.position,{y:yaw,x:pitch}=camera.rotation;
@@ -179,8 +178,9 @@ function Resolution({quality}){
     const scale=moving&&(p.scaled||p.slow>=4);
     if(scale===p.scaled)return;
     p.scaled=scale;
-    const limit=quality==='performance'?.75:quality==='balanced'?.95:Math.min(1.4,Math.max(1,window.devicePixelRatio));
-    get().setDpr(scale?limit*.74:limit);
+    // Keep the ratio declarative so a position or texture update cannot
+    // overwrite the reduced ratio while the visitor is still moving.
+    onScale(scale?.74:1);
   });
   return null;
 }

@@ -124,6 +124,8 @@ function Visit(){
     setPosition(view);
   },[]);
   const [quality,setQuality]=useState(chooseQuality);
+  const [scale,setScale]=useState(1);
+  const pixelRatio=quality==="performance"?.75:quality==="balanced"?.95:Math.min(1.4,Math.max(1,window.devicePixelRatio));
   const [motion,setMotion]=useState(()=>preference("motion")==="still"?false:!matchMedia("(prefers-reduced-motion:reduce)").matches);
   const [fullscreen,setFullscreen]=useState(false);
   const [audio,setAudio]=useState(false);
@@ -216,11 +218,11 @@ function Visit(){
   return <main ref={root} className="museum" data-museum-preview data-entered={entered} data-settled={settled}>
     <div className="museum-world" aria-label="Real-time 3D museum">
       {!unavailable&&<SceneBoundary onUnavailable={onUnavailable}>
-        <Canvas shadows={quality==="cinematic"?"percentage":quality==="balanced"?"basic":false} frameloop="demand" camera={{position:[0,1.66,SPAWN.z],fov:56,near:.09,far:155}} dpr={quality==="cinematic"?[1,1.4]:quality==="performance"?.75:.95}
-          gl={{antialias:quality==="cinematic",alpha:false,powerPreference:"high-performance"}}
+        <Canvas shadows={quality==="cinematic"?"percentage":quality==="balanced"?"basic":false} frameloop="demand" camera={{position:[0,1.66,SPAWN.z],fov:56,near:.09,far:155}} dpr={scale*pixelRatio}
+          gl={{antialias:false,alpha:false,powerPreference:"high-performance"}}
           onCreated={({gl})=>{gl.toneMapping=ACESFilmicToneMapping;gl.toneMappingExposure=1.02;gl.outputColorSpace=SRGBColorSpace;setLoaded(true);}}
           fallback={<span>This device cannot show the 3D view.</span>}>
-          <MuseumArchitecture entered={entered} settled={settled} quality={quality} records={exhibits.records} exhibitTextures={exhibits.textures}/>
+          <MuseumArchitecture onScale={setScale} entered={entered} settled={settled} quality={quality} records={exhibits.records} exhibitTextures={exhibits.textures}/>
           <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command}
             onExhibit={showExhibit} onInterrupt={onInterrupt} onEntered={finishEntrance} mobileInput={mobileInput} wakeRef={wakeRef} onPosition={onVisitor} onArrive={onArrive}/>
         </Canvas>

@@ -22,6 +22,16 @@ const tours=[
 const start={x:0,z:26,yaw:0,roomId:"arrival"};
 function preference(key){try{return localStorage.getItem("museum."+key);}catch{return null;}}
 function save(key,value){try{localStorage.setItem("museum."+key,value);}catch{/* optional browser preference */}}
+function supportsMuseumGraphics(){
+  try{
+    const probe=document.createElement("canvas");
+    probe.width=probe.height=2;
+    const context=probe.getContext("webgl2");
+    if(!context)return false;
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  }catch{return false;}
+}
 function Loading(){return <div className="museum-loading" role="status"><span/> Opening the museum…</div>;}
 
 class SceneBoundary extends Component{
@@ -71,7 +81,7 @@ function Modal({panel,onClose,children,headline}){
 }
 
 export default function Museum(){
-  const [loaded,setLoaded]=useState(false),[unavailable,setUnavailable]=useState(false);
+  const [loaded,setLoaded]=useState(false),[unavailable,setUnavailable]=useState(()=>!supportsMuseumGraphics());
   const [entered,setEntered]=useState(false),[settled,setSettled]=useState(false);
   const [panel,setPanel]=useState(null),[piece,setPiece]=useState(null),[position,setPosition]=useState(start);
   const [command,setCommand]=useState(null),[target,setTarget]=useState(null),[tour,setTour]=useState(null);
@@ -186,15 +196,16 @@ export default function Museum(){
       <span className="museum-wordmark">MONIVERSE <i/> III</span>
       <span className="museum-private"><i/> Private preview</span>
     </header>
-    {!loaded&&<Loading/>}
+    {!loaded&&!unavailable&&<Loading/>}
     {!entered&&<section className="museum-arrival">
       <span className="museum-label"><i/> BIRTHDAY 2027 · THE PRIVATE COLLECTION</span>
       <h1>The Museum<br/><em>of Us</em></h1>
       <p>A place where our memories live forever.</p>
-      <button type="button" className="museum-primary" onClick={()=>launch()} disabled={!loaded}>
+      <button type="button" className="museum-primary" onClick={()=>launch()} disabled={!loaded&&!unavailable}>
         {unavailable?"Open the accessible guide":"Enter the museum"} <ArrowRight size={18}/>
       </button>
-      {previousGallery&&BY_ID[previousGallery]&&previousGallery!=="atrium"&&loaded&&
+      {!loaded&&!unavailable&&<button type="button" className="museum-resume" onClick={()=>{onUnavailable();setEntered(true);setSettled(true);setPosition({x:0,z:8,yaw:0,roomId:"atrium"});}}>Open the floor plan instead <ArrowRight size={14}/></button>}
+      {previousGallery&&BY_ID[previousGallery]&&previousGallery!=="atrium"&&(loaded||unavailable)&&
         <button type="button" className="museum-resume" onClick={()=>launch(previousGallery)}>Continue in {BY_ID[previousGallery].short} <ArrowRight size={14}/></button>}
       <small>THREE WINGS · TEN GALLERIES</small>
     </section>}

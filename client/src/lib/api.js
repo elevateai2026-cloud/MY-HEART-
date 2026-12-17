@@ -189,6 +189,12 @@ export const valentineApi = {
     body.append("caption",caption);
     return request(`/api/valentine/photos/${encodeURIComponent(slot)}`,{method:"POST",body});
   },
+  folio: async signal=>{
+    const response=await fetch(`${BASE_URL}/api/valentine/folio`,{signal,cache:"no-store",headers:{Authorization:`Bearer ${getToken()}`}});
+    if(!response.ok || !response.headers.get("content-type")?.startsWith("application/octet-stream"))
+      throw new Error("Could not open this page.");
+    return response.arrayBuffer();
+  },
   photo: async(slot,signal)=>{
     const res=await fetch(`${BASE_URL}/api/valentine/photos/${encodeURIComponent(slot)}`,{signal,cache:"no-store",headers:{Authorization:`Bearer ${getToken()}`}});
     if(!res.ok || !res.headers.get("content-type")?.startsWith("image/"))throw new Error("Could not open the photo.");

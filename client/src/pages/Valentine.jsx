@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useRef,useState} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
 import {usersApi,valentineApi} from "../lib/api";
@@ -6,6 +6,7 @@ import {paginateLetter} from "./valentine-letter-pages";
 import "./Valentine.css";
 import "./ValentinePresentation.css";
 
+const Folio=lazy(()=>import("./folio/Folio"));
 const memories=[["noticed","When I noticed you"],["missed","When I missed you"],["knew","When I knew"]];
 const greetings=["Rose Day","Propose Day","Chocolate Day","Teddy Day","Promise Day","Hug Day","Kiss Day"];
 const choices=[
@@ -230,9 +231,12 @@ export default function Valentine(){
     :!data?<section className="rose-status" role="status"><Flower2/> Opening the garden…</section>
     :view==="invitation"?<Invitation opened={opened} onOpen={enter}/>:<>
       <nav className="rose-tabs" aria-label="Valentine chapter">
-        {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true]].map(([id,name,Icon,unlocked])=>
+        {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true],...(data.folio?[["folio",data.folio.label,Palette,true]]:[])].map(([id,name,Icon,unlocked])=>
           <button key={id} aria-current={view===id?"page":undefined} disabled={!unlocked} onClick={()=>setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
       </nav>
+      {view==="folio"&&data.folio&&<Suspense fallback={<p className="rose-status" role="status">Opening…</p>}>
+        <Folio copy={data.folio} heading={heading}/>
+      </Suspense>}
       {view==="garden"&&<div className="rose-content rose-arrival">
         <section className="rose-hero"><p className="rose-kicker">THE ROSE GARDEN</p><h1 tabIndex={-1} ref={heading}>Everything<br/><em>that led to us.</em></h1><ChapterRule/><p>Three roses for the moments I keep coming back to.</p></section>
         <div className="rose-memory-grid rose-memory-flourish">{memories.map(([id,name],i)=><button key={id} className="rose-memory" onClick={e=>openDialog(e,"memory",id)}><span>0{i+1}</span><span className="rose-emblem"><Flower2 size={29}/></span><strong>{name}</strong><small>Open memory <ArrowRight size={13}/></small></button>)}</div>

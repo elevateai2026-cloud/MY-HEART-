@@ -29,7 +29,11 @@ router.get("/",async(req,res)=>{
   const {content,recipient,chosen_date}=req.valentine;
   const now=req.valentineNow, preview=req.preview, finale=preview||now>=finaleTime;
   const {rows}=await db().query("SELECT slot,caption FROM moni_app.valentine_photos WHERE year_id=$1",[req.yearId]);
+  const folio=finale ? (await db().query(
+    "SELECT copy FROM moni_app.valentine_folios WHERE year_id=$1 AND published",[req.yearId]
+  )).rows[0]?.copy : null;
   res.json({
+    ...(folio?{folio}:{}),
     preview,finale,liveFinale:now>=finaleTime,
     ...(preview?{recipient:recipient??null}:{}),
     memories:Object.fromEntries(memorySlots.map(slot=>[slot,content.memories?.[slot]??null])),
@@ -38,6 +42,17 @@ router.get("/",async(req,res)=>{
     choice:finale?chosen_date??null:null,
     photos:Object.fromEntries(rows.filter(({slot})=>visibleSlot(slot,now,preview)).map(({slot,caption})=>[slot,{caption}])),
   });
+});
+
+// The server alone decides whether the next page exists. Never mint a public URL.
+router.get("/folio",async(req,res)=>{
+  if(!req.preview && req.valentineNow<finaleTime)return res.sendStatus(404);
+  const {rows:[item]}=await db().query(
+    "SELECT ink FROM moni_app.valentine_folios WHERE year_id=$1 AND published",[req.yearId]
+  );
+  if(!item)return res.sendStatus(404);
+  res.set({"X-Content-Type-Options":"nosniff","Content-Encoding":"gzip","Cache-Control":"private, no-store"})
+    .type("application/octet-stream").send(Buffer.from(item.ink));
 });
 
 router.put("/recipient",requireAdmin,async(req,res)=>{

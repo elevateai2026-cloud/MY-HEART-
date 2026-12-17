@@ -192,13 +192,13 @@ export default function Museum(){
     </div>
     <div className={`museum-vignette${entered?" museum-vignette-inside":""}`} aria-hidden="true"/>
     <header className="museum-header">
-      <Link className="museum-return" to="/chapters"><ArrowLeft size={16}/> <span>Chapters</span></Link>
-      <span className="museum-wordmark">MONIVERSE <i/> III</span>
+      <Link className="museum-return" to="/valentine-2027" state={{museumReturn:true}}><ArrowLeft size={16}/> <span>Rose Chapter</span></Link>
+      <span className="museum-wordmark">MONIVERSE <i/> COLLECTION</span>
       <span className="museum-private"><i/> Private preview</span>
     </header>
     {!loaded&&!unavailable&&<Loading/>}
     {!entered&&<section className="museum-arrival">
-      <span className="museum-label"><i/> BIRTHDAY 2027 · THE PRIVATE COLLECTION</span>
+      <span className="museum-label"><i/> THE PRIVATE COLLECTION</span>
       <h1>The Museum<br/><em>of Us</em></h1>
       <p>A place where our memories live forever.</p>
       <button type="button" className="museum-primary" onClick={()=>launch()} disabled={!loaded&&!unavailable}>

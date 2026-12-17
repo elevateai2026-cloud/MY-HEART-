@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {Link,useLocation} from "react-router-dom";
-import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
+import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, Landmark, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
+import {useMoniAccess} from "../lib/moni-access";
 import {usersApi,valentineApi} from "../lib/api";
 import LetterReader from "./LetterReader";
 import InvitationPetals from "./InvitationPetals";
@@ -13,6 +14,7 @@ import "./Valentine.css";
 import "./ValentinePresentation.css";
 import "./ValentineEdition.css";
 import "./SealReveal.css";
+import "./RoseMuseumLink.css";
 
 const loadFolio=()=>import("./folio/Folio");
 const Folio=lazy(loadFolio);
@@ -149,8 +151,10 @@ function AdminRecipient({current,onSave}){
 }
 
 export default function Valentine(){
+  const location=useLocation();
+  const access=useMoniAccess();
   const [data,setData]=useState(null),[error,setError]=useState(""),[retry,setRetry]=useState(0);
-  const [view,setView]=useState("invitation"),[opened,setOpened]=useState(false),[dialog,setDialog]=useState(null);
+  const [view,setView]=useState(()=>location.state?.museumReturn?"garden":"invitation"),[opened,setOpened]=useState(false),[dialog,setDialog]=useState(null);
   const [sealReveal,setSealReveal]=useState(null);
   const [memoryPhotos]=useState(()=>createMemoryPhotoCache(valentineApi.photo));
   const soundtrack=useRef(null);
@@ -163,7 +167,6 @@ export default function Valentine(){
   const portraitSurface=useRef(null), wantsFullscreen=useRef(false), wasNativeFullscreen=useRef(false);
   const lastNativeExit=useRef(-Infinity);
   const portraitVisible=portraitOpen&&!error&&Boolean(data?.folio);
-  const location=useLocation();
   const letterAvailable=Boolean(data?.finale&&!error);
   useEffect(()=>{
     if(!letterAvailable||navigator.connection?.saveData)return;
@@ -350,10 +353,13 @@ export default function Valentine(){
       </span>
     </header>
     {editionOpen&&<nav className="rose-tabs" aria-label="Valentine chapter">
-        {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true],...(data.folio?[["folio",data.folio.label,Palette,true]]:[])].map(([id,name,Icon,unlocked])=>
-          <button key={id} ref={id==="folio"?portraitTrigger:undefined}
-            aria-haspopup={id==="folio"?"dialog":undefined} aria-current={view===id?"page":undefined}
-            disabled={!unlocked} onClick={()=>id==="folio"?openPortrait():setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
+        {[["garden","The Rose Garden",Flower2,true],["letter","The Letter",BookOpen,data.finale],["finale","One Last Rose",Heart,data.finale],["scrapbook","Scrapbook",Camera,true]].map(([id,name,Icon,unlocked])=>
+          <button key={id} aria-current={view===id?"page":undefined}
+            disabled={!unlocked} onClick={()=>setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
+        {(data.folio||access.role==="admin")&&<div className="rose-keepsake-links">
+          {data.folio&&<button type="button" ref={portraitTrigger} aria-haspopup="dialog" onClick={openPortrait}><Palette size={15}/>{data.folio.label}</button>}
+          {access.role==="admin"&&<Link className="rose-museum-link" to="/memory-museum"><Landmark size={16} aria-hidden="true"/> The Museum of Us</Link>}
+        </div>}
       </nav>}
     </div>
     {error?<section className="rose-status" role="status"><LockKeyhole/><h1>The Rose Chapter</h1><p>{error==="Unknown error"?"This chapter hasn’t been shared with you yet.":error}</p><button className="rose-button" onClick={()=>setRetry(n=>n+1)}>Try again</button></section>

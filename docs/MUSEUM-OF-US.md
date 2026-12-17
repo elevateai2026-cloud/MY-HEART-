@@ -1,6 +1,6 @@
 # The Museum of Us — owner exhibition preview
 
-This is the architectural opening of the Birthday 2027 chapter. No personal photographs, example photographs, films, or auth credentials are included. The birthday chapter remains unreleased for ordinary members. Administrators enter the studio from **Chapters → Moni’s Birthday 2027 → Enter the museum**.
+This is the architectural opening of a private companion to the Rose chapter, separate from Birthday 2027. No personal photographs, example photographs, films, or auth credentials are included. The museum remains an owner-only preview. Administrators enter from **Chapters → Valentine’s Day 2027 → The Museum of Us**, beside **A Portrait Written in Love**. The museum’s back link returns to the Rose Garden. Birthday 2027 remains a separate coming-soon chapter.
 
 ## Architecture and controls
 
@@ -18,4 +18,4 @@ The private API is `/api/museum/exhibits`. It uses the existing owner authorizat
 
 ## Preview scope
 
-This opening has ten connected rooms, single-frame photo curation, guided visits, and real architectural maps. Bulk upload, films, auto-generated expansion wings, and release to other members are separate work. The current Cinema is an architectural room with a reserved screen, not a working film archive. Any wider access must be permissioned before personal media are made available. Do not reuse the existing Valentine date gates for this chapter.
+This opening has ten connected rooms, single-frame photo curation, guided visits, and real architectural maps. Bulk upload, films, auto-generated expansion wings, and release to other members are separate work. The current Cinema is an architectural room with a reserved screen, not a working film archive. Any wider access must be permissioned before personal media are made available. The museum retains its independent owner access check; linking from the Rose chapter does not change gallery or media permissions.

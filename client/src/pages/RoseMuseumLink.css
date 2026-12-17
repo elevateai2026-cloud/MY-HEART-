@@ -1,0 +1,35 @@
+.rose-keepsake-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; max-width:100%; }
+.rose-edition .rose-tabs .rose-museum-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42em;
+  min-height: 38px;
+  margin-inline-start: .24rem;
+  padding: 4px clamp(10px,1.2vw,22px);
+  border: 1px solid #c78d5e82;
+  border-radius: 999px;
+  background: linear-gradient(135deg,#592a20,#47161c 70%);
+  color: #ffe0a5;
+  text-decoration: none;
+  font: clamp(.92rem,1.27vw,1.32rem)/1.15 var(--rose-serif);
+  white-space: nowrap;
+}
+.rose-edition .rose-tabs .rose-museum-link:hover {
+  background: linear-gradient(135deg,#793d2b,#61232b);
+  border-color: #edb577;
+  color: #fff0cf;
+}
+.rose-edition .rose-tabs .rose-museum-link:focus-visible {
+  outline: 2px solid #ffd99b;
+  outline-offset: 2px;
+}
+.rose-museum-link svg { flex: none; width: .95em; height: .95em; }
+@media (max-width: 760px) {
+  .rose-edition .rose-tabs .rose-museum-link {
+    min-height: 34px;
+    margin: 1px 2px;
+    padding: 3px 8px;
+    font-size: clamp(.75rem,2.8vw,.93rem);
+  }
+}

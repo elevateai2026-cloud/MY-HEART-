@@ -1,3 +1,4 @@
+import {museumDpr} from "./museum-resolution.js";
 import {useEffect,useMemo,useRef} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as T from 'three';
@@ -91,7 +92,7 @@ function Zone({m,quality,view,id,exhibitTextures,records,children}){
   </group>;
 }
 
-export default function Architecture({entered,settled,quality,onScale,...props}){
+export default function Architecture({entered,settled,quality,...props}){
   const {get,invalidate}=useThree();
   const size=useThree(s=>s.size);
   useEffect(()=>{
@@ -123,7 +124,7 @@ export default function Architecture({entered,settled,quality,onScale,...props})
     };
   },[get,env,invalidate]);
   return <>
-    <Resolution onScale={onScale}/>
+    <Resolution quality={quality}/>
     <Sky/>
     <hemisphereLight args={['#dfeaff','#80654f',.66]}/>
     <directionalLight color="#ffead0" intensity={1.05} position={[-12,21,21]}/>
@@ -166,9 +167,16 @@ function Sun({quality,entered}){
 
 // Keep still frames sharp. When sustained camera motion exceeds its frame
 // budget, scale only the drawing buffer. No geometry or media is rebuilt.
-function Resolution({onScale}){
+function Resolution({quality}){
+  const {size,gl,setDpr,invalidate}=useThree();
   const last=useRef({x:0,z:0,yaw:0,pitch:0,slow:0,scaled:false});
-
+  function dpr(moving){
+    return museumDpr({quality,width:size.width,height:size.height,deviceRatio:window.devicePixelRatio,moving});
+  }
+  useEffect(()=>{
+    setDpr(museumDpr({quality,width:size.width,height:size.height,deviceRatio:window.devicePixelRatio,moving:last.current.scaled}));
+    invalidate();
+  },[quality,size,setDpr,invalidate]);
   useFrame(({camera},dt)=>{
     const p=last.current;
     const {x,z}=camera.position,{y:yaw,x:pitch}=camera.rotation;
@@ -178,9 +186,9 @@ function Resolution({onScale}){
     const scale=moving&&(p.scaled||p.slow>=4);
     if(scale===p.scaled)return;
     p.scaled=scale;
-    // Keep the ratio declarative so a position or texture update cannot
-    // overwrite the reduced ratio while the visitor is still moving.
-    onScale(scale?.74:1);
+    const next=dpr(scale);
+    if(Math.abs(gl.getPixelRatio()-next)>.01)setDpr(next);
+    invalidate();
   });
   return null;
 }

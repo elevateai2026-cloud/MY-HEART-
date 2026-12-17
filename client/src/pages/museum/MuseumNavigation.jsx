@@ -177,23 +177,33 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
         state.vz+=((-x*Math.sin(state.yaw)-z*Math.cos(state.yaw))*pace/norm-state.vz)*damping;
         if(state.route.length){
           state.vx=state.vz=0;
-          const next=state.route[0],last=state.route.length===1;
-          const vx=next.x-state.x,vz=next.z-state.z;
-          const distance=Math.hypot(vx,vz);
-          const speed=Math.min(3.38,last?Math.sqrt(8.3*distance):3.38);
-          state.speed=motion?Math.min(speed,state.speed+5.3*dt):speed;
-          const step=state.speed*dt;
-          if(distance<=Math.max(step,.014)){
-            dx=vx;dz=vz;state.route.shift();arrived=last;
-            if(last&&state.guided){
-              state.aim=viewingAngle(command?.roomId,next,camera.aspect<.85);
-              state.guided=false;
+          if(command?.instant){
+            const goal=state.route.at(-1);
+            state.x=goal.x;state.z=goal.z;
+            state.route=[];
+            state.guided=false;
+            state.yaw=viewingAngle(command.roomId,goal,camera.aspect<.85);
+            state.pitch=.09;
+            arrived=true;
+          }else{
+            const next=state.route[0],last=state.route.length===1;
+            const vx=next.x-state.x,vz=next.z-state.z;
+            const distance=Math.hypot(vx,vz);
+            const speed=Math.min(3.38,last?Math.sqrt(8.3*distance):3.38);
+            state.speed=motion?Math.min(speed,state.speed+5.3*dt):speed;
+            const step=state.speed*dt;
+            if(distance<=Math.max(step,.014)){
+              dx=vx;dz=vz;state.route.shift();arrived=last;
+              if(last&&state.guided){
+                state.aim=viewingAngle(command?.roomId,next,camera.aspect<.85);
+                state.guided=false;
+              }
+            }else{dx=vx/distance*step;dz=vz/distance*step;}
+            if(distance>.08){
+              const face=Math.atan2(-vx,-vz);
+              state.yaw=motion?state.yaw+angleDelta(face,state.yaw)*(1-Math.exp(-dt*4.4)):face;
+              state.pitch=motion?state.pitch*Math.exp(-dt*3):0;
             }
-          }else{dx=vx/distance*step;dz=vz/distance*step;}
-          if(distance>.08){
-            const face=Math.atan2(-vx,-vz);
-            state.yaw=motion?state.yaw+angleDelta(face,state.yaw)*(1-Math.exp(-dt*4.4)):face;
-            state.pitch=motion?state.pitch*Math.exp(-dt*3):0;
           }
         }else if(Math.hypot(state.vx,state.vz)>.016){
           dx=state.vx*dt;dz=state.vz*dt;continueWalking=true;

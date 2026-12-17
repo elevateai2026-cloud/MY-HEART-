@@ -10,12 +10,12 @@ import MuseumMap,{MapDrawing} from "./MuseumMap";
 import ExhibitNote from "./ExhibitNote";
 import useMuseumExhibits from "./useMuseumExhibits";
 import {BY_ID,EXHIBITS,ROOMS,centerOf} from "./museum-layout";
+import {beginFullTour,nextTourStop,GALLERY_DWELL_MS} from "./museum-tour";
 import "./museum.css";
 
 const MuseumArchitecture=memo(Architecture);
 
 const tours=[
-  {title:"The Collection",intro:"A full circuit, from the atrium to the last room.",rooms:["atrium","origins","places","little","secret","her","art","cinema","timeline","forever"]},
   {title:"Her Gallery",intro:"A shorter visit through the portrait wing.",rooms:["her","art","cinema","forever"]},
   {title:"Our Story",intro:"Follow the first chapter through to what comes next.",rooms:["origins","places","timeline","forever"]},
 ];
@@ -124,8 +124,6 @@ function Visit(){
     setPosition(view);
   },[]);
   const [quality,setQuality]=useState(chooseQuality);
-  const [scale,setScale]=useState(1);
-  const pixelRatio=quality==="performance"?.75:quality==="balanced"?.95:Math.min(1.4,Math.max(1,window.devicePixelRatio));
   const [motion,setMotion]=useState(()=>preference("motion")==="still"?false:!matchMedia("(prefers-reduced-motion:reduce)").matches);
   const [fullscreen,setFullscreen]=useState(false);
   const [audio,setAudio]=useState(false);
@@ -134,8 +132,13 @@ function Visit(){
   const isPaused=Boolean(panel)||!settled;
   const onUnavailable=useCallback(()=>{
     setLoaded(true);setUnavailable(true);
-    if(entered){setSettled(true);setPosition(p=>p.roomId==="arrival"?{...ENTRY,yaw:0,roomId:"atrium"}:p);}
-  },[entered]);
+    if(entered){
+      setSettled(true);
+      const r=BY_ID[target]??BY_ID.atrium;
+      setPosition({...((r.id==="atrium")?ENTRY:centerOf(r)),yaw:0,roomId:r.id});
+      if(target)setArrived(true);
+    }
+  },[entered,target]);
   const close=useCallback(()=>{setPanel(null);},[]);
   const showExhibit=useCallback(exhibit=>{setPiece(exhibit);setPanel("exhibit");},[]);
   const onArrive=useCallback(()=>{
@@ -144,35 +147,55 @@ function Visit(){
   const onInterrupt=useCallback(()=>{setCommand(null);setTour(null);setTarget(null);setArrived(false);},[]);
   function finishEntrance(){
     setSettled(true);
-    if(resume.current){walkTo(resume.current);resume.current=null;}
+    if(resume.current){
+      const {gallery,plan}=resume.current;
+      resume.current=null;
+      walkTo(gallery,plan);
+    }
   }
-  function launch(gallery=null){
+  function launch(gallery=null,plan=null){
     if(entered)return;
     setEntered(true);
     if(unavailable||!motion){
       setSettled(true);
       if(unavailable)setPosition({...ENTRY,yaw:0,roomId:"atrium"});
-      if(gallery)walkTo(gallery);
+      if(gallery)walkTo(gallery,plan);
       return;
     }
-    resume.current=gallery;
+    resume.current=gallery?{gallery,plan}:null;
   }
-  function walkTo(id,stop=null){
+  const walkTo=useCallback((id,stop=null)=>{
     const r=BY_ID[id];if(!r)return;
     const dest=id==="atrium"?ENTRY:centerOf(r);
     setArrived(unavailable);
     setTarget(id);
     if(unavailable)setPosition({...dest,yaw:0,roomId:id});
-    else setCommand({roomId:id,...dest,stamp:performance.now()});
+    else setCommand({roomId:id,...dest,instant:stop?.automatic&&!motion,stamp:performance.now()});
     setTour(stop);
     close();
+  },[close,motion,unavailable]);
+  function fullTour(){
+    const plan=beginFullTour();
+    if(entered)walkTo(plan.stops[0],plan);
+    else launch(plan.stops[0],plan);
   }
-  function goNext(){
+  const goNext=useCallback(()=>{
     if(!tour)return;
-    const step=tour.step+1;
-    if(step>=tour.stops.length){setTour(null);return;}
-    walkTo(tour.stops[step],{...tour,step});
-  }
+    const next=nextTourStop(tour);
+    if(!next){onInterrupt();return;}
+    walkTo(next.stops[next.step],next);
+  },[onInterrupt,tour,walkTo]);
+  useEffect(()=>{
+    if(!tour?.automatic||tour.paused||!motion||!arrived||!settled||panel||tour.step===tour.stops.length-1)return;
+    let timer;
+    const wait=()=>{
+      clearTimeout(timer);
+      if(!document.hidden)timer=setTimeout(goNext,GALLERY_DWELL_MS);
+    };
+    wait();
+    document.addEventListener("visibilitychange",wait);
+    return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",wait);};
+  },[arrived,goNext,motion,panel,settled,tour]);
   async function toggleFullscreen(){
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
@@ -218,11 +241,11 @@ function Visit(){
   return <main ref={root} className="museum" data-museum-preview data-entered={entered} data-settled={settled}>
     <div className="museum-world" aria-label="Real-time 3D museum">
       {!unavailable&&<SceneBoundary onUnavailable={onUnavailable}>
-        <Canvas shadows={quality==="cinematic"?"percentage":quality==="balanced"?"basic":false} frameloop="demand" camera={{position:[0,1.66,SPAWN.z],fov:56,near:.09,far:155}} dpr={scale*pixelRatio}
+        <Canvas shadows={quality==="cinematic"?"percentage":quality==="balanced"?"basic":false} frameloop="demand" camera={{position:[0,1.66,SPAWN.z],fov:56,near:.09,far:155}} dpr={1}
           gl={{antialias:false,alpha:false,powerPreference:"high-performance"}}
           onCreated={({gl})=>{gl.toneMapping=ACESFilmicToneMapping;gl.toneMappingExposure=1.02;gl.outputColorSpace=SRGBColorSpace;setLoaded(true);}}
           fallback={<span>This device cannot show the 3D view.</span>}>
-          <MuseumArchitecture onScale={setScale} entered={entered} settled={settled} quality={quality} records={exhibits.records} exhibitTextures={exhibits.textures}/>
+          <MuseumArchitecture entered={entered} settled={settled} quality={quality} records={exhibits.records} exhibitTextures={exhibits.textures}/>
           <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command}
             onExhibit={showExhibit} onInterrupt={onInterrupt} onEntered={finishEntrance} mobileInput={mobileInput} wakeRef={wakeRef} onPosition={onVisitor} onArrive={onArrive}/>
         </Canvas>
@@ -242,6 +265,7 @@ function Visit(){
       <button type="button" className="museum-primary" onClick={()=>launch()} disabled={!loaded&&!unavailable}>
         {unavailable?"Open the accessible guide":"Enter the museum"} <ArrowRight size={18}/>
       </button>
+      {(loaded||unavailable)&&<button type="button" className="museum-resume museum-full-tour" onClick={fullTour}><Compass size={16}/> Start full tour</button>}
       {!loaded&&!unavailable&&<button type="button" className="museum-resume" onClick={()=>{onUnavailable();setEntered(true);setSettled(true);setPosition({...ENTRY,yaw:0,roomId:"atrium"});}}>Open the floor plan instead <ArrowRight size={14}/></button>}
       {previousGallery&&BY_ID[previousGallery]&&previousGallery!=="atrium"&&(loaded||unavailable)&&
         <button type="button" className="museum-resume" onClick={()=>launch(previousGallery)}>Continue in {BY_ID[previousGallery].short} <ArrowRight size={14}/></button>}
@@ -260,8 +284,13 @@ function Visit(){
       <section className="museum-location" aria-live="polite">
         <span className="museum-label">{current.id==="arrival"?"ARRIVAL":`GALLERY ${String(ROOMS.indexOf(current)+1).padStart(2,"0")} / 10`}</span>
         <h1>{current.name}</h1>
+        {tour&&<p className="museum-tour-progress">{tour.title} · Stop {tour.step+1} of {tour.stops.length}{tour.paused?" · Paused":""}</p>}
         {target&&!arrived?<button className="museum-plain-action" type="button" onClick={onInterrupt}><Footprints size={13}/> Walking to {BY_ID[target].short} · Stop</button>:
-          tour&&arrived?<button type="button" className="museum-plain-action" onClick={goNext}>{tour.step<tour.stops.length-1?"Continue tour":"Finish tour"} <ArrowRight size={15}/></button>:
+          tour&&arrived?<div className="museum-tour-actions">
+            {tour.automatic&&motion&&tour.step<tour.stops.length-1&&<button type="button" className="museum-plain-action" onClick={()=>setTour(t=>({...t,paused:!t.paused}))}>{tour.paused?"Resume":"Pause tour"}</button>}
+            <button type="button" className="museum-plain-action" onClick={goNext}>{tour.step<tour.stops.length-1?"Next stop":"Finish tour"} <ArrowRight size={15}/></button>
+            <button type="button" className="museum-plain-action" onClick={onInterrupt}>End tour</button>
+          </div>:
           <p>{unavailable?current.description:"Look around, then approach a frame."}</p>}
       </section>
       {unavailable?<section className="museum-flat-fallback"><p>3D is unavailable on this device. Explore the same galleries through the floor plan and collection.</p><MuseumMap position={position} target={target} onChoose={walkTo} fallback/></section>:
@@ -280,7 +309,7 @@ function Visit(){
         {roomExhibits.length>0&&!searchText&&<section className="museum-nearby"><h3>In this room</h3>{roomExhibits.map(e=><button key={e.id} type="button" onClick={()=>showExhibit(e)}>{e.title} <ArrowRight size={15}/></button>)}</section>}
         <div className="museum-catalogue" aria-label="Gallery directory">{found.map(r=><button type="button" key={r.id} onClick={()=>walkTo(r.id)}><span>{r.short}</span><p>{r.description}</p></button>)}
         {!found.length&&<p>No galleries matched that search.</p>}</div></>}
-      {panel==="tours"&&<div className="museum-tour-list">{tours.map(t=><button type="button" key={t.title} onClick={()=>walkTo(t.rooms[0],{title:t.title,stops:t.rooms,step:0})}><Compass size={22}/><div><strong>{t.title}</strong><p>{t.intro}</p></div><span>{t.rooms.length} stops <ArrowRight size={16}/></span></button>)}</div>}
+      {panel==="tours"&&<div className="museum-tour-list"><button type="button" onClick={fullTour}><Compass size={22}/><div><strong>Start full tour</strong><p>A guided visit through all ten galleries. Pause or stop anytime.</p></div><span>10 stops <ArrowRight size={16}/></span></button>{tours.map(t=><button type="button" key={t.title} onClick={()=>walkTo(t.rooms[0],{title:t.title,stops:t.rooms,step:0})}><Compass size={22}/><div><strong>{t.title}</strong><p>{t.intro}</p></div><span>{t.rooms.length} stops <ArrowRight size={16}/></span></button>)}</div>}
       {panel==="settings"&&<div className="museum-settings">
         <label><span><strong>Entrance motion</strong><small>Skip the arrival camera move when off.</small></span><input type="checkbox" checked={motion} onChange={e=>{const v=e.target.checked;setMotion(v);save("motion",v?"motion":"still");}}/></label>
         <label><span><strong>Rendering quality</strong><small>Performance uses less GPU memory on phones.</small></span><select value={quality} onChange={e=>{setQuality(e.target.value);save("quality",e.target.value);}}><option value="balanced">Balanced</option><option value="cinematic">Cinematic</option><option value="performance">Performance</option></select></label>

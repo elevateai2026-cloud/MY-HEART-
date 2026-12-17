@@ -242,3 +242,8 @@
  .museum .museum-location,.museum .museum-minimap,.museum .museum-joystick:not([hidden]){bottom:14px}
  .museum .museum-arrival .museum-primary{min-height:38px}
 }
+
+.museum .museum-full-tour{display:inline-flex;align-items:center;gap:.5rem;color:#ffdfb4}
+.museum .museum-tour-actions{display:flex;flex-wrap:wrap;gap:.35rem .8rem}
+.museum .museum-location .museum-tour-progress{display:block;font:600 .68rem/1.3 system-ui,sans-serif;letter-spacing:.045em}
+.museum .museum-tour-actions .museum-plain-action{min-height:36px;margin-top:0;font-size:.66rem}

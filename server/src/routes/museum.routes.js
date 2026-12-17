@@ -1,6 +1,5 @@
 import { raw, Router } from "express";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
+import { sendPrivateImage } from "../supabase/private-image-stream.js";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { accessEnabled } from "../access/roles.js";
 import { db } from "../supabase/config.js";
@@ -64,9 +63,8 @@ export function createMuseumRouter({
     const derivative=preview&&photo.preview_url;
     const mime=derivative?"image/webp":photo.mime;
     if(req.method==="HEAD")return res.type(mime).end();
-    const object=await open(derivative||photo.object_url);
     res.type(mime);
-    await pipeline(Readable.fromWeb(object.body),res);
+    await sendPrivateImage(res,open,derivative||photo.object_url);
   }
   const cover=preview=>async(req,res)=>{
     const {rows:[legacy]}=await find(query,req.yearId,req.params.id);

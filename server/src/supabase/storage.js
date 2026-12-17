@@ -14,11 +14,12 @@ function key(value) {
   if(!keyPattern.test(bare))throw new Error("Invalid media object key");
   return bare;
 }
-async function request(method,path,body,type) {
+async function request(method,path,body,type,signal) {
   const secret=process.env.MONI_SUPABASE_SECRET_KEY;
   if(!secret||!(secret.startsWith("sb_secret_")||secret.startsWith("eyJ")))throw new Error("Supabase server key is required");
-  const response=await fetch(root()+"/storage/v1"+path,{method,redirect:"error",signal:AbortSignal.timeout(60000),headers:{apikey:secret,...(secret.startsWith("eyJ")?{Authorization:"Bearer "+secret}:{}),...(type?{"content-type":type}:{}),...(method==="POST"&&type!=="application/json"?{"x-upsert":"false"}:{})},body});
-  if(!response.ok){ await response.body?.cancel(); throw new Error(`Supabase Storage returned HTTP ${response.status}`); }
+  const timeout=AbortSignal.timeout(60000);
+  const response=await fetch(root()+"/storage/v1"+path,{method,redirect:"error",signal:signal?AbortSignal.any([timeout,signal]):timeout,headers:{apikey:secret,...(secret.startsWith("eyJ")?{Authorization:"Bearer "+secret}:{}),...(type?{"content-type":type}:{}),...(method==="POST"&&type!=="application/json"?{"x-upsert":"false"}:{})},body});
+  if(!response.ok){ await response.body?.cancel().catch(()=>{}); throw new Error(`Supabase Storage returned HTTP ${response.status}`); }
   return response;
 }
 export async function checkStorage() {
@@ -69,7 +70,7 @@ export async function displayPlans(documents,role="admin") {
   return documents.map(p=>({...p,image:urls[i++],photos:(p.photos??[]).map(f=>({...f,url:urls[i++]})),video:p.video?{...p.video,url:urls[i++]}:null}));
 }
 
-export function openPrivateImage(reference) {
+export function openPrivateImage(reference,signal) {
   if(!reference?.startsWith("supabase://"))throw new Error("Invalid private image reference");
-  return request("GET","/object/authenticated/"+currentBucket()+"/"+key(reference));
+  return request("GET","/object/authenticated/"+currentBucket()+"/"+key(reference),undefined,undefined,signal);
 }

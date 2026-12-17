@@ -53,3 +53,17 @@ All dimensions are in metres. Work inside `client/src/pages/museum/`.
 The browser requests the current covers first. Ordered previews in neighbouring galleries, the destination and the long atrium sight line can follow. The memory cache holds up to 12 covers on desktop and 10 for coarse pointers. Three reads can run together, with at most one legacy original. The server can return an original for a legacy cover, so background requests only include records with declared derivatives. The reader independently fetches the selected rendition. Selecting original size requests that photo alone. Both workflows retain authenticated no-store requests.
 
 Decoded bitmaps use EXIF orientation, are constrained to a 640 px long edge for display textures and closed after drawing. Replacement, cancellation and eviction release stale textures. A storage session change, sign-out or a denied media request unmounts the visit. No browser database, service worker or persistent photo cache was added. Local preferences contain the room and visitor settings only. The chapter link, owner middleware, year filter, original paths, ordered collections and database schema are unchanged. No migration or reimport is required for this renovation.
+
+### One-click museum tour
+At the entrance, choose **Start full tour**, or open **Tours** to start it
+from inside. It visits all ten galleries, pausing briefly in each and ending
+in the Forever Room. Next, pause/resume and end controls appear at each stop.
+Opening an exhibit or another panel pauses the automatic countdown. Visitors
+using reduced motion advance manually without camera travel. The accessible
+floor-plan view supports the same complete itinerary.
+
+Still views use sharper, pixel-budgeted rendering per quality profile; the
+drawing buffer reduces only during sustained slow camera movement and sharpens
+again when the camera settles. The setting does not change photo resolution.
+Private image delivery aborts when the visitor disconnects, and a timed-out
+image transfer cannot terminate the backend process.

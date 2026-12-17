@@ -1,6 +1,5 @@
 import { Router } from "express";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
+import { sendPrivateImage } from "../supabase/private-image-stream.js";
 import multer from "multer";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { accessEnabled } from "../access/roles.js";
@@ -94,8 +93,7 @@ router.get("/photos/:slot",async(req,res)=>{
   if(!photo||!validImage.has(photo.mime))return res.sendStatus(404);
   res.set("X-Content-Type-Options","nosniff").type(photo.mime);
   if(photo.image)return res.send(photo.image);
-  const object=await openPrivateImage(photo.object_url);
-  await pipeline(Readable.fromWeb(object.body),res);
+  await sendPrivateImage(res,openPrivateImage,photo.object_url);
 });
 
 router.post("/photos/:slot",(req,res,next)=>{

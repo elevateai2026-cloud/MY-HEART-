@@ -1,0 +1,251 @@
+import {Component,memo,useCallback,useEffect,useRef,useState} from "react";
+import {Canvas} from "@react-three/fiber";
+import {ACESFilmicToneMapping,SRGBColorSpace} from "three";
+import {Link} from "react-router-dom";
+import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Compass,Footprints,GalleryVerticalEnd,Map,Maximize2,Minimize2,Search,Settings,Volume2,X} from "lucide-react";
+import Architecture from "./Architecture";
+import MuseumNavigation from "./MuseumNavigation";
+import {routeTo} from "./museum-navigation";
+import MuseumMap,{MapDrawing} from "./MuseumMap";
+import ExhibitNote from "./ExhibitNote";
+import useMuseumExhibits from "./useMuseumExhibits";
+import {BY_ID,EXHIBITS,ROOMS,centerOf} from "./museum-layout";
+import "./museum.css";
+
+const MuseumArchitecture=memo(Architecture);
+
+const tours=[
+  {title:"The Collection",intro:"A full circuit, from the atrium to the last room.",rooms:["atrium","origins","places","little","secret","her","art","cinema","timeline","forever"]},
+  {title:"Her Gallery",intro:"A shorter visit through the portrait wing.",rooms:["her","art","cinema","forever"]},
+  {title:"Our Story",intro:"Follow the first chapter through to what comes next.",rooms:["origins","places","timeline","forever"]},
+];
+const start={x:0,z:26,yaw:0,roomId:"arrival"};
+function preference(key){try{return localStorage.getItem("museum."+key);}catch{return null;}}
+function save(key,value){try{localStorage.setItem("museum."+key,value);}catch{/* optional browser preference */}}
+function supportsMuseumGraphics(){
+  try{
+    const probe=document.createElement("canvas");
+    probe.width=probe.height=2;
+    const context=probe.getContext("webgl2");
+    if(!context)return false;
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  }catch{return false;}
+}
+function Loading(){return <div className="museum-loading" role="status"><span/> Opening the museum…</div>;}
+
+class SceneBoundary extends Component{
+  state={unavailable:false};
+  static getDerivedStateFromError(){return {unavailable:true};}
+  componentDidCatch(){this.props.onUnavailable();}
+  render(){return this.state.unavailable?null:this.props.children;}
+}
+
+function Thumbstick({onInput,active}){
+  const origin=useRef(null),[offset,setOffset]=useState({x:0,z:0});
+  function end(){
+    origin.current=null;onInput({x:0,z:0});setOffset({x:0,z:0});
+  }
+  return <div className="museum-joystick" aria-label="Move in the museum" hidden={!active}
+    onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
+      const r=e.currentTarget.getBoundingClientRect();origin.current={x:r.left+r.width/2,y:r.top+r.height/2,r:r.width*.41};}}
+    onPointerMove={e=>{
+      if(!origin.current)return;
+      const {x,y,r}=origin.current,dx=(e.clientX-x)/r,dz=(e.clientY-y)/r,n=Math.max(1,Math.hypot(dx,dz));
+      onInput({x:dx/n,z:-dz/n});setOffset({x:dx/n,z:dz/n});
+    }}
+    onLostPointerCapture={end} onPointerUp={end} onPointerCancel={end}>
+    <ArrowUp className="north"/><ArrowDown className="south"/><ArrowLeft className="west"/><ArrowRight className="east"/>
+    <span style={{transform:`translate(${offset.x*24}px,${offset.z*24}px)`}}/>
+  </div>;
+}
+
+function Modal({panel,onClose,children,headline}){
+  const node=useRef(null);
+  useEffect(()=>{
+    const el=node.current;
+    if(panel&&!el.open)el.showModal();
+    if(!panel&&el.open)el.close();
+  },[panel]);
+  return <dialog className="museum-dialog" ref={node} aria-labelledby="museum-dialog-title"
+    onCancel={e=>{e.preventDefault();onClose();}}
+    onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    {panel&&<section className={`museum-dialog-body museum-panel-${panel}`}>
+      <header className="museum-dialog-header">
+        <div><span className="museum-label">The Museum of Us</span><h2 id="museum-dialog-title">{headline}</h2></div>
+        <button type="button" className="museum-icon" aria-label="Close panel" onClick={onClose}><X size={21}/></button>
+      </header>
+      {children}
+    </section>}
+  </dialog>;
+}
+
+export default function Museum(){
+  const [loaded,setLoaded]=useState(false),[unavailable,setUnavailable]=useState(()=>!supportsMuseumGraphics());
+  const [entered,setEntered]=useState(false),[settled,setSettled]=useState(false);
+  const [panel,setPanel]=useState(null),[piece,setPiece]=useState(null),[position,setPosition]=useState(start);
+  const [command,setCommand]=useState(null),[target,setTarget]=useState(null),[tour,setTour]=useState(null);
+  const [arrived,setArrived]=useState(false),[query,setQuery]=useState("");
+  const [previousGallery]=useState(()=>preference("last-gallery"));
+  const gallerySeen=useRef(previousGallery);
+  const onVisitor=useCallback(view=>{
+    if(view.roomId!=="arrival"&&view.roomId!==gallerySeen.current){
+      gallerySeen.current=view.roomId;
+      save("last-gallery",view.roomId);
+    }
+    setPosition(view);
+  },[]);
+  const [quality,setQuality]=useState(()=>preference("quality")??(matchMedia("(pointer:coarse)").matches?"balanced":"high"));
+  const [motion,setMotion]=useState(()=>preference("motion")==="still"?false:!matchMedia("(prefers-reduced-motion:reduce)").matches);
+  const [fullscreen,setFullscreen]=useState(false);
+  const [audio,setAudio]=useState(false);
+  const root=useRef(null),clock=useRef(null),mobileInput=useRef({x:0,z:0}),wakeRef=useRef(null),sound=useRef(null);
+  const exhibits=useMuseumExhibits(position.roomId,settled);
+  const isPaused=Boolean(panel)||!settled;
+  const onUnavailable=useCallback(()=>{setLoaded(true);setUnavailable(true);},[]);
+  const close=useCallback(()=>{setPanel(null);},[]);
+  const showExhibit=useCallback(exhibit=>{setPiece(exhibit);setPanel("exhibit");},[]);
+  const onArrive=useCallback(()=>{
+    setArrived(true);
+  },[]);
+  function launch(gallery=null){
+    if(entered)return;
+    setEntered(true);
+    if(unavailable||!motion){
+      setSettled(true);
+      if(unavailable)setPosition({x:0,z:8,yaw:0,roomId:"atrium"});
+      if(gallery)walkTo(gallery);
+      return;
+    }
+    clock.current=setTimeout(()=>{setSettled(true);if(gallery)walkTo(gallery);},3050);
+  }
+  function walkTo(id,stop=null){
+    const r=BY_ID[id];if(!r)return;
+    const dest=id==="atrium"?{x:0,z:7}:centerOf(r);
+    setArrived(unavailable);
+    setTarget(id);
+    if(unavailable)setPosition({...dest,yaw:0,roomId:id});
+    else setCommand({roomId:id,...dest,stamp:performance.now()});
+    if(stop)setTour(stop);
+    close();
+  }
+  function goNext(){
+    if(!tour)return;
+    const step=tour.step+1;
+    if(step>=tour.stops.length){setTour(null);return;}
+    walkTo(tour.stops[step],{...tour,step});
+  }
+  async function toggleFullscreen(){
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await root.current?.requestFullscreen?.();
+    }catch{/* Browser may not grant fullscreen. */}
+  }
+  async function toggleAmbience(){
+    if(sound.current){
+      sound.current.stop();
+      sound.current=null;setAudio(false);return;
+    }
+    const Audio=window.AudioContext??window.webkitAudioContext;
+    if(!Audio)return;
+    try{
+      const context=new Audio(),mix=context.createGain();
+      mix.gain.setValueAtTime(0,context.currentTime);
+      mix.gain.linearRampToValueAtTime(.037,context.currentTime+1.7);
+      mix.connect(context.destination);
+      const voices=[110,164.81,220.38].map((frequency,i)=>{
+        const voice=context.createOscillator(),depth=context.createGain();
+        voice.frequency.value=frequency;voice.type="sine";depth.gain.value=.29/(i+1);
+        voice.connect(depth);depth.connect(mix);voice.start();return voice;
+      });
+      const playback={stop(){voices.forEach(v=>v.stop());void context.close().catch(()=>{});}};
+      sound.current=playback;
+      await context.resume();if(sound.current===playback)setAudio(true);
+    }catch{
+      sound.current?.stop();sound.current=null;setAudio(false);
+    }
+  }
+  useEffect(()=>{
+    const sync=()=>setFullscreen(document.fullscreenElement===root.current);
+    document.addEventListener("fullscreenchange",sync);
+    return ()=>{document.removeEventListener("fullscreenchange",sync);clearTimeout(clock.current);sound.current?.stop();sound.current=null;};
+  },[]);
+  const current=BY_ID[position.roomId]??BY_ID.atrium;
+  const route=target&&!arrived&&!unavailable?routeTo(position,command??{roomId:target}):[];
+  const roomExhibits=EXHIBITS.filter(e=>e.roomId===current.id);
+  const searchText=query.trim().toLowerCase();
+  const found=ROOMS.filter(r=>!searchText||`${r.name} ${r.description}`.toLowerCase().includes(searchText));
+  const title={map:"Find your way",tours:"Guided visits",collection:"The collection",settings:"Visitor settings",exhibit:"Exhibit notes"}[panel];
+
+  return <main ref={root} className="museum" data-museum-preview data-entered={entered} data-settled={settled}>
+    <div className="museum-world" aria-label="Real-time 3D museum">
+      {!unavailable&&<SceneBoundary onUnavailable={onUnavailable}>
+        <Canvas frameloop="demand" camera={{position:[0,1.9,26],fov:56,near:.09,far:155}} dpr={quality==="high"?[1,1.45]:.9}
+          gl={{antialias:quality==="high",alpha:false,powerPreference:"high-performance"}}
+          onCreated={({gl})=>{gl.toneMapping=ACESFilmicToneMapping;gl.toneMappingExposure=1.12;gl.outputColorSpace=SRGBColorSpace;setLoaded(true);}}
+          fallback={<span>This device cannot show the 3D view.</span>}>
+          <MuseumArchitecture entered={entered} onExhibit={showExhibit} quality={quality} exhibitTextures={exhibits.textures}/>
+          <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command}
+            mobileInput={mobileInput} wakeRef={wakeRef} onPosition={onVisitor} onArrive={onArrive}/>
+        </Canvas>
+      </SceneBoundary>}
+    </div>
+    <div className={`museum-vignette${entered?" museum-vignette-inside":""}`} aria-hidden="true"/>
+    <header className="museum-header">
+      <Link className="museum-return" to="/chapters"><ArrowLeft size={16}/> <span>Chapters</span></Link>
+      <span className="museum-wordmark">MONIVERSE <i/> III</span>
+      <span className="museum-private"><i/> Private preview</span>
+    </header>
+    {!loaded&&!unavailable&&<Loading/>}
+    {!entered&&<section className="museum-arrival">
+      <span className="museum-label"><i/> BIRTHDAY 2027 · THE PRIVATE COLLECTION</span>
+      <h1>The Museum<br/><em>of Us</em></h1>
+      <p>A place where our memories live forever.</p>
+      <button type="button" className="museum-primary" onClick={()=>launch()} disabled={!loaded&&!unavailable}>
+        {unavailable?"Open the accessible guide":"Enter the museum"} <ArrowRight size={18}/>
+      </button>
+      {!loaded&&!unavailable&&<button type="button" className="museum-resume" onClick={()=>{onUnavailable();setEntered(true);setSettled(true);setPosition({x:0,z:8,yaw:0,roomId:"atrium"});}}>Open the floor plan instead <ArrowRight size={14}/></button>}
+      {previousGallery&&BY_ID[previousGallery]&&previousGallery!=="atrium"&&(loaded||unavailable)&&
+        <button type="button" className="museum-resume" onClick={()=>launch(previousGallery)}>Continue in {BY_ID[previousGallery].short} <ArrowRight size={14}/></button>}
+      <small>THREE WINGS · TEN GALLERIES</small>
+    </section>}
+    {entered&&settled&&<>
+      <div className="museum-toolbar" aria-label="Museum tools">
+        <button type="button" onClick={()=>setPanel("map")} aria-label="Museum map"><Map size={17}/><span>Map</span></button>
+        <button type="button" onClick={()=>setPanel("collection")} aria-label="Collection"><GalleryVerticalEnd size={17}/><span>Collection</span></button>
+        <button type="button" onClick={()=>setPanel("tours")} aria-label="Guided visits"><Compass size={17}/><span>Tours</span></button>
+        <button type="button" onClick={()=>setPanel("settings")} aria-label="Visitor settings"><Settings size={17}/></button>
+        <button type="button" onClick={toggleFullscreen} aria-label={fullscreen?"Exit fullscreen":"Fullscreen"}>{fullscreen?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
+      </div>
+      <section className="museum-location" aria-live="polite">
+        <span className="museum-label">{current.id==="arrival"?"ARRIVAL":`GALLERY ${String(ROOMS.indexOf(current)+1).padStart(2,"0")} / 10`}</span>
+        <h1>{current.name}</h1>
+        {target&&!arrived?<p><Footprints size={13}/> Walking to {BY_ID[target].short}</p>:
+          tour&&arrived?<button type="button" className="museum-plain-action" onClick={goNext}>{tour.step<tour.stops.length-1?"Continue tour":"Finish tour"} <ArrowRight size={15}/></button>:
+          <p>{unavailable?current.description:"Look around, then approach a frame."}</p>}
+      </section>
+      {unavailable?<section className="museum-flat-fallback"><p>3D is unavailable on this device. Explore the same galleries through the floor plan and collection.</p><MuseumMap position={position} target={target} onChoose={walkTo} fallback/></section>:
+      <>
+        <button type="button" className="museum-minimap" aria-label="Open live museum map" onClick={()=>setPanel("map")}>
+          <span>FLOOR 01 <Compass size={13}/></span><MapDrawing position={position} route={route} target={target} compact/>
+        </button>
+        <Thumbstick onInput={value=>{mobileInput.current=value;wakeRef.current?.();}} active={!panel}/>
+        <div className="museum-control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk <i/> Drag to look <i/> Click the floor to move</div>
+        <div className="museum-touch-hint">Drag to look · Tap the floor to walk</div>
+      </>}
+    </>}
+    <Modal panel={panel} headline={title} onClose={close}>
+      {panel==="map"&&<MuseumMap position={position} route={route} target={target} onChoose={walkTo} fallback={unavailable}/>}
+      {panel==="collection"&&<><label className="museum-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search galleries" aria-label="Search galleries"/></label>
+        {roomExhibits.length>0&&!searchText&&<section className="museum-nearby"><h3>In this room</h3>{roomExhibits.map(e=><button key={e.id} type="button" onClick={()=>showExhibit(e)}>{e.title} <ArrowRight size={15}/></button>)}</section>}
+        <div className="museum-catalogue" aria-label="Gallery directory">{found.map(r=><button type="button" key={r.id} onClick={()=>walkTo(r.id)}><span>{r.short}</span><p>{r.description}</p></button>)}
+        {!found.length&&<p>No galleries matched that search.</p>}</div></>}
+      {panel==="tours"&&<div className="museum-tour-list">{tours.map(t=><button type="button" key={t.title} onClick={()=>walkTo(t.rooms[0],{title:t.title,stops:t.rooms,step:0})}><Compass size={22}/><div><strong>{t.title}</strong><p>{t.intro}</p></div><span>{t.rooms.length} stops <ArrowRight size={16}/></span></button>)}</div>}
+      {panel==="settings"&&<div className="museum-settings">
+        <label><span><strong>Entrance motion</strong><small>Skip the arrival camera move when off.</small></span><input type="checkbox" checked={motion} onChange={e=>{const v=e.target.checked;setMotion(v);save("motion",v?"motion":"still");}}/></label>
+        <label><span><strong>Rendering quality</strong><small>Balanced mode is lighter on phones and laptops.</small></span><select value={quality} onChange={e=>{setQuality(e.target.value);save("quality",e.target.value);}}><option value="balanced">Balanced</option><option value="high">High</option></select></label>
+        <label><span><strong>Soft ambience</strong><small>Optional, off by default.</small></span><button type="button" aria-pressed={audio} aria-label="Toggle soft ambience" onClick={toggleAmbience}><Volume2 size={17}/> {audio?"On":"Off"}</button></label></div>}
+      {panel==="exhibit"&&piece&&<ExhibitNote key={piece.id} piece={piece} record={exhibits.records?.[piece.id]} curatorReady={Boolean(exhibits.records)} onSaved={exhibits.save}/>}
+    </Modal>
+  </main>;
+}

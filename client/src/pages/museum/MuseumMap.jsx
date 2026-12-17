@@ -1,70 +1,114 @@
-import {Compass,LocateFixed,Minus,Plus,RotateCcw} from "lucide-react";
-import {useId,useState} from "react";
-import {ALL_ROOMS,DOORS,ROOMS,centerOf} from "./museum-layout";
+import {Compass,LocateFixed,Minus,Plus,RotateCcw,RotateCw} from "lucide-react";
+import {useRef,useState} from "react";
+import {ALL_ROOMS,ROOMS,WALLS,OBSTACLES,EXHIBITS,centerOf} from "./museum-layout";
 
-const large="-44 -46 74 83";
-const tiny="-44 -49 73 79";
-const pathPoints=points=>points.map(p=>`${p.x},${p.z}`).join(" ");
+const points=vertices=>vertices.map(p=>p.join(",")).join(" ");
+const wallEnds=s=>s.axis==="z"?[[s.from,s.at],[s.to,s.at]]:[[s.at,s.from],[s.at,s.to]];
+const pin=e=>e.axis==="x"?[e.at+e.side*.56,e.along]:[e.along,e.at+e.side*.56];
+const corners=({x0,x1,z0,z1})=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+const number=i=>String(i).padStart(2,"0");
+const initial=.53;
 
-export function MapDrawing({position,route=[],target,onChoose,compact=false}){
-  const grid=useId();
-  return <svg className="museum-floorplan" viewBox={compact?tiny:large} aria-hidden="true">
-    <defs><pattern id={grid} width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 3V0h3" fill="none" stroke="#b79d6a" strokeOpacity=".13" strokeWidth=".10"/></pattern></defs>
-    <rect x="-45" y="-49" width="79" height="89" fill={`url(#${grid})`}/>
+function Details({position,route=[],project,compact}){
+  if(!position)return null;
+  const [x,y]=project(position.x,position.z,.5),yaw=position.yaw??0;
+  const [u,v]=project(position.x-Math.sin(yaw),position.z-Math.cos(yaw),.5);
+  const theta=Math.atan2(u-x,y-v)*180/Math.PI;
+  return <g pointerEvents="none">
+    {!compact&&EXHIBITS.map(e=>{
+      const [x,y]=project(...pin(e),.38);
+      return <circle key={e.id} cx={x} cy={y} r=".39" fill="#ffdda1"/>;
+    })}
+    {route.length>1&&<polyline points={points(route.map(p=>project(p.x,p.z,.35)))} stroke="#ffcd81" strokeWidth=".45" strokeDasharray="1.25 .75" fill="none"/>}
+    <g transform={`translate(${x} ${y}) rotate(${theta})`}>
+      <circle r="1.9" fill="#211e1c" stroke="#ffe2b0" strokeWidth=".21"/>
+      <path d="M0 -1.45 1.04 1.08 0 .65 -1.04 1.08Z" fill="#ffe1a1"/>
+    </g>
+  </g>;
+}
+
+const straight=(x,z)=>[x,z];
+export function MapDrawing({position,route,target,onChoose,compact=false}){
+  return <svg className="museum-floorplan" viewBox="-42 -46 73 81" aria-hidden="true">
     {ALL_ROOMS.map((room,index)=>{
       const c=centerOf(room),here=position?.roomId===room.id;
-      return <g key={room.id} className={onChoose&&room.id!=="arrival"?"museum-map-room":undefined} onClick={onChoose&&room.id!=="arrival"?()=>onChoose(room.id):undefined}>
-        <rect x={room.x0+.3} y={room.z0+.3} width={room.x1-room.x0-.6} height={room.z1-room.z0-.6} rx=".3"
-          fill={room.palette} fillOpacity={here?".24":room.id===target?".21":".09"}
-          stroke={here?"#f4d5a1":room.palette} strokeOpacity={here?"1":".63"} strokeWidth={here?".37":".18"}/>
-        <text x={c.x} y={c.z+.55} fill={here?"#fff2cc":"#d7baa0"} fontSize={compact?"2":"1.75"} textAnchor="middle">{index?String(index).padStart(2,"0"):"✧"}</text>
+      return <g key={room.id} className="museum-map-room" onClick={index&&onChoose?()=>onChoose(room.id):undefined}>
+        <rect x={room.x0} y={room.z0} width={room.x1-room.x0} height={room.z1-room.z0}
+          fill={room.palette} fillOpacity={here?".42":room.id===target?".32":".14"}/>
+        <text x={c.x} y={c.z+(compact?.6:1.5)} fill={here?"#fff2cc":"#ecd6bc"} fontSize={compact?2.8:2.1} textAnchor="middle">{index?number(index):"Entry"}</text>
       </g>;
     })}
-    {DOORS.map(d=>d.axis==="z"?<line key={d.b} x1={d.from} x2={d.to} y1={d.at} y2={d.at} stroke="#d7b98a" strokeWidth=".34"/>:
-      <line key={d.b} x1={d.at} x2={d.at} y1={d.from} y2={d.to} stroke="#d7b98a" strokeWidth=".34"/>)}
-    {route.length>1&&<polyline points={pathPoints(route)} stroke="#efbd82" strokeWidth=".44" strokeDasharray="1.1 .82" strokeLinecap="round" strokeLinejoin="round" fill="none"/>}
-    {position&&<g transform={`translate(${position.x} ${position.z}) rotate(${-(position.yaw??0)*180/Math.PI})`}>
-      <circle r="1.8" fill="#ffc994" fillOpacity=".14"/>
-      <path d="M0 -1.7 1.2 1.33 0 .86 -1.2 1.33Z" fill="#fbd7a5" stroke="#261a15" strokeWidth=".21"/>
-    </g>}
-    <path d="M24 -36v-6m-1.4 2 1.4-2 1.4 2" stroke="#d5b784" strokeWidth=".25" fill="none"/><text x="24" y="-43" fill="#d5b784" fontSize="1.55" textAnchor="middle">N</text>
+    <g pointerEvents="none">
+      {!compact&&OBSTACLES.map((o,i)=><polygon key={i} points={points(corners(o))} fill="#d7b98a" fillOpacity=".21"/>)}
+      {WALLS.map((s,i)=><polyline key={i} points={points(wallEnds(s))} stroke="#d6bc97" strokeWidth={compact?.57:.38} strokeLinecap="square"/>)}
+      {!compact&&ROOMS.map(room=>{
+        const {x,z}=centerOf(room);
+        return <text key={room.id} x={x} y={z-1.6} textAnchor="middle" fill="#f9e2c3" fontSize="1.32">{room.short}</text>;
+      })}
+    </g>
+    <Details {...{position,route,compact}} project={straight}/>
+    <path d="M27 -35v-6m-1.4 2 1.4-2 1.4 2" stroke="#d5b784" strokeWidth=".25" fill="none"/>
+    <text x="27" y="-42" fill="#d5b784" fontSize="1.55" textAnchor="middle">N</text>
   </svg>;
 }
 
-function Dollhouse({position,target,onChoose}){
-  const [angle,setAngle]=useState(.58),[zoom,setZoom]=useState(1);
-  const rotate=n=>setAngle(a=>a+n);
-  const project=(x,y,z)=>{
-    const cc=Math.cos(angle),ss=Math.sin(angle),a=x+7,b=z+7;
-    return [48+(a*cc-b*ss)*zoom,45+((a*ss+b*cc)*.56-y*.86)*zoom];
-  };
-  const poly=points=>points.map(p=>p.join(",")).join(" ");
-  const surfaces=ROOMS.flatMap(room=>{
-    const {x0,x1,z0,z1,height}=room;
-    const h=height*.52;
-    const r=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
-    const center=centerOf(room);
-    return [
-      {room,id:room.id+"floor",shade:room.palette,opacity:.22,polygon:r.map(([x,z])=>project(x,0,z)),depth:project(center.x,0,center.z)[1]-.03,roof:true},
-      ...r.map(([x,z],idx)=>{
-        const [a,b]=r[(idx+1)%4],cornerA=project(x,0,z),cornerB=project(a,0,b);
-        return {room,id:room.id+idx,shade:room.palette,opacity:.24,polygon:[cornerA,cornerB,project(a,h,b),project(x,h,z)],depth:(cornerA[1]+cornerB[1])/2};
-      }),
-    ];
-  }).sort((a,b)=>a.depth-b.depth);
-  const pos=position&&project(position.x,1.2,position.z);
+// Orthographic cutaway. Depth-sort the short masonry sections and furniture
+// after projecting them, without another GPU context or any exhibit textures.
+function Dollhouse({position,target,onChoose,route}){
+  const [angle,setAngle]=useState(initial),[zoom,setZoom]=useState(1);
+  const drag=useRef(null),moved=useRef(false);
+  const cc=Math.cos(angle),ss=Math.sin(angle);
+  const project=(x,z,y=0)=>[48+((x+7)*cc-(z+5)*ss)*zoom,40+(((x+7)*ss+(z+5)*cc)*.64-y*.82)*zoom];
+  const parts=[];
+  function block(rect,h,colour,key){
+    const foot=corners(rect),top=foot.map(([x,z])=>project(x,z,h)),base=foot.map(([x,z])=>project(x,z));
+    const {x,z}=centerOf(rect);
+    parts.push({depth:project(x,z)[1],group:<g key={key}>
+      {base.map(([x,y],j)=>{
+        const n=(j+1)%4;
+        return base[n][0]<x?<polygon key={j} points={points([[x,y],base[n],top[n],top[j]])} fill={j%2?"#8a7157":"#594e40"}/>:null;
+      })}
+      <polygon points={points(top)} fill={colour} stroke="#433b32" strokeWidth=".07"/>
+    </g>});
+  }
+  for(const [i,s] of WALLS.entries()){
+    const [[x,z],[X,Z]]=wallEnds(s);
+    block({x0:x-.16,x1:X+.16,z0:z-.16,z1:Z+.16},s.height*.37,"#e7d4b4","w"+i);
+  }
+  for(const [i,o] of OBSTACLES.entries()){
+    const high=o.roomId==="atrium"&&!o.guide;
+    block(o,high?3:o.roomId==="arrival"?.12:o.guide?1.18:.59,high?"#f9ebda":"#bf9263","f"+i);
+  }
+  function start(e){moved.current=false;drag.current={x:e.clientX,angle};}
+  function spin(e){
+    const from=drag.current;
+    if(!from||Math.abs(e.clientX-from.x)<4&&!moved.current)return;
+    moved.current=true;
+    e.currentTarget.setPointerCapture(e.pointerId);setAngle(from.angle+(e.clientX-from.x)*.012);
+  }
   return <>
-    <svg className="museum-dollhouse" viewBox="0 0 96 88" aria-label="Rotatable architectural dollhouse">
-      {surfaces.map(s=><polygon key={s.id} className="museum-map-room" onClick={()=>onChoose(s.room.id)} points={poly(s.polygon)}
-        fill={s.shade} fillOpacity={s.room.id===target?.id?".36":s.opacity} stroke={s.shade} strokeOpacity=".65" strokeWidth=".27"/>)}
-      {pos&&<circle cx={pos[0]} cy={pos[1]} r="1.1" fill="#ffdb9f" stroke="#1a1412" strokeWidth=".24"/>}
+    <svg className="museum-dollhouse" viewBox="0 0 96 78" aria-label="Rotatable architectural dollhouse"
+      onPointerDown={start} onPointerMove={spin} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}>
+      {ALL_ROOMS.map(room=><polygon key={room.id} className="museum-map-room"
+        onClick={()=>{if(!moved.current&&room.id!=="arrival")onChoose(room.id);}}
+        points={points(corners(room).map(([x,z])=>project(x,z)))}
+        fill={room.palette} fillOpacity={room.id===target||room.id===position.roomId?.86:.4}
+        stroke="#dfc6a1" strokeWidth=".18"/>)}
+      <g pointerEvents="none">
+        {parts.sort((a,b)=>a.depth-b.depth).map(p=>p.group)}
+        {ROOMS.map((r,i)=>{
+          const c=centerOf(r),[x,y]=project(c.x,c.z,.8);
+          return <text key={r.id} x={x} y={y} textAnchor="middle" fontSize="2.9" fill="#fff2d3" stroke="#33251a" strokeWidth=".53" paintOrder="stroke">{number(i+1)}</text>;
+        })}
+      </g>
+      <Details {...{position,route,project}}/>
     </svg>
     <div className="museum-map-tools" aria-label="Dollhouse controls">
-      <button type="button" aria-label="Rotate left" onClick={()=>rotate(-Math.PI/10)}>↶</button>
-      <button type="button" aria-label="Rotate right" onClick={()=>rotate(Math.PI/10)}>↷</button>
-      <button type="button" aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(.65,z-.1))}><Minus size={17}/></button>
-      <button type="button" aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(1.35,z+.1))}><Plus size={17}/></button>
-      <button type="button" aria-label="Reset map view" onClick={()=>{setAngle(.58);setZoom(1);}}><RotateCcw size={15}/></button>
+      <button type="button" aria-label="Rotate left" onClick={()=>setAngle(a=>a-.31)}><RotateCcw size={15}/></button>
+      <button type="button" aria-label="Rotate right" onClick={()=>setAngle(a=>a+.31)}><RotateCw size={15}/></button>
+      <button type="button" aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(.65,z-.12))}><Minus size={17}/></button>
+      <button type="button" aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(1.6,z+.12))}><Plus size={17}/></button>
+      <button type="button" aria-label="Reset map view" onClick={()=>{setAngle(initial);setZoom(1);}}>Reset</button>
     </div>
   </>;
 }
@@ -76,12 +120,12 @@ export default function MuseumMap({position,route,target,onChoose,fallback}){
         <button type="button" aria-pressed={mode==="plan"} onClick={()=>setMode("plan")}><Compass size={15}/> Floor plan</button>
         <button type="button" aria-pressed={mode==="dollhouse"} onClick={()=>setMode("dollhouse")}>Dollhouse</button>
       </div>
-      {mode==="plan"?<MapDrawing position={position} route={route} target={target} onChoose={onChoose}/>:<Dollhouse position={position} target={{id:target}} onChoose={onChoose}/>}
+      {mode==="plan"?<MapDrawing position={position} route={route} target={target} onChoose={onChoose}/>:<Dollhouse position={position} route={route} target={target} onChoose={onChoose}/>}
       <span className="museum-map-legend"><LocateFixed size={14}/> {fallback?"Select a gallery to read its description.":"Select a gallery and follow the lit route."}</span>
     </div>
     <div className="museum-map-index">
       {ROOMS.map((room,i)=><button key={room.id} type="button" aria-pressed={room.id===target} onClick={()=>onChoose(room.id)}>
-        <span>{String(i+1).padStart(2,"0")}</span><strong>{room.name}</strong>{position?.roomId===room.id&&<em>Here</em>}
+        <span>{String(i+1).padStart(2,"0")}</span><strong>{room.name}</strong><span title="Exhibit frames">{EXHIBITS.filter(e=>e.roomId===room.id).length} fr.</span>{position?.roomId===room.id&&<em>Here</em>}
       </button>)}
     </div>
   </div>;

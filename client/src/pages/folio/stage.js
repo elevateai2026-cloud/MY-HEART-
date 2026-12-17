@@ -5,9 +5,11 @@ import {bindCamera} from "./camera";
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const ease=t=>t<=0?0:t>=1?1:t*t*t*(t*(t*6-15)+10);
 const duration=12.8;
+// Compress the automatic opener; the Replay control still plays the uncut scene.
+const openingRate=2.65;
 
 export function mount(host, data, phrase, report){
-  let canvas,renderer,gl,frame=0,last=0,slow=0,quality=1,disposed=false;
+  let canvas,renderer,gl,frame=0,last=0,slow=0,quality=1,disposed=false, introRate=openingRate;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const home={x:data.width*.5,y:data.height*.5,z:1};
   const target={...home},camera={...home};
@@ -27,8 +29,9 @@ export function mount(host, data, phrase, report){
     target.z=Math.min(target.z,limit);
     const ceiling=gl?2.25:2.6;
     s.dpr=Math.min(Math.sqrt(4000000/(s.w*s.h)),Math.max(1,Math.max(gl?1.35:1.45,Math.min(ceiling,devicePixelRatio))*quality));
-    canvas.width=Math.round(s.w*s.dpr);
-    canvas.height=Math.round(s.h*s.dpr);
+    const width=Math.round(s.w*s.dpr), height=Math.round(s.h*s.dpr);
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
     wake();
   }
   function configure(useGPU){
@@ -83,7 +86,7 @@ export function mount(host, data, phrase, report){
   }
   function action(name){
     finish();
-    if(name==="replay"&&!reduced.matches){s.time=0;last=0;reset(true);}
+    if(name==="replay"&&!reduced.matches){s.time=0;last=0;introRate=1;reset(true);}
     if(name==="reset")reset();
     if(name==="scatter"&&!reduced.matches){reset();burst=0;}
     if(name==="wave")s.wave=0;
@@ -120,7 +123,7 @@ export function mount(host, data, phrase, report){
     const dt=last?Math.min(.75,(now-last)/1000):0;
     if(last && dt>.038 && ++slow===14 && quality>.65){quality*=.79;slow=0;resize();}
     last=now;
-    s.time=Math.min(duration,s.time+dt);
+    s.time=Math.min(duration,s.time+dt*introRate);
     burst+=dt;
     s.scatter=ease((burst-.45)/1.55)*(1-ease((burst-2.28)/2.25));
     s.wave=Math.min(1,s.wave+dt*.53);

@@ -7,7 +7,8 @@ import "./Valentine.css";
 import "./ValentinePresentation.css";
 import "./ValentineEdition.css";
 
-const Folio=lazy(()=>import("./folio/Folio"));
+const loadFolio=()=>import("./folio/Folio");
+const Folio=lazy(loadFolio);
 const edition="/moniverse/valentine/edition";
 const memories=[["noticed","When I noticed you"],["missed","When I missed you"],["knew","When I knew"]];
 const greetings=["Rose Day","Propose Day","Chocolate Day","Teddy Day","Promise Day","Hug Day","Kiss Day"];
@@ -102,8 +103,10 @@ function LetterReader({paragraphs=emptyLetter,heading,onContinue}){
       <button type="button" className="rose-letter-fold" ref={!folded?foldButton:undefined} onClick={toggleFold} hidden={folded}><BookOpen size={17}/> Refold letter</button>
     </header>
     {folded?<div className="rose-folded-letter">
-      <img src="/moniverse/valentine/invitation-envelope.webp" alt="" decoding="async"/>
-      <button type="button" className="rose-button" ref={foldButton} onClick={toggleFold}>Open the letter <ArrowRight size={17}/></button>
+      <button type="button" className="rose-book-cover" ref={foldButton} onClick={toggleFold}>
+        <img src={edition+"/moniverse-book.webp"} width={591} height={794} alt="" decoding="async"/>
+        <span className="rose-button">Open the letter <ArrowRight size={17}/></span>
+      </button>
     </div>:<>
       <div className="rose-book" ref={book}>
         <article className="rose-book-leaf rose-book-measure" aria-hidden="true"><div className="rose-book-copy" ref={probe}/></article>
@@ -121,7 +124,7 @@ function LetterReader({paragraphs=emptyLetter,heading,onContinue}){
   </section>;
 }
 
-function PrivatePhoto({slot,alt,fit}){
+function PrivatePhoto({slot,alt,fit,onLoad}){
   const [photo,setPhoto]=useState(null);
   useEffect(()=>{
     const ctrl=new AbortController();let url;
@@ -133,10 +136,14 @@ function PrivatePhoto({slot,alt,fit}){
   },[slot]);
   if(photo?.slot!==slot)return <div className="rose-photo-state" role="status">Opening photo…</div>;
   if(photo.error)return <div className="rose-photo-state" role="status">Photo unavailable. Reopen this card to retry.</div>;
-  return <img className={fit?"rose-photo fit":"rose-photo"} src={photo.url} alt={alt} decoding="async"/>;
+  return <img className={fit?"rose-photo fit":"rose-photo"} src={photo.url} alt={alt} decoding="async" onLoad={onLoad}/>;
 }
 function MemoryCard({slot,label,caption,story,hasPhoto}){
   const [expanded,setExpanded]=useState(false);
+  const [sourceRatio,setSourceRatio]=useState(null);
+  const rotated=slot==="knew";
+  const profile=slot==="noticed"&&!expanded;
+  const displayedRatio=profile?0.7:sourceRatio??(rotated?16/9:9/16);
   const number=memories.findIndex(([id])=>id===slot)+1;
   return <div className={`rose-memory-layout${expanded?" rose-memory-expanded":""}${hasPhoto?"":" rose-memory-text-only"}`}>
     <div className="rose-memory-story">
@@ -145,9 +152,12 @@ function MemoryCard({slot,label,caption,story,hasPhoto}){
       <ChapterRule/>
       <p className="rose-memory-story-text">{story??"A memory to come."}</p>
     </div>
-    {hasPhoto&&<figure className="rose-memory-frame">
-      <div className={`rose-memory-image${slot==="noticed"&&!expanded?" rose-memory-profile":""}`}>
-        <PrivatePhoto slot={slot} alt={label} fit/>
+    {hasPhoto&&<figure className="rose-memory-frame" style={{"--memory-ratio":displayedRatio}}>
+      <div className={`rose-memory-image${profile?" rose-memory-profile":""}${rotated?" rose-memory-rotated":""}`}>
+        <PrivatePhoto slot={slot} alt={label} fit onLoad={e=>{
+          const {naturalWidth:w,naturalHeight:h}=e.currentTarget;
+          if(w&&h)setSourceRatio(rotated?h/w:w/h);
+        }}/>
       </div>
       <figcaption className="rose-memory-photo-controls">
         {caption&&<span>{caption}</span>}
@@ -230,6 +240,17 @@ export default function Valentine(){
     return ()=>{ctrl.abort();clearInterval(timer);window.removeEventListener("focus",read);};
   },[retry]);
   useEffect(()=>()=>clearTimeout(openTimer.current),[]);
+  const canWarmPortrait=Boolean(data?.folio&&!error);
+  useEffect(()=>{
+    if(!canWarmPortrait||navigator.connection?.saveData)return;
+    const warm=()=>{void loadFolio().catch(()=>{});};
+    if(typeof window.requestIdleCallback==="function"){
+      const timer=window.requestIdleCallback(warm,{timeout:700});
+      return ()=>window.cancelIdleCallback(timer);
+    }
+    const timer=window.setTimeout(warm,125);
+    return ()=>window.clearTimeout(timer);
+  },[canWarmPortrait]);
   useEffect(()=>{
     const el=dialogRef.current;
     if(dialog&&!el.open)el.showModal();
@@ -344,7 +365,9 @@ export default function Valentine(){
           <span>FEB 7–14</span>
         </header>
         <div className="rose-scrap-grid">{gallerySlots.map(id=><button type="button" className={`rose-print${id==="date"?" rose-print-date":""}`} key={id} onClick={e=>openDialog(e,id==="date"?"date":"day",id)}>
-          {data.photos[id]?<PrivatePhoto slot={id} alt={id==="date"?"Our date":greetings[Number(id)-7]}/>:<div className="rose-print-empty"><Camera size={24}/>Photo to come</div>}
+          <div className="rose-scrap-visual">
+            {data.photos[id]?<PrivatePhoto slot={id} alt={id==="date"?"Our date":greetings[Number(id)-7]}/>:<div className="rose-print-empty"><Camera size={24}/>Photo to come</div>}
+          </div>
           <strong className="rose-print-title"><time dateTime={`2027-02-${id==="date"?"14":id.padStart(2,"0")}`}>FEB {id==="date"?14:id}</time>{id==="date"?"Our chosen date":greetings[Number(id)-7]}</strong>
           {data.photos[id]?.caption&&<small>{data.photos[id].caption}</small>}
         </button>)}</div>

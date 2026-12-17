@@ -2,7 +2,6 @@ import { lazy,Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { loadValentine } from "../lib/valentine-preload";
 import ChapterPicker from "../pages/ChapterPicker";
-import AdminUsers from "../pages/AdminUsers";
 import ProtectedRoute from "../components/ProtectedRoute";
 import { yearLoginRoute } from "./YearLogin/router";
 import { landingPageRoute } from "./LandingPage/router";
@@ -19,6 +18,11 @@ function world(path,load){
   return {path:`/year/:slug/${path}`,element:<Suspense fallback={worldLoading}><Page/></Suspense>};
 }
 
+function adminUsers(){
+  const Page=lazy(()=>import("../pages/AdminUsers"));
+  return <Suspense fallback={worldLoading}><Page/></Suspense>;
+}
+
 function valentine(){
   const Page=lazy(loadValentine);
   return <Suspense fallback={worldLoading}><Page/></Suspense>;
@@ -33,7 +37,7 @@ export const router=createBrowserRouter([
       {path:"/valentine-2027",element:valentine()},
       landingPageRoute,
       universeHomeRoute,
-      {path:"/year/:slug/users",element:<AdminUsers/>},
+      {path:"/year/:slug/users",element:adminUsers()},
       world("gallery",()=>import("../pages/ConstellationGallery")),
       world("timeline",()=>import("../pages/MemoryTimeline")),
       world("quiz",()=>import("../pages/BirthdayQuest")),

@@ -64,3 +64,28 @@
 @media (max-width:700px){
   .foil-board{height:clamp(285px,calc(100dvh - 210px),780px)}
 }
+
+/* Use the available viewport for the actual art. Keep the title readable
+   while the authenticated image data and animation start. */
+.rose-portrait-dialog .foil-page{
+  width:100%;max-width:none;min-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+  display:flex;flex-direction:column;
+}
+.rose-portrait-dialog .foil-dedication h1,
+.rose-portrait-dialog .foil-note,
+.rose-portrait-dialog .foil-dedication .rose-rule{opacity:1;transform:none}
+.rose-portrait-dialog .foil-dedication .rose-rule{margin:4px auto}
+.rose-portrait-dialog .foil-dedication h1{font-size:clamp(1.65rem,min(4vw,5.25dvh),3.7rem)}
+.rose-portrait-dialog .foil-board:not(.foil-expanded):not(:fullscreen){
+  width:100%;flex:1;min-height:clamp(270px,55dvh,490px);height:auto;margin:8px 0 0;
+}
+.rose-portrait-dialog .foil-end{
+  margin:7px auto 0;padding:0 10px 2px;
+  font-size:clamp(.73rem,1.05vw,1rem);line-height:1.18;
+}
+.rose-portrait-dialog .foil-end p{margin:3px auto 2px}
+.rose-portrait-dialog .foil-end em{font-size:clamp(.85rem,1.22vw,1.2rem)}
+@media(max-width:700px){
+  .rose-portrait-dialog .foil-board:not(.foil-expanded):not(:fullscreen){min-height:260px;margin-top:6px}
+  .rose-portrait-dialog .foil-tools{margin-block:3px 8px}
+}

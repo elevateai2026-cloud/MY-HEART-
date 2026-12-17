@@ -26,7 +26,7 @@ export function mount(host, data, phrase, report){
     limit=Math.ceil(24/(base*data.dy*.5*.835));
     target.z=Math.min(target.z,limit);
     const ceiling=gl?2.25:2.6;
-    s.dpr=Math.min(Math.sqrt(4400000/(s.w*s.h)),Math.max(gl?1.35:2,Math.min(ceiling,devicePixelRatio*quality)));
+    s.dpr=Math.min(Math.sqrt(4000000/(s.w*s.h)),Math.max(1,Math.max(gl?1.35:1.45,Math.min(ceiling,devicePixelRatio))*quality));
     canvas.width=Math.round(s.w*s.dpr);
     canvas.height=Math.round(s.h*s.dpr);
     wake();
@@ -35,7 +35,7 @@ export function mount(host, data, phrase, report){
     renderer?.dispose();
     canvas=document.createElement("canvas");
     canvas.setAttribute("aria-hidden","true");
-    gl=useGPU && canvas.getContext("webgl2",{alpha:true,antialias:false,depth:false,stencil:false});
+    gl=useGPU && canvas.getContext("webgl2",{alpha:true,antialias:false,preserveDrawingBuffer:true,depth:false,stencil:false});
     if(gl){
       try {renderer=gpu(gl,data,phrase);}
       catch {renderer=null;return configure(false);}
@@ -117,8 +117,8 @@ export function mount(host, data, phrase, report){
   }
   function draw(now){
     frame=0;
-    const dt=last?Math.min(.15,(now-last)/1000):0;
-    if(gl && last && dt>.038 && ++slow===14 && quality>.65){quality*=.79;slow=0;resize();}
+    const dt=last?Math.min(.75,(now-last)/1000):0;
+    if(last && dt>.038 && ++slow===14 && quality>.65){quality*=.79;slow=0;resize();}
     last=now;
     s.time=Math.min(duration,s.time+dt);
     burst+=dt;
@@ -148,7 +148,7 @@ export function mount(host, data, phrase, report){
       camera.z=z;
     }
     Object.assign(s,camera,{scale:camera.z*base});
-    s.active=Math.min(data.count,1+Math.floor(data.count*clamp((s.time-1.28)/3.65,0,1)**4));
+    s.visibleCount=Math.min(data.count,1+Math.floor(data.count*clamp((s.time-1.28)/3.65,0,1)**4));
     const range=s.h/(2*s.scale)+data.dy+12/s.scale;
     const all=s.scatter>0||s.time<7.5;
     s.start=all?0:data.row(s.y-range);
@@ -158,7 +158,7 @@ export function mount(host, data, phrase, report){
       Math.abs(camera.z-target.z)>.0001 || Math.abs(s.push-force)>.001;
     const busy=intro || burst<4.6 || moving || approaching || s.ripple<1 || s.wave<1;
     if(now>=notifyAt || !busy){
-      report({count:s.active,zoom:camera.z,limit,intro,reveal:s.time>=6.55,rest:!intro&&burst>=4.6,reduced:reduced.matches});
+      report({count:s.visibleCount,zoom:camera.z,limit,intro,reveal:s.time>=6.55,reduced:reduced.matches});
       notifyAt=now+65;
     }
     if(busy)wake();

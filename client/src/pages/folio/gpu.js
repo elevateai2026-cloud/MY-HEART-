@@ -6,14 +6,14 @@ layout(location=0) in vec4 cell;
 layout(location=1) in vec4 ink;
 layout(location=2) in vec4 motion;
 uniform vec2 view, center, pointer;
-uniform float scale, count, active, time, scatter, wave, push, ripple, dpr;
+uniform float scale, count, visibleCount, time, scatter, wave, push, ripple, dpr;
 out vec2 uv;
 out vec4 tint;
 out vec4 style;
 
 void main(){
   float rank=motion.y;
-  if(rank>=active){gl_Position=vec4(2.,2.,0.,1.);return;}
+  if(rank>=visibleCount){gl_Position=vec4(2.,2.,0.,1.);return;}
   float a=motion.z,b=motion.w;
   vec2 canvas=cell.xy;
   vec2 p=(canvas-center)*scale;
@@ -60,10 +60,14 @@ void main(){
     float band=(p.x/view.x+.46*p.y/view.y-(wave*2.-1.))*8.;
     intensity+=.68*exp(-band*band);
   }
-  uv=vec2(gl_VertexID&1,gl_VertexID>>1);
+  uv=vec2(gl_VertexID&1,(gl_VertexID>>1)&1);
   vec2 corner=(uv-.5)*size;
   float c=cos(angle),s=sin(angle);
   vec2 screen=p+mat2(c,s,-s,c)*corner;
+  if(time>=7.5 && scatter==0. && ripple==1. && push<.001){
+    vec2 edge=round((cell.xy+(uv-.5)*cell.zw)*16384.)/16384.;
+    screen=(edge-center)*scale;
+  }
   gl_Position=vec4(screen/view*vec2(2.,-2.),0.,1.);
   tint=ink;
   style=vec4(opacity,max(intensity,first),size.y*dpr,first);
@@ -79,10 +83,10 @@ out vec4 result;
 void main(){
   float x=clamp(uv.x*3.-.5,0.,2.);
   float t=mix(mix(tint.x,tint.y,min(x,1.)),tint.z,max(x-1.,0.));
-  vec3 wine=vec3(.235,.070,.122), rose=vec3(.795,.354,.420);
+  vec3 wine=vec3(.245,.091,.139), rose=vec3(.86,.42,.449);
   vec3 light=vec3(1.,.874,.705);
   vec3 col=mix(wine,rose,min(t*2.,1.));
-  col=mix(col,light,clamp(t*2.-1.,0.,1.));
+  col=mix(col,light,clamp(t*2.3-1.,0.,1.));
   col=mix(col,vec3(1.,.975,.9),smoothstep(.80,1.,t));
   col=mix(col,vec3(.97,.19,.35)*(.4+.83*t),tint.w*.86);
   float weight=smoothstep(.075,.68,t);
@@ -92,7 +96,7 @@ void main(){
   col=mix(col,max(col,vec3(.79,.41,.48)),close*.84);
   col=mix(col,vec3(1.,.80,.57),min(1.,style.y));
   col=mix(col,vec3(1.,.94,.83),style.w);
-  alpha=clamp(alpha*mix(3.65,1.,smoothstep(.95,6.,style.z)),0.,1.);
+  alpha=clamp(alpha*mix(3.95,1.,smoothstep(1.05,6.,style.z)),0.,1.);
   result=vec4(col,alpha*style.x);
 }`;
 
@@ -116,12 +120,32 @@ export function gpu(gl,data,phrase){
   gl.useProgram(program);
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.bufferData(gl.ARRAY_BUFFER,data.records,gl.STATIC_DRAW);
+  // Some software drivers emulate every instance as a separate draw. In
+  // that case batch indexed quads instead. The shader and exact data stay identical.
+  const debug=gl.getExtension("WEBGL_debug_renderer_info");
+  const software=debug && /swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  let quads;
+  if(software){
+    const expanded=new Float32Array(data.count*48);
+    const indices=new Uint32Array(data.count*12);
+    for(let i=0;i<data.count;i++){
+      const line=data.records.subarray(i*12,i*12+12);
+      for(let k=0;k<4;k++)expanded.set(line,i*48+k*12);
+      const j=4*i,quad=[j,j+1,j+2,j+2,j+1,j+3];
+      indices.set(quad,6*i);
+      indices.set(quad,6*(data.count+line[9]));
+    }
+    gl.bufferData(gl.ARRAY_BUFFER,expanded,gl.STATIC_DRAW);
+    quads=gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,quads);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  }else gl.bufferData(gl.ARRAY_BUFFER,data.records,gl.STATIC_DRAW);
   for(let i=0;i<3;i++){
     gl.enableVertexAttribArray(i);
-    gl.vertexAttribDivisor(i,1);
+    if(software)gl.vertexAttribPointer(i,4,gl.FLOAT,false,48,i*16);
+    else gl.vertexAttribDivisor(i,1);
   }
-  const loc=Object.fromEntries("view center pointer scale count active time scatter wave push ripple dpr regularInk boldInk"
+  const loc=Object.fromEntries("view center pointer scale count visibleCount time scatter wave push ripple dpr regularInk boldInk"
     .split(" ").map(k=>[k,gl.getUniformLocation(program,k)]));
   const textures=["regularInk","boldInk"].map((name,i)=>{
     const tex=gl.createTexture();
@@ -144,13 +168,21 @@ export function gpu(gl,data,phrase){
       gl.uniform2f(loc.view,s.w,s.h);
       gl.uniform2f(loc.center,s.x,s.y);
       gl.uniform2f(loc.pointer,s.px,s.py);
-      for(const key of ["scale","active","time","scatter","wave","push","ripple","dpr"])
+      for(const key of ["scale","visibleCount","time","scatter","wave","push","ripple","dpr"])
         gl.uniform1f(loc[key],s[key]);
+      if(software){
+        const growing=s.visibleCount<data.count;
+        const first=growing?data.count:s.start;
+        const length=growing?s.visibleCount:s.end-s.start;
+        if(length>0)gl.drawElements(gl.TRIANGLES,length*6,gl.UNSIGNED_INT,first*24);
+        return;
+      }
       for(let i=0;i<3;i++) gl.vertexAttribPointer(i,4,gl.FLOAT,false,48,s.start*48+16*i);
       if(s.end>s.start) gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,s.end-s.start);
     },
     dispose(){
       textures.forEach(t=>gl.deleteTexture(t));
+      if(quads)gl.deleteBuffer(quads);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     }

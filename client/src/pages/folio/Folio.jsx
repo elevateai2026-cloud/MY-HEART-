@@ -66,18 +66,18 @@ export default function Folio({copy,heading}){
     <div ref={board} className={"foil-board"+(expanded?" foil-expanded":"")}>
       <div ref={host} className="foil-canvas" role="group" tabIndex={0}
         aria-label={copy.label+". Focus to zoom with the wheel or plus and minus. Use arrows to pan and zero to reset."}
-        data-zoomed={state?.zoom>1.01}/>
+        data-zoomed={!state?.intro && state?.zoom>1.01}/>
       {failed?<div className="foil-loading" role="alert">This page couldn’t open.
         <button onClick={()=>{fail(false);setRetry(n=>n+1);}}>Try again</button></div>:
         !state&&<div className="foil-loading" role="status">Opening…</div>}
-      {state&&<div className="foil-caption">
-        <p className="foil-count"><strong>{count}</strong> <span>{copy.countLabel}</span></p>
+      {state&&<div className="foil-caption" data-intro={state.intro}>
+        <p className="foil-count"><strong>{count}</strong> <span>{state.count===1?"The first line.":copy.countLabel}</span></p>
         {state.intro?<button className="foil-skip" onClick={()=>command("skip")}>Skip intro</button>:
           <span className="foil-caption-note">{copy.instruction}</span>}
       </div>}
       <div className="foil-tools" role="group" aria-label="Artwork controls">
         <Tool title="Zoom out" icon={Minus} disabled={!state || state.zoom<=1} onClick={()=>command("out")}/>
-        <output aria-label="Magnification">{(state?.zoom??1).toFixed(1).replace(/\.0$/,"")}×</output>
+        <output aria-label="Magnification" aria-live="off">{(state?.zoom??1).toFixed(1).replace(/\.0$/,"")}×</output>
         <Tool title="Zoom in" icon={Plus} disabled={!state||state.zoom>=state.limit-.001} onClick={()=>command("in")}/>
         <Tool title="Reset view" icon={Scan} onClick={()=>command("reset")}/>
         <i/>

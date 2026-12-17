@@ -23,7 +23,9 @@ export function decode(buffer) {
     const small=bytes[i]>>7;
     const size=small ? .5 : 1;
     records.set([
-      pos[i]/16,pos[i+count]/16,dx*size,dy*size,
+      // Snap back to exact quarter-cell centers after the fixed-point transfer.
+      // Otherwise rounding errors become empty scanlines at subpixel scale.
+      Math.round(pos[i]/(dx*4))*dx/4,Math.round(pos[i+count]/(dy*4))*dy/4,dx*size,dy*size,
       bytes[i+count]/255, bytes[i+2*count]/255, bytes[i+3*count]/255, (bytes[i]&31)/31,
       bytes[i+4*count]/255, order[i], random(), random(),
     ],i*12);

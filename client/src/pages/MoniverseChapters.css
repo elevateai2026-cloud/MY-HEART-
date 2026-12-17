@@ -89,3 +89,35 @@
 .moni-chapter-sound svg{width:18px;height:18px}
 .moni-chapters-nav .moni-chapter-sound:is(:hover,:focus-visible){border-color:#ffd5a8;color:#fff3df}
 .moni-chapter-sound:focus-visible{outline:2px solid #ffd5a8;outline-offset:3px}
+
+/* Keep the picker in one viewport on normal laptop and phone heights, without
+   clipping cards when someone uses a shorter window or larger text. */
+.moni-chapters-nav{
+  min-height:52px;
+  padding-block:clamp(.28rem,.9svh,.55rem);
+}
+.moni-chapter-intro{
+  padding-block:clamp(.7rem,2.5svh,1.45rem) clamp(.3rem,1.15svh,.7rem);
+}
+.moni-chapter-intro .moni-eyebrow{margin-bottom:clamp(.3rem,.95svh,.65rem)}
+.moni-chapter-intro h1{font-size:clamp(1.85rem,min(4.1vw,8svh),3.55rem)}
+.moni-chapter-intro .moni-chapter-subtitle{margin-top:clamp(.25rem,1svh,.65rem)}
+.moni-chapter-grid{
+  gap:clamp(.52rem,1.5svh,.94rem);
+  padding-block:clamp(.45rem,1.3svh,.8rem) clamp(.65rem,1.8svh,1.1rem);
+}
+.moni-chapter{min-height:clamp(135px,22svh,208px)}
+.moni-chapter-copy{padding:clamp(.72rem,1.85svh,1.28rem) clamp(.88rem,1.8vw,1.52rem);gap:clamp(.3rem,1svh,.64rem)}
+.moni-chapter-copy a{margin-top:0;min-height:28px}
+@media(max-width:760px){
+  .moni-chapter-intro{padding-inline:.85rem}
+  .moni-chapter-intro h1{font-size:clamp(1.8rem,7.4vw,2.85rem)}
+  .moni-chapter-intro .moni-chapter-subtitle{font-size:clamp(.82rem,3.6vw,1rem)}
+  .moni-chapter-grid{padding-inline:clamp(.65rem,3.1vw,1.05rem)}
+  .moni-chapter{min-height:clamp(96px,19svh,143px);border-radius:.82rem}
+  .moni-chapter-copy{padding:.48rem .75rem;gap:.18rem}
+  .moni-chapter-copy h2{font-size:clamp(1.12rem,4.85vw,1.52rem)}
+  .moni-chapter-copy span{padding:.13rem .55rem;font-size:.76rem}
+  .moni-chapter-copy :is(a,p){font-size:.91rem;line-height:1.18}
+  .moni-chapter-copy a{min-height:32px}
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
 import { accessApi } from "../lib/api";
 import { defaultChapters, primaryChapter, worldNames } from "../lib/moni-access";
@@ -9,29 +9,43 @@ export default function ProtectedRoute() {
   const {slug}=useParams();
   const token=localStorage.getItem("moniverseToken");
   const [result,setResult]=useState(null);
+  const refreshSession=useRef(null);
   useEffect(()=>{
     if(!token)return;
     const controller=new AbortController();
+    let pending=false;
     async function refresh(){
+      if(pending||controller.signal.aborted)return;
+      pending=true;
       try{
         const data=await accessApi.verify(controller.signal);
-        if(controller.signal.aborted)return;
-        if(!data){
+        if(controller.signal.aborted||localStorage.getItem("moniverseToken")!==token)return;
+        if(!data?.valid){
           localStorage.removeItem("moniverseToken");
           localStorage.removeItem("moniverseYearSlug");
         }
-        setResult({pathname,token,data});
+        setResult({token,data});
       }catch{
-        if(!controller.signal.aborted)setResult({pathname,token,error:true});
+        if(!controller.signal.aborted&&localStorage.getItem("moniverseToken")===token)setResult({token,error:true});
+      }finally{
+        pending=false;
       }
     }
-    refresh();
+    refreshSession.current=refresh;
     const timer=setInterval(refresh,30000);
     window.addEventListener("focus",refresh);
-    return ()=>{controller.abort();clearInterval(timer);window.removeEventListener("focus",refresh);};
-  },[token,pathname]);
+    return ()=>{
+      controller.abort();
+      refreshSession.current=null;
+      clearInterval(timer);
+      window.removeEventListener("focus",refresh);
+    };
+  },[token]);
+  // Recheck every navigation, but don't replace the page while the current
+  // token still has a verified identity. Never reuse identity across tokens.
+  useEffect(()=>{void refreshSession.current?.();},[pathname,token]);
   if(!token)return <Navigate to="/" replace/>;
-  if(result?.pathname!==pathname||result?.token!==token)return <main className="grid min-h-screen place-items-center bg-[#100719] text-[#ead1f6]" aria-busy="true">Checking your access…</main>;
+  if(result?.token!==token)return <main className="grid min-h-screen place-items-center bg-[#100719] text-[#ead1f6]" aria-busy="true">Checking your access…</main>;
   if(result.error)return <main className="grid min-h-screen place-items-center bg-[#100719] text-[#ead1f6]"><button onClick={()=>window.location.reload()}>Could not verify access. Try again</button></main>;
   const identity=result.data;
   if(!identity?.valid)return <Navigate to="/" replace/>;

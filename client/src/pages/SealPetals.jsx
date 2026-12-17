@@ -1,11 +1,17 @@
 import {useEffect,useRef} from "react";
 import {createPetalFinale} from "./seal-constellation";
+import {sealGreetingAt,sealGreetingLeavesAt} from "./seal-timing";
 
 const tau=Math.PI*2;
 const palettes=[
   ["#ffbbb3","#a3304b","#390a1c","#fff0cb"],["#f78fa5","#ad244b","#40091f","#ffceda"],
   ["#ffbacc","#c14e6b","#590b29","#ffe5e7"],["#e97871","#9c1735","#350710","#fbc59c"],
   ["#bd526d","#791334","#320718","#ea9db5"],
+];
+const greetingPalettes=[
+  ["#ffc5bd","#ef7797","#9e3557","#fff2da"],
+  ["#ffb4c6","#e66b90","#96294f","#ffe0e5"],
+  ["#ffcab9","#ee829a","#a7385a","#fff0d5"],
 ];
 const silhouettes=[
   "M58 116C45 105 17 91 11 67C5 52 14 37 18 27C32 7 53 12 63 21C75 14 93 18 106 31C127 54 104 87 82 104Q68 112 58 116Z",
@@ -20,7 +26,7 @@ function petalSprite(index){
   const ctx=sprite.getContext("2d");
   const scale=side/128;
   ctx.scale(scale,scale);
-  const [rim,body,shadow,glint]=palettes[index%palettes.length];
+  const [rim,body,shadow,glint]=index<10?palettes[index%palettes.length]:greetingPalettes[index-10];
   const outline=new Path2D(silhouettes[index%3]);
   const wash=ctx.createLinearGradient(24,12,76,116);
   wash.addColorStop(0,rim);wash.addColorStop(.35,body);wash.addColorStop(.78,shadow);wash.addColorStop(1,body);
@@ -71,7 +77,7 @@ export default function SealPetals({origin,duration,playbackRate}){
   useEffect(()=>{
     const el=canvas.current,ctx=el.getContext("2d",{alpha:true});
     if(!ctx)return;
-    const sprites=Array.from({length:palettes.length*2},(_,i)=>petalSprite(i));
+    const sprites=Array.from({length:palettes.length*2+greetingPalettes.length},(_,i)=>petalSprite(i));
     let width,height,dpr,frame;
     const start=performance.now();
     const phone=el.clientWidth<670;
@@ -125,7 +131,7 @@ export default function SealPetals({origin,duration,playbackRate}){
       }
       ctx.globalAlpha=1;
       finale(ctx,sprites,t,width,height);
-      const phase=t<4.64?"gather":t<5.27?"rose":t<6.49?"morph":t<7.42?"greeting":"release";
+      const phase=t<4.64?"gather":t<5.27?"rose":t<sealGreetingAt?"morph":t<sealGreetingLeavesAt?"greeting":"release";
       if(el.dataset.roseFinalePhase!==phase)el.dataset.roseFinalePhase=phase;
       frame=requestAnimationFrame(draw);
     }

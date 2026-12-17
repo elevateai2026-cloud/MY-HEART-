@@ -14,6 +14,7 @@ const flecks=Array.from({length:28},(_,i)=>{
 
 export default function SealReveal({origin}){
   return <div className="rose-seal-film" aria-hidden="true" data-seal-cinematic style={{
+    "--rose-film-duration":sealEndsAt+"ms",
     "--seal-x":origin.x+"px","--seal-y":origin.y+"px","--seal-size":origin.size+"px",
   }}>
     <div className="rose-film-vignette"/>

@@ -1,4 +1,7 @@
-// Keep CSS, canvas particles, and the garden handoff on the same clock.
+// Keep the curtain, petal finale, and garden handoff on the same clock.
 export const sealPlaybackRate=.75;
-export const sealGardenAt=Math.round(7210/sealPlaybackRate);
-export const sealEndsAt=Math.round(8000/sealPlaybackRate);
+export const sealGreetingAt=6.49;
+export const sealGreetingHoldMs=3000;
+export const sealGreetingLeavesAt=sealGreetingAt+sealGreetingHoldMs*sealPlaybackRate/1000;
+export const sealEndsAt=Math.round((sealGreetingLeavesAt+.60)*1000/sealPlaybackRate);
+export const sealGardenAt=Math.round((sealGreetingLeavesAt+.12)*1000/sealPlaybackRate);

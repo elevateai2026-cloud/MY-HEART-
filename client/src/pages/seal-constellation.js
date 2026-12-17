@@ -1,5 +1,7 @@
 // Fitted, individually rendered petals for the bloom and lettering.
 // Letter glyphs are sampled offscreen only: every visible stroke is rose-petal pigment.
+import {sealGreetingAt,sealGreetingLeavesAt} from "./seal-timing.js";
+
 const tau=Math.PI*2;
 const unit=v=>Math.max(0,Math.min(1,v));
 const smooth=v=>{const x=unit(v);return x*x*(3-2*x);};
@@ -125,30 +127,35 @@ function blossom(){
 
 function greetingPoints(width,height){
   const art=document.createElement("canvas");
-  const maxW=Math.floor(Math.min(width*.91,900));
+  const maxW=Math.floor(Math.min(width*.89,1100));
   const phone=width<620;
-  const lines=phone?["Happy","Valentines Week","Moni"]:["Happy Valentines","Week Moni"];
+  const lines=phone?["Happy","Valentines","Day Moni"]:["Happy Valentines","Day Moni"];
   const c=art.getContext("2d",{willReadFrequently:true});
-  const scale=phone?Math.min(width*.127,height*.11,67):Math.min(width*.096,height*.142,110);
+  const scale=phone?Math.min(width*.158,height*.148,88):Math.min(width*.113,height*.18,148);
   const family="Georgia, 'Times New Roman', serif";
-  const font=(size,index)=>`${index===lines.length-1?"italic ":""}bold ${size}px ${family}`;
+  const font=size=>`bold ${size}px ${family}`;
   const sizes=lines.map((text,i)=>{
     const wanted=i===lines.length-1?scale*1.18:scale;
-    c.font=font(wanted,i);
+    c.font=font(wanted);
+    c.letterSpacing=`${Math.max(1.8,wanted*.038)}px`;
     const measured=c.measureText(text);
-    return Math.min(wanted,maxW*wanted/(measured.width+3));
+    return Math.min(wanted,maxW*wanted/(measured.width+12));
   });
-  const lineHeight=scale*1.03;
+  const lineHeight=scale*1.15;
   art.width=maxW+16;art.height=Math.ceil(lines.length*lineHeight+scale*.45);
   c.fillStyle="#fff";c.textBaseline="middle";c.textAlign="center";
   lines.forEach((text,i)=>{
-    c.font=font(sizes[i],i);
-    c.fillText(text,art.width*.5,lineHeight*(i+.56)+scale*.06);
+    c.font=font(sizes[i]);
+    c.letterSpacing=`${Math.max(1.8,sizes[i]*.038)}px`;
+    const x=art.width*.5,y=lineHeight*(i+.56)+scale*.06;
+    c.strokeStyle="#fff";c.lineJoin="round";c.lineWidth=sizes[i]*.027;
+    c.strokeText(text,x,y);
+    c.fillText(text,x,y);
   });
   const pixels=c.getImageData(0,0,art.width,art.height).data;
   // Small overlapping petals fill even the sturdy serif strokes, so this
   // remains readable at phone sizes without an underlying visible text fill.
-  const pitch=phone?Math.max(2.3,width/146):Math.max(3.7,Math.min(6,width/198));
+  const pitch=phone?Math.max(2.45,width/158):Math.max(3.7,Math.min(6,width/215));
   const indices=[];
   for(let y=1;y<art.height;y+=pitch){
     const row=Math.round(y/pitch);
@@ -160,7 +167,7 @@ function greetingPoints(width,height){
       const s=((seed*113+23)%241)/241;
       indices.push({
         x:x-art.width*.5,y:y-art.height*.48,angle:(seed*2.399963)%tau,
-        size:pitch*(2.08+r*.57),r,s,color:(seed*13+row)%7,
+        size:pitch*(2.68+r*.72),r,s,color:(seed*13+row)%7,
       });
     }
   }
@@ -175,7 +182,7 @@ const spring=v=>{
 export function createPetalFinale(low){
   const bloom=blossom(),botany=botanicalStem();
   let composition=null,drawing=null,priorWidth=0,priorHeight=0;
-  const roseAt=4.64,breakAt=5.27,greetAt=6.49,leaveAt=7.42;
+  const roseAt=4.64,breakAt=5.27,greetAt=sealGreetingAt,leaveAt=sealGreetingLeavesAt;
 
   function flowerDraw(ctx,t,cx,cy,scale,reach){
     const plantGrow=smooth((t-3.64)/.95);
@@ -216,8 +223,8 @@ export function createPetalFinale(low){
   function petalAt(ctx,sprites,p,x,y,spin,size,opacity){
     ctx.save();ctx.translate(x,y);ctx.rotate(spin);
     ctx.globalAlpha=opacity;
-    const index=[0,1,2,2,1,0,3][p.color];
-    ctx.drawImage(sprites[index+5],-size*.5,-size*.5,size,size);
+    const index=[10,11,12,11,12,10,11][p.color];
+    ctx.drawImage(sprites[index],-size*.5,-size*.5,size,size);
     ctx.restore();
   }
 
@@ -230,12 +237,12 @@ export function createPetalFinale(low){
     const p=art.getContext("2d");
     p.scale(ratio,ratio);
     const cx=width*.5,cy=height*.46;
-    for(const v of indices)petalAt(p,sprites,v,cx+v.x,cy+v.y,v.angle,v.size,.93);
+    for(const v of indices)petalAt(p,sprites,v,cx+v.x,cy+v.y,v.angle,v.size,1);
     drawing=art;
   }
 
   return function drawFinale(ctx,sprites,t,width,height){
-    if(t<3.16||t>8)return;
+    if(t<3.16||t>leaveAt+.56)return;
     const cx=width*.5,cy=height*.455;
     const scale=Math.min(width*.81/245,height*.72/264,1.83);
     const reach=Math.min(width*.56,height*.56);
@@ -243,6 +250,11 @@ export function createPetalFinale(low){
     if(t<breakAt+.10)return;
     if(width!==priorWidth||height!==priorHeight){
       priorWidth=width;priorHeight=height;settle(sprites,width,height);
+    }
+    const shade=smooth((t-5.85)/.58)*(1-smooth((t-leaveAt)/.56));
+    if(shade>0){
+      ctx.fillStyle=`rgba(33,4,18,${.72*shade})`;
+      ctx.fillRect(0,0,width,height);
     }
     if(t>=greetAt&&t<=leaveAt){
       ctx.drawImage(drawing,0,0,width,height);
@@ -262,7 +274,7 @@ export function createPetalFinale(low){
       const x=cx+lerp(p.from.x*scale*.53+Math.cos(flight)*spread,p.x,at)+Math.cos(rim)*leave*reach*(.36+p.r*.53);
       const y=height*.46+lerp(p.from.y*scale*.76+Math.sin(flight)*spread,p.y,at)
         +Math.sin(rim)*leave*reach*.52+leave*leave*height*.19;
-      petalAt(ctx,sprites,p,x,y,p.angle+swing+leave*2.7,p.size*(1+(1-at)*p.r*.6+leave*.7),smooth(birth)*(1-leave)*.93);
+      petalAt(ctx,sprites,p,x,y,p.angle+swing+leave*2.7,p.size*(1+(1-at)*p.r*.6+leave*.7),smooth(birth)*(1-leave));
     }
   };
 }

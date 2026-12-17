@@ -4,7 +4,8 @@ import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, LockKeyh
 import {usersApi,valentineApi} from "../lib/api";
 import {paginateMeasuredLetter} from "./valentine-letter-pages";
 import InvitationPetals from "./InvitationPetals";
-import SealReveal,{sealGardenAt,sealEndsAt} from "./SealReveal";
+import SealReveal from "./SealReveal";
+import {sealGardenAt,sealEndsAt,sealPlaybackRate} from "./seal-timing";
 import ValentineMusic from "./ValentineMusic";
 import {createMemoryPhotoCache} from "./valentine-memory-cache";
 import "./Valentine.css";
@@ -399,7 +400,7 @@ export default function Valentine(){
   const choiceLabel=choices.find(([id])=>id===data?.choice)?.[1];
   const editionOpen=Boolean(data&&!error&&view!=="invitation");
 
-  return <main className={`rose-chapter rose-view-${view}${editionOpen?" rose-edition":""}`}>
+  return <main className={`rose-chapter rose-view-${view}${editionOpen?" rose-edition":""}`} style={{"--rose-seal-stretch":1/sealPlaybackRate}}>
     <div className="rose-scene" aria-hidden="true"/>
     {view==="invitation"?<InvitationPetals exiting={opened}/>:<div className="rose-petals" aria-hidden="true">{flowers.map((style,i)=><i key={i} style={style}/>)}</div>}
     <div className={editionOpen?"rose-edition-header":undefined}>

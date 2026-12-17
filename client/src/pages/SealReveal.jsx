@@ -1,7 +1,6 @@
 import SealPetals from "./SealPetals";
 
-export const sealGardenAt=4110;
-export const sealEndsAt=5480;
+import {sealEndsAt,sealPlaybackRate} from "./seal-timing";
 
 const waxPieces=Array.from({length:16},(_,i)=>{
   const angle=(i*137.508-40)*Math.PI/180;
@@ -60,6 +59,6 @@ export default function SealReveal({origin}){
       </g>
     </svg>
     <div className="rose-film-curtain"/>
-    <SealPetals origin={origin} duration={sealEndsAt}/>
+    <SealPetals origin={origin} duration={sealEndsAt} playbackRate={sealPlaybackRate}/>
   </div>;
 }

@@ -4,20 +4,20 @@
 .rose-film-vignette,.rose-film-curtain{position:absolute;inset:0}
 .rose-film-vignette{
   background:radial-gradient(ellipse at var(--seal-x) var(--seal-y),#cc625120 0%,transparent 23%,#15040e55 55%,#10030bc7 100%);
-  animation:rose-film-vignette 1.8s ease both;
+  animation:rose-film-vignette calc(1.8s * var(--rose-seal-stretch, 1)) ease both;
 }
 .rose-film-source{position:absolute;left:var(--seal-x);top:var(--seal-y);width:0;height:0}
 .rose-film-crack,.rose-film-ember{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
 .rose-film-ember{
   width:calc(var(--seal-size)*2.45);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,#ffe1b852,#e96d4059 18%,#bc28553d 35%,#c8486120 52%,transparent 70%);
-  animation:rose-film-ember .88s ease-out both;
+  animation:rose-film-ember calc(.88s * var(--rose-seal-stretch, 1)) ease-out both;
 }
 .rose-film-crack{
   width:var(--seal-size);height:var(--seal-size);overflow:visible;
   fill:none;stroke:#ffe6a9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:1;filter:drop-shadow(0 0 3px #ff8c4e);
-  animation:rose-film-crack .67s cubic-bezier(.21,.6,.4,1) both;
+  animation:rose-film-crack calc(.67s * var(--rose-seal-stretch, 1)) cubic-bezier(.21,.6,.4,1) both;
 }
 .rose-film-wax,.rose-film-fleck{
   position:absolute;left:0;top:0;display:block;opacity:0;
@@ -26,15 +26,15 @@
 .rose-film-wax{
   clip-path:polygon(8% 22%,67% 0,100% 39%,69% 94%,20% 100%,0 59%);
   background:linear-gradient(135deg,#eca663,#9e354a 18%,#5b1029 53%,#260713);
-  animation:rose-film-wax .73s calc(230ms + var(--delay)) cubic-bezier(.13,.75,.33,1) both;
+  animation:rose-film-wax calc(.73s * var(--rose-seal-stretch, 1)) calc((230ms + var(--delay)) * var(--rose-seal-stretch, 1)) cubic-bezier(.13,.75,.33,1) both;
 }
 .rose-film-fleck{
   --size:2px;background:#f8cc86;border-radius:50%;box-shadow:0 0 5px #e87938;
-  animation:rose-film-fleck .94s var(--delay) ease-out both;
+  animation:rose-film-fleck calc(.94s * var(--rose-seal-stretch, 1)) calc(var(--delay) * var(--rose-seal-stretch, 1)) ease-out both;
 }
 .rose-film-arch{
   position:absolute;left:50%;top:50%;width:0;height:0;
-  animation:rose-film-center .87s .22s cubic-bezier(.2,.56,.32,1) both;
+  animation:rose-film-center calc(.87s * var(--rose-seal-stretch, 1)) calc(.22s * var(--rose-seal-stretch, 1)) cubic-bezier(.2,.56,.32,1) both;
 }
 .rose-film-arch svg,.rose-film-rim{
   position:absolute;left:0;top:0;width:min(84vmin,670px);aspect-ratio:1;
@@ -42,28 +42,28 @@
 }
 .rose-film-arch svg{
   stroke:#e9ab78;filter:drop-shadow(0 0 5px #c55d55);
-  animation:rose-film-arc 1.53s .46s cubic-bezier(.14,.52,.28,1) both;
+  animation:rose-film-arc calc(1.53s * var(--rose-seal-stretch, 1)) calc(.46s * var(--rose-seal-stretch, 1)) cubic-bezier(.14,.52,.28,1) both;
 }
 .rose-film-rim{
   border-radius:50%;box-shadow:0 0 15px #f1a56830,inset 0 0 35px #b13b455e;
   background:radial-gradient(circle,transparent 46%,#840d361a 59%,#db6e9242 62%,transparent 70%);
-  animation:rose-film-ring 1.47s .55s ease both;
+  animation:rose-film-ring calc(1.47s * var(--rose-seal-stretch, 1)) calc(.55s * var(--rose-seal-stretch, 1)) ease both;
 }
 .rose-film-curtain{
   background:radial-gradient(ellipse at 50% 39%,#491229 0%,#250811 42%,#13060e 80%);
-  animation:rose-film-curtain 2.58s ease-in-out both;
+  animation:rose-film-curtain calc(2.58s * var(--rose-seal-stretch, 1)) ease-in-out both;
 }
 .rose-invite-stage .rose-prop .rose-film-open-prop{
   position:absolute;inset:0;z-index:3;width:100%;height:100%;max-height:none;
   object-fit:contain;opacity:0;visibility:hidden;pointer-events:none;
 }
 .rose-invite-stage.rose-stage-open .rose-prop .rose-film-open-prop{
-  visibility:visible;animation:rose-film-open-prop 1.45s .40s cubic-bezier(.18,.64,.28,.99) both;
+  visibility:visible;animation:rose-film-open-prop calc(1.45s * var(--rose-seal-stretch, 1)) calc(.40s * var(--rose-seal-stretch, 1)) cubic-bezier(.18,.64,.28,.99) both;
 }
 .rose-invite-stage.rose-stage-open .rose-prop .rose-film-closed-prop{
-  animation:rose-film-closed-prop 1.05s cubic-bezier(.23,.39,.34,1) both;
+  animation:rose-film-closed-prop calc(1.05s * var(--rose-seal-stretch, 1)) cubic-bezier(.23,.39,.34,1) both;
 }
-.rose-invite-stage.rose-stage-open .rose-invite-copy{animation:rose-film-copy .59s .43s ease both}
+.rose-invite-stage.rose-stage-open .rose-invite-copy{animation:rose-film-copy calc(.59s * var(--rose-seal-stretch, 1)) calc(.43s * var(--rose-seal-stretch, 1)) ease both}
 @keyframes rose-film-vignette{0%,100%{opacity:0}19%,66%{opacity:1}}
 @keyframes rose-film-ember{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
@@ -121,41 +121,41 @@
 @media(prefers-reduced-motion:reduce){.rose-seal-film{display:none}}
 
 /* Three separate beats: hold on the wax, lift the paper, then cross into the garden. */
-.rose-film-vignette{animation-duration:4.25s}
+.rose-film-vignette{animation-duration:calc(4.25s * var(--rose-seal-stretch, 1))}
 .rose-film-focus{
   position:absolute;inset:0;
   background:radial-gradient(ellipse at var(--seal-x) var(--seal-y),transparent 4%,#21091218 21%,#1c061285 65%,#140510c9);
-  animation:rose-focus-beat 3.55s ease both
+  animation:rose-focus-beat calc(3.55s * var(--rose-seal-stretch, 1)) ease both
 }
 .rose-film-imprint{
   position:absolute;left:0;top:0;width:calc(var(--seal-size)*1.17);aspect-ratio:1;
   border:1px solid #ffce87a6;border-radius:50%;box-shadow:0 0 14px #ffaf6680,inset 0 0 18px #ff98704a;
-  animation:rose-imprint-beat 1.58s ease both
+  animation:rose-imprint-beat calc(1.58s * var(--rose-seal-stretch, 1)) ease both
 }
-.rose-film-ember{animation-duration:1.65s}
+.rose-film-ember{animation-duration:calc(1.65s * var(--rose-seal-stretch, 1))}
 .rose-film-crack{animation:none;stroke-width:2.55;filter:drop-shadow(0 0 4px #ff813a) drop-shadow(0 0 9px #e24d55)}
-.rose-film-crack path{animation:rose-film-crack 1.48s .23s cubic-bezier(.27,.7,.38,1) both}
-.rose-film-crack path+path{animation-delay:.57s;stroke-width:1.6}
-.rose-film-wax{animation-duration:1.36s;animation-delay:calc(1040ms + var(--delay))}
-.rose-film-fleck{animation-duration:1.47s}
-.rose-film-arch{animation-delay:1.45s;animation-duration:.96s}
-.rose-film-arch svg{animation-duration:2.32s;animation-delay:2.48s}
-.rose-film-rim{animation-duration:2.14s;animation-delay:2.65s}
+.rose-film-crack path{animation:rose-film-crack calc(1.48s * var(--rose-seal-stretch, 1)) calc(.23s * var(--rose-seal-stretch, 1)) cubic-bezier(.27,.7,.38,1) both}
+.rose-film-crack path+path{animation-delay:calc(.57s * var(--rose-seal-stretch, 1));stroke-width:1.6}
+.rose-film-wax{animation-duration:calc(1.36s * var(--rose-seal-stretch, 1));animation-delay:calc((1040ms + var(--delay)) * var(--rose-seal-stretch, 1))}
+.rose-film-fleck{animation-duration:calc(1.47s * var(--rose-seal-stretch, 1))}
+.rose-film-arch{animation-delay:calc(1.45s * var(--rose-seal-stretch, 1));animation-duration:calc(.96s * var(--rose-seal-stretch, 1))}
+.rose-film-arch svg{animation-duration:calc(2.32s * var(--rose-seal-stretch, 1));animation-delay:calc(2.48s * var(--rose-seal-stretch, 1))}
+.rose-film-rim{animation-duration:calc(2.14s * var(--rose-seal-stretch, 1));animation-delay:calc(2.65s * var(--rose-seal-stretch, 1))}
 .rose-film-vines{
   position:absolute;inset:0;width:100%;height:100%;stroke-width:1.45;
-  opacity:0;animation:rose-vine-visibility 2.3s 1.93s ease both;
+  opacity:0;animation:rose-vine-visibility calc(2.3s * var(--rose-seal-stretch, 1)) calc(1.93s * var(--rose-seal-stretch, 1)) ease both;
 }
-.rose-film-vines path{stroke-dasharray:1;animation:rose-vine-trace 1.7s 1.93s ease both}
-.rose-film-vines path:nth-child(2){animation-delay:2.21s}
-.rose-film-vines path:nth-child(3){animation-delay:2.43s}
-.rose-film-curtain{z-index:4;animation:rose-garden-iris 5.48s cubic-bezier(.32,.05,.29,1) both}
-.rose-invite-stage.rose-stage-open .rose-prop .rose-film-open-prop{animation:rose-paper-lift 2.57s 1.23s cubic-bezier(.17,.58,.27,1) both}
-.rose-invite-stage.rose-stage-open .rose-prop .rose-film-closed-prop{animation:rose-wax-hold 2.4s cubic-bezier(.22,.53,.32,1) both}
-.rose-invite-stage.rose-stage-open .rose-invite-copy{animation:rose-film-copy .86s .72s ease both}
+.rose-film-vines path{stroke-dasharray:1;animation:rose-vine-trace calc(1.7s * var(--rose-seal-stretch, 1)) calc(1.93s * var(--rose-seal-stretch, 1)) ease both}
+.rose-film-vines path:nth-child(2){animation-delay:calc(2.21s * var(--rose-seal-stretch, 1))}
+.rose-film-vines path:nth-child(3){animation-delay:calc(2.43s * var(--rose-seal-stretch, 1))}
+.rose-film-curtain{z-index:4;animation:rose-garden-iris calc(5.48s * var(--rose-seal-stretch, 1)) cubic-bezier(.32,.05,.29,1) both}
+.rose-invite-stage.rose-stage-open .rose-prop .rose-film-open-prop{animation:rose-paper-lift calc(2.57s * var(--rose-seal-stretch, 1)) calc(1.23s * var(--rose-seal-stretch, 1)) cubic-bezier(.17,.58,.27,1) both}
+.rose-invite-stage.rose-stage-open .rose-prop .rose-film-closed-prop{animation:rose-wax-hold calc(2.4s * var(--rose-seal-stretch, 1)) cubic-bezier(.22,.53,.32,1) both}
+.rose-invite-stage.rose-stage-open .rose-invite-copy{animation:rose-film-copy calc(.86s * var(--rose-seal-stretch, 1)) calc(.72s * var(--rose-seal-stretch, 1)) ease both}
 .rose-film-lightwell{
   position:absolute;inset:-16%;z-index:2;pointer-events:none;
   background:radial-gradient(ellipse at 52% 48%,#fff3b290,#e4a06d60 12%,#cc356355 28%,transparent 62%);
-  animation:rose-open-light 2.83s 1.12s ease both;
+  animation:rose-open-light calc(2.83s * var(--rose-seal-stretch, 1)) calc(1.12s * var(--rose-seal-stretch, 1)) ease both;
 }
 @keyframes rose-focus-beat{0%,100%{opacity:0}19%,50%{opacity:1}}
 @keyframes rose-imprint-beat{
@@ -192,12 +192,12 @@
   position:absolute;left:50%;top:46%;width:min(49vmin,365px);
   color:#ffdcae;opacity:0;transform:translate(-50%,-50%);
   filter:drop-shadow(0 0 9px #f1a071b0);
-  animation:rose-bloom-engraving 2.1s 2.1s ease both
+  animation:rose-bloom-engraving calc(2.1s * var(--rose-seal-stretch, 1)) calc(2.1s * var(--rose-seal-stretch, 1)) ease both
 }
-.rose-film-bloom path{stroke-width:.8;stroke-dasharray:1;animation:rose-vine-trace 1.25s 2.13s ease both}
-.rose-film-bloom path:nth-child(2){animation-delay:2.29s}
-.rose-film-bloom path:nth-child(3){animation-delay:2.47s}
-.rose-film-bloom path:nth-child(4){animation-delay:2.62s}
+.rose-film-bloom path{stroke-width:.8;stroke-dasharray:1;animation:rose-vine-trace calc(1.25s * var(--rose-seal-stretch, 1)) calc(2.13s * var(--rose-seal-stretch, 1)) ease both}
+.rose-film-bloom path:nth-child(2){animation-delay:calc(2.29s * var(--rose-seal-stretch, 1))}
+.rose-film-bloom path:nth-child(3){animation-delay:calc(2.47s * var(--rose-seal-stretch, 1))}
+.rose-film-bloom path:nth-child(4){animation-delay:calc(2.62s * var(--rose-seal-stretch, 1))}
 @keyframes rose-bloom-engraving{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.78)}
   37%,59%{opacity:.8}
@@ -220,3 +220,4 @@
   72%,77%{opacity:1;clip-path:circle(100% at 50% 46%);--rose-iris-opening:-14%}
   100%{opacity:0;clip-path:circle(100% at 50% 46%);--rose-iris-opening:105%}
 }
+.rose-invitation-petals[data-exiting=true]{transition-duration:calc(.65s * var(--rose-seal-stretch, 1))}

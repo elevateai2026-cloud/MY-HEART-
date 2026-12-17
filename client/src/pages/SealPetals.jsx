@@ -65,7 +65,7 @@ const unit=x=>Math.max(0,Math.min(x,1));
 const ease=x=>x*x*(3-2*x);
 const mix=(a,b,x)=>a+(b-a)*x;
 
-export default function SealPetals({origin,duration}){
+export default function SealPetals({origin,duration,playbackRate}){
   const canvas=useRef(null);
   useEffect(()=>{
     const el=canvas.current,ctx=el.getContext("2d",{alpha:true});
@@ -83,13 +83,14 @@ export default function SealPetals({origin,duration}){
       ctx.setTransform(dpr,0,0,dpr,0,0);
     }
     function draw(now){
-      const t=(now-start)/1000;
+      const elapsed=now-start;
+      const t=elapsed*playbackRate/1000;
       ctx.clearRect(0,0,width,height);
-      if(t*1000>=duration)return;
+      if(elapsed>=duration)return;
       const sweep=ease(unit((t-1.43)/1.32));
       const cx=mix(origin.x,width*.5,sweep),cy=mix(origin.y,height*.46,sweep);
       const spreadX=Math.min(width*.67,height*1.0),spreadY=Math.min(height*.69,width*.96);
-      const end=ease(unit((duration/1000-t)/.7));
+      const end=ease(unit((duration*playbackRate/1000-t)/.7));
       for(const p of petals){
         const q=(t-p.start)/p.duration;
         if(q<=0||q>=1)continue;
@@ -125,6 +126,6 @@ export default function SealPetals({origin,duration}){
     }
     resize();window.addEventListener("resize",resize);frame=requestAnimationFrame(draw);
     return ()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);ctx.clearRect(0,0,width,height);};
-  },[origin,duration]);
+  },[origin,duration,playbackRate]);
   return <canvas className="rose-film-petal-depth" data-rose-petal-depth ref={canvas}/>;
 }

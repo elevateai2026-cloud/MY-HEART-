@@ -81,3 +81,14 @@ Archive collection labels are private metadata stored with each matched photo.
 The slideshow uses the archive order, and **Jump to collection** takes visitors
 to the first photo in a named album. Unmatched photos remain in the tour under
 their existing gallery. Source labels and storage object paths are never bundled.
+
+### Wall-by-wall walking tour
+The museum now mounts every private photo as an individual print on a solid
+wall, with its matched Drive folder and an album number below it. The current
+ten gallery capacities fit all 146 photos without adding new rooms. The old
+20 frame IDs remain private storage groupings, not the number of visible prints.
+The **Start full walking tour** action plans a collision-safe visit to each
+print, faces its plaque, and waits for its preview before automatically moving
+on. Manual controls and the separate slideshow remain available. The map layers
+a real, data-driven floor plan, live marker, routes and individual print pins
+over decorative illustrated paper.

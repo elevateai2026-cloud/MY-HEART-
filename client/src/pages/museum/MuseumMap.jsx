@@ -1,6 +1,6 @@
 import {Compass,LocateFixed,Minus,Plus,RotateCcw,RotateCw} from "lucide-react";
 import {useRef,useState} from "react";
-import {ALL_ROOMS,ROOMS,WALLS,OBSTACLES,EXHIBITS,centerOf} from "./museum-layout";
+import {ALL_ROOMS,ROOMS,WALLS,OBSTACLES,centerOf} from "./museum-layout";
 
 const points=vertices=>vertices.map(p=>p.join(",")).join(" ");
 const wallEnds=s=>s.axis==="z"?[[s.from,s.at],[s.to,s.at]]:[[s.at,s.from],[s.at,s.to]];
@@ -9,15 +9,15 @@ const corners=({x0,x1,z0,z1})=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
 const number=i=>String(i).padStart(2,"0");
 const initial=.53;
 
-function Details({position,route=[],project,compact}){
+function Details({position,route=[],project,compact,prints=[]}){
   if(!position)return null;
   const [x,y]=project(position.x,position.z,.5),yaw=position.yaw??0;
   const [u,v]=project(position.x-Math.sin(yaw),position.z-Math.cos(yaw),.5);
   const theta=Math.atan2(u-x,y-v)*180/Math.PI;
   return <g pointerEvents="none">
-    {!compact&&EXHIBITS.map(e=>{
+    {!compact&&prints.map(e=>{
       const [x,y]=project(...pin(e),.38);
-      return <circle key={e.id} cx={x} cy={y} r=".39" fill="#ffdda1"/>;
+      return <circle key={e.id} cx={x} cy={y} r=".21" fill="#ffe1a6" stroke="#382d1c" strokeWidth=".045"/>;
     })}
     {route.length>1&&<polyline points={points(route.map(p=>project(p.x,p.z,.35)))} stroke="#ffcd81" strokeWidth=".45" strokeDasharray="1.25 .75" fill="none"/>}
     <g transform={`translate(${x} ${y}) rotate(${theta})`}>
@@ -28,13 +28,13 @@ function Details({position,route=[],project,compact}){
 }
 
 const straight=(x,z)=>[x,z];
-export function MapDrawing({position,route,target,onChoose,compact=false}){
+export function MapDrawing({position,route,target,onChoose,compact=false,prints=[]}){
   return <svg className="museum-floorplan" viewBox="-42 -46 73 81" aria-hidden="true">
     {ALL_ROOMS.map((room,index)=>{
       const c=centerOf(room),here=position?.roomId===room.id;
       return <g key={room.id} className="museum-map-room" onClick={index&&onChoose?()=>onChoose(room.id):undefined}>
         <rect x={room.x0} y={room.z0} width={room.x1-room.x0} height={room.z1-room.z0}
-          fill={room.palette} fillOpacity={here?".42":room.id===target?".32":".14"}/>
+          fill={room.palette} fillOpacity={here?".62":room.id===target?".43":".20"} stroke={here?"#ffe6ae":"#c7a675"} strokeOpacity={here?".8":".33"} strokeWidth=".19"/>
         <text x={c.x} y={c.z+(compact?.6:1.5)} fill={here?"#fff2cc":"#ecd6bc"} fontSize={compact?2.8:2.1} textAnchor="middle">{index?number(index):"Entry"}</text>
       </g>;
     })}
@@ -43,10 +43,10 @@ export function MapDrawing({position,route,target,onChoose,compact=false}){
       {WALLS.map((s,i)=><polyline key={i} points={points(wallEnds(s))} stroke="#d6bc97" strokeWidth={compact?.57:.38} strokeLinecap="square"/>)}
       {!compact&&ROOMS.map(room=>{
         const {x,z}=centerOf(room);
-        return <text key={room.id} x={x} y={z-1.6} textAnchor="middle" fill="#f9e2c3" fontSize="1.32">{room.short}</text>;
+        return <text key={room.id} x={x} y={z-1.6} textAnchor="middle" fill="#fff0cf" fontSize="1.32" paintOrder="stroke" stroke="#1b241f" strokeWidth=".2">{room.short}</text>;
       })}
     </g>
-    <Details {...{position,route,compact}} project={straight}/>
+    <Details {...{position,route,compact,prints}} project={straight}/>
     <path d="M27 -35v-6m-1.4 2 1.4-2 1.4 2" stroke="#d5b784" strokeWidth=".25" fill="none"/>
     <text x="27" y="-42" fill="#d5b784" fontSize="1.55" textAnchor="middle">N</text>
   </svg>;
@@ -54,7 +54,7 @@ export function MapDrawing({position,route,target,onChoose,compact=false}){
 
 // Orthographic cutaway. Depth-sort the short masonry sections and furniture
 // after projecting them, without another GPU context or any exhibit textures.
-function Dollhouse({position,target,onChoose,route}){
+function Dollhouse({position,target,onChoose,route,prints}){
   const [angle,setAngle]=useState(initial),[zoom,setZoom]=useState(1);
   const drag=useRef(null),moved=useRef(false);
   const cc=Math.cos(angle),ss=Math.sin(angle);
@@ -66,14 +66,14 @@ function Dollhouse({position,target,onChoose,route}){
     parts.push({depth:project(x,z)[1],group:<g key={key}>
       {base.map(([x,y],j)=>{
         const n=(j+1)%4;
-        return base[n][0]<x?<polygon key={j} points={points([[x,y],base[n],top[n],top[j]])} fill={j%2?"#8a7157":"#594e40"}/>:null;
+        return base[n][0]<x?<polygon key={j} points={points([[x,y],base[n],top[n],top[j]])} fill={j%2?"#a48b5d":"#776248"}/>:null;
       })}
-      <polygon points={points(top)} fill={colour} stroke="#433b32" strokeWidth=".07"/>
+      <polygon points={points(top)} fill={colour} stroke="#302719" strokeWidth=".10"/>
     </g>});
   }
   for(const [i,s] of WALLS.entries()){
     const [[x,z],[X,Z]]=wallEnds(s);
-    block({x0:x-.16,x1:X+.16,z0:z-.16,z1:Z+.16},s.height*.37,"#e7d4b4","w"+i);
+    block({x0:x-.16,x1:X+.16,z0:z-.16,z1:Z+.16},s.height*.30,"#e9c995","w"+i);
   }
   for(const [i,o] of OBSTACLES.entries()){
     const high=o.roomId==="atrium"&&!o.guide;
@@ -101,7 +101,7 @@ function Dollhouse({position,target,onChoose,route}){
           return <text key={r.id} x={x} y={y} textAnchor="middle" fontSize="2.9" fill="#fff2d3" stroke="#33251a" strokeWidth=".53" paintOrder="stroke">{number(i+1)}</text>;
         })}
       </g>
-      <Details {...{position,route,project}}/>
+      <Details {...{position,route,project,prints}}/>
     </svg>
     <div className="museum-map-tools" aria-label="Dollhouse controls">
       <button type="button" aria-label="Rotate left" onClick={()=>setAngle(a=>a-.31)}><RotateCcw size={15}/></button>
@@ -112,20 +112,21 @@ function Dollhouse({position,target,onChoose,route}){
     </div>
   </>;
 }
-export default function MuseumMap({position,route,target,onChoose,fallback}){
+export default function MuseumMap({position,route,target,onChoose,fallback,prints=[]}){
   const [mode,setMode]=useState("plan");
   return <div className="museum-map-grid">
     <div className="museum-map-view">
+      <div className="museum-map-masthead"><span>MONIVERSE · VISITOR MAP</span><strong>The Galleries</strong><small>{ROOMS.length} rooms · {prints.length} photographs</small></div>
       <div className="museum-toggles" aria-label="Map view">
         <button type="button" aria-pressed={mode==="plan"} onClick={()=>setMode("plan")}><Compass size={15}/> Floor plan</button>
         <button type="button" aria-pressed={mode==="dollhouse"} onClick={()=>setMode("dollhouse")}>Dollhouse</button>
       </div>
-      {mode==="plan"?<MapDrawing position={position} route={route} target={target} onChoose={onChoose}/>:<Dollhouse position={position} route={route} target={target} onChoose={onChoose}/>}
-      <span className="museum-map-legend"><LocateFixed size={14}/> {fallback?"Select a gallery to read its description.":"Select a gallery and follow the lit route."}</span>
+      {mode==="plan"?<MapDrawing position={position} route={route} target={target} onChoose={onChoose} prints={prints}/>:<Dollhouse position={position} route={route} target={target} onChoose={onChoose} prints={prints}/>}
+      <span className="museum-map-legend"><LocateFixed size={14}/> {fallback?"Select a gallery to read its description.":"Gold dots mark photos. Select a gallery to walk there."}</span>
     </div>
     <div className="museum-map-index">
       {ROOMS.map((room,i)=><button key={room.id} type="button" aria-pressed={room.id===target} onClick={()=>onChoose(room.id)}>
-        <span>{String(i+1).padStart(2,"0")}</span><strong>{room.name}</strong><span title="Exhibit frames">{EXHIBITS.filter(e=>e.roomId===room.id).length} fr.</span>{position?.roomId===room.id&&<em>Here</em>}
+        <span>{String(i+1).padStart(2,"0")}</span><strong>{room.name}</strong><span title="Photographs">{prints.filter(e=>e.roomId===room.id).length} photos</span>{position?.roomId===room.id&&<em>Here</em>}
       </button>)}
     </div>
   </div>;

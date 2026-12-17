@@ -87,7 +87,7 @@ function makeGraph(){
 }
 
 export function routeTo(start,destination){
-  const goal=typeof destination==="string"?roomDestination(destination):destination?.roomId?roomDestination(destination.roomId):destination;
+  const goal=typeof destination==="string"?roomDestination(destination):destination?.roomId&&!destination.exact?roomDestination(destination.roomId):destination;
   if(!canStand(start)||!canStand(goal))return [];
   const origin=point(start.x,start.z),target=point(goal.x,goal.z);
   if(clearWalkSegment(origin,target))return [origin,target];

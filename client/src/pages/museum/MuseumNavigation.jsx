@@ -182,8 +182,8 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
             state.x=goal.x;state.z=goal.z;
             state.route=[];
             state.guided=false;
-            state.yaw=viewingAngle(command.roomId,goal,camera.aspect<.85);
-            state.pitch=.09;
+            state.yaw=command.targetYaw??viewingAngle(command.roomId,goal,camera.aspect<.85);
+            state.pitch=command.targetPitch??.09;
             arrived=true;
           }else{
             const next=state.route[0],last=state.route.length===1;
@@ -195,7 +195,8 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
             if(distance<=Math.max(step,.014)){
               dx=vx;dz=vz;state.route.shift();arrived=last;
               if(last&&state.guided){
-                state.aim=viewingAngle(command?.roomId,next,camera.aspect<.85);
+                state.aim=command?.targetYaw??viewingAngle(command?.roomId,next,camera.aspect<.85);
+                state.aimPitch=command?.targetPitch??.09;
                 state.guided=false;
               }
             }else{dx=vx/distance*step;dz=vz/distance*step;}
@@ -210,8 +211,9 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
         }else if(state.aim!=null){
           const turn=angleDelta(state.aim,state.yaw);
           const f=motion?1-Math.exp(-dt*4):1;
-          state.yaw+=turn*f;state.pitch+=(.09-state.pitch)*f;
-          if(!motion||Math.abs(turn)+Math.abs(.09-state.pitch)<.003)state.aim=null;
+          const look=state.aimPitch??.09;
+          state.yaw+=turn*f;state.pitch+=(look-state.pitch)*f;
+          if(!motion||Math.abs(turn)+Math.abs(look-state.pitch)<.003)state.aim=null;
         }
         if(dx||dz){
           const moved=moveWithWalls(state,dx,dz);

@@ -8,8 +8,9 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const upload=useRef(null);
   const [attempt,retry]=useState(0);
-  const [index,setIndex]=useState(0);
   const photos=record?.photos??(record?[{id:"legacy",...record}]:[]);
+  const [index,setIndex]=useState(()=>Math.max(0,photos.findIndex(p=>p.id===piece.photoId)));
+  const frameId=piece.frameId??piece.id;
   const at=Math.min(index,Math.max(0,photos.length-1)),active=photos[at];
   const photoId=active?.id,wantOriginal=full||!active?.hasPreview;
   const imageKey=photoId+"|"+wantOriginal+"|"+attempt;
@@ -18,12 +19,12 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
   useEffect(()=>{
     if(!photoId)return;
     const ctrl=new AbortController();let url;
-    exhibitPhotoFor(piece.id,photoId,wantOriginal,ctrl.signal).then(blob=>{
+    exhibitPhotoFor(frameId,photoId,wantOriginal,ctrl.signal).then(blob=>{
       if(ctrl.signal.aborted)return;
       url=URL.createObjectURL(blob);setPreview({key:imageKey,url,error:false});
     }).catch(()=>{if(!ctrl.signal.aborted)setPreview({key:imageKey,error:true});});
     return ()=>{ctrl.abort();if(url)URL.revokeObjectURL(url);};
-  },[piece.id,photoId,wantOriginal,imageKey]);
+  },[frameId,photoId,wantOriginal,imageKey]);
   function select(next){setIndex(next);setFull(false);}
   useEffect(()=>()=>upload.current?.abort(),[]);
   async function submit(event){
@@ -36,8 +37,8 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
     }
     const ctrl=new AbortController();upload.current=ctrl;setBusy(true);setError("");
     try{
-      const next=await uploadExhibit(piece.id,file,caption,ctrl.signal);
-      if(!ctrl.signal.aborted){onSaved(piece.id,next);setEditing(false);}
+      const next=await uploadExhibit(frameId,file,caption,ctrl.signal);
+      if(!ctrl.signal.aborted){onSaved(frameId,next);setEditing(false);}
     }catch(e){if(!ctrl.signal.aborted)setError(e.message);}
     finally{if(!ctrl.signal.aborted)setBusy(false);}
   }

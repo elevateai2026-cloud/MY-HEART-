@@ -2,7 +2,6 @@ import * as T from 'three';
 import {Kit,half,PI,crown,curve} from './architecture-kit.js';
 import {portico,leaf} from './portico.js';
 import {galleries} from './galleries.js';
-import {mount} from './exhibition.js';
 import {atrium} from './atrium.js';
 import {BY_ID,WALLS,DOORS,OBSTACLES,EXHIBITS,centerOf} from './museum-layout.js';
 
@@ -106,7 +105,6 @@ export function buildZone(m,quality,id){
       k.panel(['cinema','secret'].includes(id)?'walnut':'plaster',x,h,z,r.x1-r.x0,r.z1-r.z0,.92,half);
       galleries[id](k,r);
     }
-    for(const item of EXHIBITS.filter(e=>e.roomId===id))k.at(...wallPose(item),()=>mount(k,item));
   }
   return k.finish();
 }

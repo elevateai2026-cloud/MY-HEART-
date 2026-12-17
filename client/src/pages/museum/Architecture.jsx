@@ -3,10 +3,10 @@ import {useEffect,useMemo,useRef} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as T from 'three';
 import {createMaterials,inscription,makeEnvironment} from './architecture-materials';
-import {BY_ID,EXHIBITS,ROOMS} from './museum-layout';
+import {BY_ID,ROOMS} from './museum-layout';
 import {visibleRooms} from './museum-sightlines';
-import {printLayout} from './exhibition';
-import {bronzeDoor,buildZone,wallPose} from './architecture-build';
+import {WallPrint} from './WallPrints';
+import {bronzeDoor,buildZone} from './architecture-build';
 import {ENTRANCE_MS} from './museum-navigation';
 
 function Label({text,w,h,position,ink,ground}){
@@ -48,25 +48,7 @@ function Sky(){
     `}/>
   </mesh>;
 }
-function Print({piece,photo,records}){
-  const [x,,z,yaw]=wallPose(piece);
-  const {width,height,y,label,w,h}=printLayout(piece,photo?.aspect);
-  const text=records&&!records[piece.id]?'Reserved':piece.title;
-  const invalidate=useThree(s=>s.invalidate);
-  useEffect(()=>{invalidate();},[photo,text,invalidate]);
-  return <group position={[x,0,z]} rotation={[0,yaw,0]} userData={{museumExhibit:piece}}>
-    <mesh position={[0,y,.098]}>
-      <planeGeometry args={[w,h]}/><meshBasicMaterial colorWrite={false} depthWrite={false}/>
-    </mesh>
-    {piece.id==='cinema-1'&&records&&!records[piece.id]&&<Label w={w-.36} h={h-.36} position={[0,y,.102]} ink="#e3cb97" ground="#24211e" text="F I R S T    S C R E E N I N G"/>}
-    {photo&&<mesh position={[0,y,.101]}>
-      <planeGeometry args={[width,height]}/><meshBasicMaterial map={photo.texture} toneMapped={false}/>
-    </mesh>}
-    <Label w={1.144} h={.18} position={[0,label,.09]} text={text} ground="#30281f"/>
-  </group>;
-}
-
-function Zone({m,quality,view,id,exhibitTextures,records,children}){
+function Zone({m,quality,view,id,exhibitTextures,prints,visitorRoom,children}){
   const model=useMemo(()=>buildZone(m,quality,id),[m,quality,id]);
   const root=useRef(),nearModel=useRef(),farModel=useRef();
   const far=useMemo(()=>['arrival','atrium'].includes(id)?null:buildZone(m,'distant',id),[m,id]);
@@ -86,8 +68,8 @@ function Zone({m,quality,view,id,exhibitTextures,records,children}){
   return <group ref={root}>
     <primitive ref={nearModel} object={model}/>
     {far&&<primitive ref={farModel} object={far}/>}
-    {EXHIBITS.filter(e=>e.roomId===id).map(piece=><Print key={piece.id} piece={piece}
-      photo={exhibitTextures[piece.id]} records={records}/>)}
+    {prints?.filter(e=>e.roomId===id).map(piece=><WallPrint key={piece.id} piece={piece}
+      photo={exhibitTextures[piece.id]} near={visitorRoom===id}/>)}
     {children}
   </group>;
 }

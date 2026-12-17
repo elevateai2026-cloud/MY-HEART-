@@ -268,3 +268,18 @@
 .museum .museum-photo-collection{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--m-muted);font:550 .72rem/1.25 system-ui,sans-serif}
 .museum .museum-photo-collection select{min-width:0;max-width:100%;color:var(--m-paper);background:#202521;border:1px solid var(--m-border);border-radius:4px;padding:7px}
 .museum .museum-photo-tour:has(.museum-photo-collection) .museum-photo-stage{height:clamp(135px,47dvh,550px)}
+
+.museum .museum-map-view{
+  background:#18211c url("./surfaces/map-plate.webp") center/100% 100% no-repeat;
+  border:1px solid #b88e564a;border-radius:10px;
+  box-shadow:inset 0 0 22px #080e0b,0 12px 30px #07080555;
+  padding:clamp(12px,2vw,22px);
+}
+.museum .museum-map-masthead{display:grid;justify-items:center;gap:5px;text-align:center;padding:.5rem .15rem .75rem;color:#ecd7a7}
+.museum .museum-map-masthead span{font:650 .6rem/1.2 system-ui,sans-serif;letter-spacing:.2em}
+.museum .museum-map-masthead strong{font:400 clamp(1.5rem,3.8vw,2.48rem)/1 Georgia,serif;color:#fff0cf}
+.museum .museum-map-masthead small{font:.72rem/1.1 system-ui,sans-serif;color:#dec08d}
+.museum .museum-map-view .museum-floorplan,.museum .museum-map-view .museum-dollhouse{
+  height:clamp(215px,47dvh,490px);width:100%;filter:drop-shadow(0 6px 5px #07100a7a);
+}
+.museum .museum-location .museum-tour-photo-title{display:block;color:#fff1d7;font-size:clamp(.72rem,1.1vw,1rem);margin:.35rem 0}

@@ -125,7 +125,7 @@ export default function SealPetals({origin,duration,playbackRate}){
       }
       ctx.globalAlpha=1;
       finale(ctx,sprites,t,width,height);
-      const phase=t<4.57?"gather":t<5.11?"rose":t<6.49?"morph":t<7.05?"moni":"release";
+      const phase=t<4.64?"gather":t<5.27?"rose":t<6.49?"morph":t<7.42?"greeting":"release";
       if(el.dataset.roseFinalePhase!==phase)el.dataset.roseFinalePhase=phase;
       frame=requestAnimationFrame(draw);
     }

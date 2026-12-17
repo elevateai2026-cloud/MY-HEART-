@@ -1,46 +1,9 @@
-// Lettering and botanical contours are guides only. The same petal sprites
-// land along them, take flight, and settle again; there is no text overlay.
-const rose=[
-  ["M-64 9C-103-2-113-36-110-63C-83-67-77-92-50-93C-38-110-13-121 9-108C38-117 65-100 75-81C107-81 114-55 105-34C111-4 75 22 54 27C15 38-35 32-64 9Z",1.15,1],
-  ["M-103-50C-96-17-59-9-35-19C-16-28-4-12 16-4C47 11 90-14 103-34M-82-72C-77-47-53-29-29-39C-9-45-6-50 12-46C34-37 50-10 77-31C92-41 88-65 76-81",1.1,0],
-  ["M-54-90C-43-65-19-65-3-76C16-93 43-87 59-68C68-57 67-43 56-38C39-28 28-49 15-56C1-62-10-57-21-49C-38-43-51-58-49-72",1.08,1],
-  ["M-9-75C1-90 23-90 28-75C32-62 4-61 4-71C4-75 14-78 18-73M-48 6C-37-17-16-16-3-8C20 5 36 14 62 9",1,2],
-  ["M-78-14Q-58 11-37 16M77-69Q63-76 49-74",.7,3],
-];
-const moni=[
-  ["M15 71C53 91 70 11 103-48C121-81 136-77 127-43L106 53C132 9 168-80 185-66C198-57 162 15 151 48C176 23 209-42 223-50C249-67 237-31 222 8C194 75 228 70 263 39",1.25,1],
-  ["M304 10C292-6 268 3 255 28C241 53 251 72 270 66C293 61 313 35 304 10C298 30 312 40 333 29",1.7,0],
-  ["M325 60C335 42 348 11 353 11C365 11 339 55 338 60C357 36 373 6 384 15C396 25 354 67 387 64C406 63 424 42 439 27",1.45,1],
-  ["M440 27C424 51 418 66 432 68C448 68 474 47 494 28C514 10 526 17 524 29M447 4C443-4 450-12 458-9C465-7 463 0 455 5Z",1.65,2],
-  ["M70 103C143 74 214 87 289 97C368 108 423 102 468 79",.58,2],
-];
+// Fitted, individually rendered petals for the bloom and lettering.
+// Letter glyphs are sampled offscreen only: every visible stroke is rose-petal pigment.
 const tau=Math.PI*2;
 const unit=v=>Math.max(0,Math.min(1,v));
 const smooth=v=>{const x=unit(v);return x*x*(3-2*x);};
 const lerp=(a,b,u)=>a+(b-a)*u;
-const ns="http://www.w3.org/2000/svg";
-
-function sampleContours(guides,count){
-  const curves=guides.map(([d,weight,color])=>{
-    const path=document.createElementNS(ns,"path");
-    path.setAttribute("d",d);
-    const length=path.getTotalLength();
-    return {path,length,size:weight*length,color};
-  });
-  let budget=curves.reduce((total,curve)=>total+curve.size,0);
-  let remaining=count;
-  const points=[];
-  for(const curve of curves){
-    const n=Math.min(remaining,Math.max(1,Math.round(remaining*curve.size/budget)));
-    budget-=curve.size;remaining-=n;
-    for(let i=0;i<n;i++){
-      const t=(i+.45)/n*curve.length;
-      const a=curve.path.getPointAtLength(t),b=curve.path.getPointAtLength(Math.min(curve.length,t+1.5));
-      points.push({x:a.x,y:a.y,angle:Math.atan2(b.y-a.y,b.x-a.x),color:curve.color});
-    }
-  }
-  return points;
-}
 
 function botanicalStem(){
   const art=document.createElement("canvas");
@@ -83,88 +46,223 @@ function botanicalStem(){
   return art;
 }
 
-const bloomCups=[
-  [-55,-46,64,-2.12,4],[-25,-70,59,-.42,3],[22,-69,64,.37,1],[60,-54,63,1.51,4],
-  [-67,-20,63,2.71,0],[63,-18,62,.89,1],[16,-11,61,.22,3],[-22,-28,60,2.5,4],
-  [-21,-48,41,-.90,0],[13,-51,42,2.22,2],[33,-32,46,-.38,1],[-37,-5,61,2.69,1],
-  [37,3,52,.55,3],[-7,9,46,1.2,4],[-1,-53,32,-.4,3],[13,-45,27,1.9,0],
+const petalProfiles=[
+  "M0 59C-15 54-41 43-56 19-68 0-62-23-59-39-57-52-39-58-25-53-10-58 11-65 29-59 39-56 57-52 61-35 69-12 52 14 38 30 25 47 10 57 0 59Z",
+  "M0 59C-14 56-39 37-49 22-59 12-68-10-62-26-68-44-48-54-31-53-20-59-10-61 7-56 24-63 44-61 49-52 59-45 58-31 61-23 67 3 42 39 18 51 10 56 6 60 0 59Z",
+  "M0 59C-17 53-45 37-55 20-69 0-69-19-57-30-57-44-49-49-34-50-19-60 2-62 16-56 33-63 44-52 56-48 73-29 68-5 59 8 52 24 25 54 0 59Z",
+];
+const lipProfiles=[
+  "M-64-38C-50-48-42-45-27-41-9-39 6-56 24-51 44-52 53-47 64-33 63-47 49-55 31-59 4-69-15-54-25-56-39-61-57-55-64-38Z",
+  "M-64-28C-49-38-42-32-28-40-10-51 2-59 18-45 31-46 54-49 59-28 60-47 50-60 35-61 21-65 10-57 4-58-12-63-26-58-37-51-53-55-67-45-64-28Z",
+  "M-64-28C-46-38-32-29-19-42-7-51 10-51 21-47 38-54 51-44 66-26 66-43 58-49 43-51 26-61 24-62 12-57-4-65-22-63-35-53-53-54-59-42-64-28Z",
+];
+const bloomColors=[
+  ["#c8445c","#9f2043","#5d0d29","#310a1b","#d57a82"],
+  ["#f27a84","#bb2d54","#721034","#420b24","#ffb1a5"],
+  ["#e15a77","#b82b56","#651134","#35081f","#efa0a4"],
+  ["#ad3152","#8c1b3e","#4e0e2a","#250718","#df7f8a"],
+  ["#fa9593","#d74968","#82163d","#470824","#ffc0aa"],
+  ["#ec6a7d","#a5234f","#5f102e","#300819","#f5aab0"],
 ];
 
-export function createPetalFinale(low){
-  const count=low?178:258;
-  const flower=sampleContours(rose,count);
-  const botany=botanicalStem();
-  const signature=sampleContours(moni,count);
-  const entries=flower.map((a,i)=>{
-    // Stable seed and unique target per petal. Different paths on each burst.
-    const r=(Math.sin((i+19)*289.7)*5723.19+6000)%1;
-    const s=(Math.sin((i+11)*94.3)*3493.73+4000)%1;
-    return {a,b:signature[(i*67)%count],angle:i*2.399963,delay:r*.37,r,s};
+function bloomPetal(profile,palette,crease){
+  const art=document.createElement("canvas");
+  art.width=art.height=214;
+  const c=art.getContext("2d");
+  c.translate(107,107);c.scale(1.51,1.51);
+  const [warm,body,fold,root,rim]=bloomColors[palette];
+  const outline=new Path2D(petalProfiles[profile]);
+  const surface=c.createLinearGradient(-35,-57,29,58);
+  surface.addColorStop(0,warm);surface.addColorStop(.25,body);surface.addColorStop(.66,fold);surface.addColorStop(1,root);
+  c.fillStyle=surface;c.fill(outline);
+  c.save();c.clip(outline);
+  const swell=c.createRadialGradient(-26,-30,0,-22,-21,69);
+  swell.addColorStop(0,warm);swell.addColorStop(.42,warm+"40");swell.addColorStop(1,warm+"00");
+  c.globalAlpha=.61;c.fillStyle=swell;c.fillRect(-72,-70,144,140);
+  const rolled=c.createLinearGradient(-49,-62,48,-31);
+  rolled.addColorStop(0,fold);rolled.addColorStop(.19,rim);rolled.addColorStop(.47,warm);
+  rolled.addColorStop(.72,rim);rolled.addColorStop(1,body);
+  c.globalAlpha=.86;c.fillStyle=rolled;c.fill(new Path2D(lipProfiles[profile]));
+  c.globalAlpha=.18;c.strokeStyle=rim;c.lineWidth=.57;
+  for(let i=0;i<14;i++){
+    const x=-52+i*8.3,y=-41-Math.sin(i*.27)*9;
+    c.beginPath();
+    c.moveTo((i-7)*1.3,47);
+    c.bezierCurveTo(x*.26-crease*13,18,x*.65,y+13,x,y);
+    c.stroke();
+  }
+  c.restore();
+  c.globalAlpha=.70;c.lineWidth=.75;c.strokeStyle=warm;c.stroke(outline);
+  return art;
+}
+
+function blossom(){
+  const rings=[
+    {count:8,rx:68,ry:43,width:103,height:104,turn:.2,palette:[0,3,2,1,0,3,2,0]},
+    {count:7,rx:50,ry:34,width:91,height:85,turn:.55,palette:[1,2,0,5,0,2,1]},
+    {count:6,rx:34,ry:24,width:69,height:66,turn:.18,palette:[2,1,5,2,4,0]},
+    {count:5,rx:22,ry:15,width:51,height:48,turn:.68,palette:[1,5,1,4,2]},
+    {count:4,rx:11,ry:8,width:35,height:35,turn:.25,palette:[4,2,5,4]},
+    {count:3,rx:4,ry:3,width:22,height:25,turn:.31,palette:[2,4,1]},
+  ];
+  return rings.flatMap(({count,rx,ry,width,height,turn,palette},layer)=>
+    Array.from({length:count},(_,i)=>{
+      const a=tau*i/count+turn+(Math.sin(i*45.31+layer*64.7)*.075);
+      const light=Math.sin(i*12.7+layer*3.2);
+      const w=width*(1+light*.11),h=height*(1-light*.13);
+      // Outer petals overlap their neighbors; inner petals are progressively
+      // smaller and rotated differently to curl into a natural spiral.
+      return {
+        x:rx*Math.cos(a)+(layer-2)*1.9,
+        y:-44+ry*Math.sin(a)-layer*3.6,
+        w,h,angle:a+Math.PI*.5+(layer*.14),
+        flight:a+layer*.62,layer,delay:(i%4)*.078+layer*.047,
+        bounce:light,
+        sprite:bloomPetal((i+layer)%3,palette[i],(i%3-1)*.8),
+      };
+    }));
+}
+
+function greetingPoints(width,height){
+  const art=document.createElement("canvas");
+  const maxW=Math.floor(Math.min(width*.91,900));
+  const phone=width<620;
+  const lines=phone?["Happy","Valentines Week","Moni"]:["Happy Valentines","Week Moni"];
+  const c=art.getContext("2d",{willReadFrequently:true});
+  const scale=phone?Math.min(width*.127,height*.11,67):Math.min(width*.096,height*.142,110);
+  const family="Georgia, 'Times New Roman', serif";
+  const font=(size,index)=>`${index===lines.length-1?"italic ":""}bold ${size}px ${family}`;
+  const sizes=lines.map((text,i)=>{
+    const wanted=i===lines.length-1?scale*1.18:scale;
+    c.font=font(wanted,i);
+    const measured=c.measureText(text);
+    return Math.min(wanted,maxW*wanted/(measured.width+3));
   });
-  return function drawFinale(ctx,sprites,t,width,height){
-    if(t<3.22||t>8)return;
-    const cx=width*.5,cy=height*.455;
-    const roseScale=Math.min(width*.73/226,height*.60/261,1.82);
-    const wordScale=Math.min(width*.84/510,height*.38/180,1.75);
-    const pulse=Math.sin(Math.PI*smooth((t-4.58)/.56))*.035;
-    const flightRadius=Math.min(width*.57,height*.56);
-    const sprout=smooth((t-3.8)/.77),disperse=smooth((t-5.07)/.62);
-    if(sprout>0&&disperse<1){
+  const lineHeight=scale*1.03;
+  art.width=maxW+16;art.height=Math.ceil(lines.length*lineHeight+scale*.45);
+  c.fillStyle="#fff";c.textBaseline="middle";c.textAlign="center";
+  lines.forEach((text,i)=>{
+    c.font=font(sizes[i],i);
+    c.fillText(text,art.width*.5,lineHeight*(i+.56)+scale*.06);
+  });
+  const pixels=c.getImageData(0,0,art.width,art.height).data;
+  // Small overlapping petals fill even the sturdy serif strokes, so this
+  // remains readable at phone sizes without an underlying visible text fill.
+  const pitch=phone?Math.max(2.3,width/146):Math.max(3.7,Math.min(6,width/198));
+  const indices=[];
+  for(let y=1;y<art.height;y+=pitch){
+    const row=Math.round(y/pitch);
+    for(let x=1+(row%2)*pitch*.48;x<art.width;x+=pitch){
+      const i=(Math.floor(y)*art.width+Math.floor(x))*4+3;
+      if(pixels[i]<135)continue;
+      const seed=indices.length;
+      const r=((seed*73+19)%251)/251;
+      const s=((seed*113+23)%241)/241;
+      indices.push({
+        x:x-art.width*.5,y:y-art.height*.48,angle:(seed*2.399963)%tau,
+        size:pitch*(2.08+r*.57),r,s,color:(seed*13+row)%7,
+      });
+    }
+  }
+  return indices;
+}
+
+const spring=v=>{
+  const x=unit(v);
+  return x===1?1:1-(1-x)*(1-x)*Math.cos(x*Math.PI*1.27);
+};
+
+export function createPetalFinale(low){
+  const bloom=blossom(),botany=botanicalStem();
+  let composition=null,drawing=null,priorWidth=0,priorHeight=0;
+  const roseAt=4.64,breakAt=5.27,greetAt=6.49,leaveAt=7.42;
+
+  function flowerDraw(ctx,t,cx,cy,scale,reach){
+    const plantGrow=smooth((t-3.64)/.95);
+    const plantFade=smooth((t-breakAt-.04)/.52);
+    if(plantGrow>0&&plantFade<1){
       ctx.save();
-      ctx.globalAlpha=sprout*(1-disperse);
-      ctx.translate(cx,cy+25*roseScale);
-      ctx.scale(roseScale,roseScale*(.26+.74*sprout));
+      ctx.globalAlpha=plantGrow*(1-plantFade);
+      ctx.translate(cx,cy+23*scale);
+      ctx.scale(scale,scale*(.26+.74*plantGrow));
       ctx.drawImage(botany,-91,-12,186,160);
       ctx.restore();
     }
-    // Layer the velvet petals beneath the smaller rose-contour petals. Each
-    // folds outward on the break instead of leaving an opaque silhouette.
-    for(let i=0;i<bloomCups.length;i++){
-      const [x,y,size,turn,tint]=bloomCups[i];
-      const arrive=smooth((t-3.7-i%5*.069)/.73);
-      const vanish=smooth((t-5.09-i%5*.045)/.68);
-      if(!arrive||vanish>=1)continue;
-      const a=i*2.399963;
+
+    for(const p of bloom){
+      const progress=unit((t-3.18-p.delay)/.99);
+      const settle=spring(progress);
+      const burst=smooth((t-breakAt-p.delay*.32)/.67);
+      if(!progress||burst>=1)continue;
+      const near=(1-progress)*(1-progress);
+      const a=p.flight-(1-settle)*2.28;
+      const fromX=Math.cos(a)*reach*(.66+p.layer*.025);
+      const fromY=Math.sin(a)*reach*.78;
+      const phase=burst*Math.PI*.61;
+      const hold=Math.sin((t-roseAt)*2)*.008*smooth((t-roseAt)/.23);
       ctx.save();
-      ctx.translate(cx+(x+Math.cos(a)*(27*(1-arrive)+102*vanish))*roseScale,
-        cy+(y+Math.sin(a)*(25*(1-arrive)+79*vanish))*roseScale);
-      ctx.rotate(turn+vanish*1.95+(1-arrive)*1.03);
-      ctx.scale(.61+.39*arrive,.8+.20*arrive);
-      ctx.globalAlpha=arrive*(1-vanish)*.93;
-      const z=size*roseScale;
-      ctx.drawImage(sprites[tint],-z*.5,-z*.5,z,z);
+      ctx.translate(cx+lerp(fromX,p.x*scale,settle)+Math.cos(p.flight+phase)*burst*reach*1.1,
+        cy+lerp(fromY,p.y*scale,settle)+Math.sin(p.flight+phase)*burst*reach*.85);
+      ctx.rotate(p.angle+near*(2.8+p.bounce)*Math.PI/2+burst*4.1);
+      const flip=(.17+.83*Math.abs(Math.cos(near*3.8+burst*5)));
+      ctx.scale(flip*(1+hold),1+hold);
+      ctx.globalAlpha=smooth(progress*2.2)*(1-burst);
+      const w=p.w*scale*(1+near*.26),h=p.h*scale;
+      ctx.drawImage(p.sprite,-w*.5,-h*.5,w,h);
       ctx.restore();
     }
-    for(const p of entries){
-      if(t<3.24+p.delay)continue;
-      const arrival=smooth((t-3.24-p.delay)/1.11);
-      const bloomFade=smooth((t-3.22-p.delay)/.52);
-      const burst=smooth((t-5.11-p.delay*.6)/.39);
-      const letter=smooth((t-5.49-p.delay)/.63);
-      const leave=smooth((t-7.05-p.delay*.68)/.8);
-      const a=roseScale*(1+pulse);
-      const turn=(1-arrival)*3.05;
-      let x=cx+lerp(Math.cos(p.angle-turn)*flightRadius*(.29+p.r*.75),p.a.x*a,arrival);
-      let y=cy+lerp(Math.sin(p.angle-turn)*flightRadius*(.32+p.s*.47),p.a.y*a,arrival);
-      x+=Math.cos(p.angle+.52)*flightRadius*(.64+p.r*.4)*burst;
-      y+=Math.sin(p.angle+.52)*flightRadius*(.47+p.s*.29)*burst;
-      x=lerp(x,cx+(p.b.x-267)*wordScale,letter);
-      y=lerp(y,cy+(p.b.y-9)*wordScale,letter);
-      x+=Math.cos(p.angle)*flightRadius*.68*leave;
-      y+=Math.sin(p.angle)*flightRadius*.61*leave+leave*leave*height*.19;
-      const settled=arrival*(1-burst)+letter;
-      const widthScale=lerp(roseScale,wordScale,letter);
-      const flowerBody=lerp(1.32,1,Math.max(letter,burst));
-      const size=(11+p.r*8)*widthScale*flowerBody*(low?1.12:1)*lerp(.87,1.16,Math.sin(burst*Math.PI))*lerp(1,1.42,leave);
-      const theta=lerp(p.a.angle,p.b.angle,letter)+p.s*.84+.9+(1-settled)*p.angle*.09+leave*2;
-      const palette=letter>.53?[2,0,2,3][p.b.color]:[1,2,0,3][p.a.color];
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(theta%tau);
-      ctx.scale(.73+settled*.2,1);
-      ctx.globalAlpha=bloomFade*(1-leave)*(.79+p.s*.21);
-      ctx.drawImage(sprites[palette],-size*.5,-size*.5,size,size);
-      ctx.restore();
+  }
+
+  function petalAt(ctx,sprites,p,x,y,spin,size,opacity){
+    ctx.save();ctx.translate(x,y);ctx.rotate(spin);
+    ctx.globalAlpha=opacity;
+    const index=[0,1,2,2,1,0,3][p.color];
+    ctx.drawImage(sprites[index+5],-size*.5,-size*.5,size,size);
+    ctx.restore();
+  }
+
+  function settle(sprites,width,height){
+    const indices=greetingPoints(width,height);
+    composition=indices.map((particle,i)=>({...particle,from:bloom[(i*17)%bloom.length]}));
+    // The held frame is drawn from the same petals, not from a visible text layer.
+    const art=document.createElement("canvas"),ratio=low?1.5:1.7;
+    art.width=Math.ceil(width*ratio);art.height=Math.ceil(height*ratio);
+    const p=art.getContext("2d");
+    p.scale(ratio,ratio);
+    const cx=width*.5,cy=height*.46;
+    for(const v of indices)petalAt(p,sprites,v,cx+v.x,cy+v.y,v.angle,v.size,.93);
+    drawing=art;
+  }
+
+  return function drawFinale(ctx,sprites,t,width,height){
+    if(t<3.16||t>8)return;
+    const cx=width*.5,cy=height*.455;
+    const scale=Math.min(width*.81/245,height*.72/264,1.83);
+    const reach=Math.min(width*.56,height*.56);
+    if(t<6.04)flowerDraw(ctx,t,cx,cy,scale,reach);
+    if(t<breakAt+.10)return;
+    if(width!==priorWidth||height!==priorHeight){
+      priorWidth=width;priorHeight=height;settle(sprites,width,height);
+    }
+    if(t>=greetAt&&t<=leaveAt){
+      ctx.drawImage(drawing,0,0,width,height);
+      return;
+    }
+    const leave=smooth((t-leaveAt)/.56);
+    for(const p of composition){
+      const delay=p.s*.25;
+      const time=unit((t-breakAt-.10-delay)/(.93-delay));
+      if(time<=0)continue;
+      const at=smooth(time);
+      const swing=(1-at)*2.11;
+      const flight=p.angle-swing;
+      const spread=(.06+.82*Math.sin(Math.PI*time)*p.r)*reach;
+      const birth=unit((t-breakAt-.10-delay)/.32);
+      const rim=p.angle+leave*1.01;
+      const x=cx+lerp(p.from.x*scale*.53+Math.cos(flight)*spread,p.x,at)+Math.cos(rim)*leave*reach*(.36+p.r*.53);
+      const y=height*.46+lerp(p.from.y*scale*.76+Math.sin(flight)*spread,p.y,at)
+        +Math.sin(rim)*leave*reach*.52+leave*leave*height*.19;
+      petalAt(ctx,sprites,p,x,y,p.angle+swing+leave*2.7,p.size*(1+(1-at)*p.r*.6+leave*.7),smooth(birth)*(1-leave)*.93);
     }
   };
 }

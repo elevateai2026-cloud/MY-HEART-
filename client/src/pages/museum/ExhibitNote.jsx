@@ -7,11 +7,12 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
   const [preview,setPreview]=useState(null),[full,setFull]=useState(false),[editing,setEditing]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const upload=useRef(null);
+  const [attempt,retry]=useState(0);
   const [index,setIndex]=useState(0);
   const photos=record?.photos??(record?[{id:"legacy",...record}]:[]);
   const at=Math.min(index,Math.max(0,photos.length-1)),active=photos[at];
   const photoId=active?.id,wantOriginal=full||!active?.hasPreview;
-  const imageKey=photoId+"|"+wantOriginal;
+  const imageKey=photoId+"|"+wantOriginal+"|"+attempt;
   const visible=preview?.key===imageKey?preview:null;
   const hasPhoto=Boolean(active);
   useEffect(()=>{
@@ -43,7 +44,8 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
   return <div className="museum-exhibit-note" data-full={full}>
     {hasPhoto?<div className="museum-exhibit-visual">
       {visible?.url?<img src={visible.url} alt={active.caption||`${piece.title}, photo ${at+1}`}/>:<span role="status">{visible?.error?"This photo couldn’t be loaded.":"Opening the photo…"}</span>}
-    </div>:<div className="museum-empty-plate"><GalleryVerticalEnd size={30}/><span>FRAME RESERVED</span></div>}
+    </div>:<div className="museum-empty-plate"><GalleryVerticalEnd size={30}/><span>{curatorReady?"FRAME RESERVED":"Opening the collection…"}</span></div>}
+    {visible?.error&&<button type="button" className="museum-plain-action" onClick={()=>retry(v=>v+1)}>Try again</button>}
     {photos.length>1&&<nav className="museum-exhibit-pagination" aria-label="Photos in this frame">
       <button type="button" className="museum-plain-action" onClick={()=>select(at-1)} disabled={at===0}><ChevronLeft aria-hidden="true" size={16}/> Previous</button>
       <span role="status">{at+1} of {photos.length}</span>
@@ -51,7 +53,7 @@ export default function ExhibitNote({piece,record,curatorReady,onSaved}){
     </nav>}
     <span className="museum-label">{BY_ID[piece.roomId].name}</span>
     <h3>{piece.title}</h3>
-    <p>{hasPhoto?active.caption||"Private original.": "This frame is waiting for a photograph. No sample photos have been added."}</p>
+    <p>{hasPhoto?active.caption||"Private original.": curatorReady?"This frame is waiting for a photograph.":""}</p>
     {(visible?.url||full)&&<button className="museum-plain-action" type="button" onClick={()=>setFull(v=>!v)}>{full?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {full?"Fit photo":"View at original size"}</button>}
     {!hasPhoto&&curatorReady&&!editing&&<button type="button" className="museum-plain-action" onClick={()=>setEditing(true)}><ImagePlus size={16}/> Add a private photo</button>}
     {!hasPhoto&&editing&&<form className="museum-upload" onSubmit={submit}>

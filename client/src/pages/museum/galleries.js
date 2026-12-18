@@ -87,7 +87,7 @@ function places(k,r){
 function little(k,r){
   coffer(k,r,'walnut',3,4);
   for(const z of [-20.75,-15.2,-9.48])k.at(-38,0,z,half,()=>pilaster(k,0,5,'walnut'));
-  for(const x of [-35.77,-31,-26.23])k.at(x,0,-7,PI,()=>casement(k,2.38,.86,3.42,'light'));
+  for(const x of [-35.77,-31,-26.23])k.at(x,0,-7,PI,()=>casement(k,2.38,.72,3.42,'light'));
   k.at(-31,0,-23,0,()=>{
     for(const x of [-5,-2.2,0,2.2,5])k.surround('walnut',x,2.63,.023,2.09,4.43,ogee);
     k.box('brass',0,2.6,.042,13.86,.041,.067);

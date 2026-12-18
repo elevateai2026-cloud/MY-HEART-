@@ -150,7 +150,12 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
     if(!entered||!settled)return;
     live.current.guided=Boolean(command);
     live.current.aim=null;live.current.speed=0;
-    live.current.route=command?routeTo(live.current,command).slice(1):[];
+    const state=live.current;
+    const start=state.entryFinished?state:ENTRY;
+    const via=command?.viaEntry?routeTo(start,{...ENTRY,wall:true}).slice(1):[];
+    state.route=command?[...via,...routeTo(via.at(-1)??start,command).slice(1)]:[];
+    state.glide=command?.wall&&state.wall===command.wall&&!via.length;
+    state.wall=command?.wall;
     if(command&&!live.current.route.length){live.current.guided=false;onInterrupt();}
     invalidate();
   },[command,entered,settled,invalidate,onInterrupt]);
@@ -192,7 +197,7 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
             const goal=state.route.at(-1);
             state.x=goal.x;state.z=goal.z;
             state.route=[];
-            state.guided=false;
+            state.guided=Boolean(command.wall);
             state.yaw=command.targetYaw??viewingAngle(command.roomId,goal,camera.aspect<.85);
             state.pitch=command.targetPitch??.09;
             arrived=true;
@@ -204,17 +209,21 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
             state.speed=motion?Math.min(speed,state.speed+5.3*dt):speed;
             const step=state.speed*dt;
             if(distance<=Math.max(step,.014)){
-              dx=vx;dz=vz;state.route.shift();arrived=last;
+              dx=vx;dz=vz;state.route.shift();
               if(last&&state.guided){
                 state.aim=command?.targetYaw??viewingAngle(command?.roomId,next,camera.aspect<.85);
                 state.aimPitch=command?.targetPitch??.09;
-                state.guided=false;
               }
             }else{dx=vx/distance*step;dz=vz/distance*step;}
             if(distance>.08){
+              // Stay turned to a run of prints. On a new wall, ease into the
+              // composition before the last step instead of pivoting in place.
               const face=Math.atan2(-vx,-vz);
-              state.yaw=motion?state.yaw+angleDelta(face,state.yaw)*(1-Math.exp(-dt*4.4)):face;
-              state.pitch=motion?state.pitch*Math.exp(-dt*3):0;
+              const turn=command?.wall&&state.guided?(state.glide?1:last?ease(clamp(1-distance/4.5,0,1)):0):0;
+              const heading=turn===0?face:face+angleDelta(command.targetYaw,face)*turn;
+              const f=motion?1-Math.exp(-dt*4.4):1;
+              state.yaw+=angleDelta(heading,state.yaw)*f;
+              state.pitch+=((command?.targetPitch??0)*turn-state.pitch)*f;
             }
           }
         }else if(Math.hypot(state.vx,state.vz)>.016){
@@ -224,7 +233,10 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
           const f=motion?1-Math.exp(-dt*4):1;
           const look=state.aimPitch??.09;
           state.yaw+=turn*f;state.pitch+=(look-state.pitch)*f;
-          if(!motion||Math.abs(turn)+Math.abs(look-state.pitch)<.003)state.aim=null;
+          if(!motion||Math.abs(turn)+Math.abs(look-state.pitch)<.003){
+            state.yaw=state.aim;state.pitch=look;state.aim=null;
+            state.guided=Boolean(command?.wall);arrived=true;
+          }
         }
         if(dx||dz){
           const moved=moveWithWalls(state,dx,dz);
@@ -238,7 +250,9 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
     const active=entered&&(!state.entryFinished||settled&&!paused&&(continueWalking||state.route.length||state.aim!=null));
     if(walking&&meter.current?.advance(distanceWalked))onFootstep?.();
     if(!walking&&!continueWalking&&!state.route.length)meter.current?.reset();
-    const follow=thirdPerson&&entered&&settled?followCamera(state):null;
+    // The planned lens is at eye level. Preserve the user's free-walk
+    // camera preference without letting a shoulder obscure a plaque.
+    const follow=thirdPerson&&entered&&settled&&!command?.wall?followCamera(state):null;
     if(body.current){
       body.current.visible=Boolean(follow);
       body.current.position.set(state.x,0,state.z);

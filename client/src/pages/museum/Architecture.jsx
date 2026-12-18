@@ -1,3 +1,4 @@
+import {museumFov} from "./wall-tour.js";
 import {museumDpr} from "./museum-resolution.js";
 import {useEffect,useMemo,useRef} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
@@ -79,7 +80,7 @@ export default function Architecture({entered,settled,quality,...props}){
   const size=useThree(s=>s.size);
   useEffect(()=>{
     const camera=get().camera;
-    camera.fov=size.width<size.height?69:56;
+    camera.fov=museumFov(size.width,size.height);
     camera.updateProjectionMatrix();invalidate();
   },[size,get,invalidate]);
   const view=useRef(new Set());

@@ -1,12 +1,14 @@
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {ArrowLeft,ArrowRight,BookOpen} from "lucide-react";
 import {paginateMeasuredLetter} from "./valentine-letter-pages";
+import LetterRefoldArt from "./LetterRefoldArt";
 import "./LetterKeepsake.css";
+import "./LetterRefold.css";
 
 const emptyLetter=["The letter hasn’t been added yet."];
 const roman=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
 const formatFolio=n=>roman[n]??String(n);
-const foldDuration=560;
+const closeDuration=2600,openDuration=760;
 const wordCount=leaf=>leaf.reduce((sum,paragraph)=>sum+paragraph.split(/\s+/).length,0);
 
 function Sprig({className}){
@@ -35,8 +37,10 @@ export default function LetterReader({paragraphs=emptyLetter,heading,onContinue,
   const [anchor,setAnchor]=useState(0);
   const [folded,setFolded]=useState(false);
   const [turn,setTurn]=useState("");
+  const [pose,setPose]=useState(null);
   const section=useRef(null),book=useRef(null),probe=useRef(null),pagination=useRef(null),fold=useRef(null),unfold=useRef(null);
-  const turnTimer=useRef(0);
+  const stage=useRef(null),cover=useRef(null);
+  const turnTimer=useRef(0),focusFrame=useRef(0);
   const {leaves,pages}=layout;
   const starts=pages.reduce((positions,page,i)=>{
     positions.push((positions[i-1]??0)+(i===0?0:wordCount(pages[i-1])));
@@ -84,7 +88,7 @@ export default function LetterReader({paragraphs=emptyLetter,heading,onContinue,
       window.removeEventListener("resize",schedule);viewport?.removeEventListener("resize",schedule);
     };
   },[paragraphs]);
-  useEffect(()=>()=>window.clearTimeout(turnTimer.current),[]);
+  useEffect(()=>()=>{window.clearTimeout(turnTimer.current);cancelAnimationFrame(focusFrame.current);},[]);
 
   const index=Math.max(0,starts.findLastIndex(start=>start<=anchor));
   const current=Math.floor(index/leaves)*leaves;
@@ -95,16 +99,30 @@ export default function LetterReader({paragraphs=emptyLetter,heading,onContinue,
   function toggleFold(){
     if(turn||turnTimer.current)return;
     const closing=!folded;
+    let geometry=null;
+    if(closing&&cover.current?.complete&&cover.current?.naturalWidth&&stage.current&&book.current){
+      const a=stage.current.getBoundingClientRect(),b=cover.current.getBoundingClientRect();
+      const spine=book.current.getBoundingClientRect();
+      if(b.width&&b.height&&spine.height)geometry={
+        "--cover-x":b.left-a.left+"px","--cover-y":b.top-a.top+"px",
+        "--cover-w":b.width+"px","--cover-h":b.height+"px",
+        "--fold-dx":spine.left+spine.width*(leaves===1?.42:.53)-b.left-b.width/2+"px",
+        "--fold-dy":spine.top+spine.height/2-b.top-b.height/2+"px",
+        "--fold-scale":Math.max(.72,Math.min(1.23,spine.height/b.height)),
+      };
+    }
+    setPose(geometry);
     section.current?.focus({preventScroll:true});
     const settle=()=>{
       turnTimer.current=0;
       setFolded(closing);
       setTurn("");
-      requestAnimationFrame(()=>(closing?unfold:fold).current?.focus({preventScroll:true}));
+      setPose(null);
+      focusFrame.current=requestAnimationFrame(()=>(closing?unfold:fold).current?.focus({preventScroll:true}));
     };
     if(matchMedia("(prefers-reduced-motion: reduce)").matches){settle();return;}
     setTurn(closing?"close":"open");
-    turnTimer.current=window.setTimeout(settle,foldDuration);
+    turnTimer.current=window.setTimeout(settle,closing?closeDuration:openDuration);
   }
   const shown=pages.slice(current,current+leaves);
   const first=pages.length?current+1:0;
@@ -113,7 +131,7 @@ export default function LetterReader({paragraphs=emptyLetter,heading,onContinue,
   const coverHidden=!folded||Boolean(turn);
 
   return <section ref={section} tabIndex={-1} className="rose-content rose-arrival rose-layout rose-letter-edition rose-keepsake"
-    data-letter-layout="keepsake" data-folded={folded} data-refolding={turn} style={{"--letter-fold-ms":foldDuration+"ms"}} onKeyDown={e=>{
+    data-letter-layout="keepsake" data-folded={folded} data-refolding={turn} data-cover-flight={Boolean(pose)} style={{"--letter-fold-ms":(turn==="close"?closeDuration:openDuration)+"ms"}} onKeyDown={e=>{
       if(readingHidden||e.altKey||e.ctrlKey||e.metaKey)return;
       if(e.key==="ArrowLeft"){e.preventDefault();previous();}
       if(e.key==="ArrowRight"&&!last){e.preventDefault();next();}
@@ -123,7 +141,7 @@ export default function LetterReader({paragraphs=emptyLetter,heading,onContinue,
       <h1 tabIndex={-1} ref={heading}>The Letter</h1>
       <button type="button" className="rose-letter-fold" ref={fold} onClick={toggleFold} hidden={folded} disabled={Boolean(turn)}><BookOpen size={17}/> Refold letter</button>
     </header>
-    <div className="rose-keepsake-stage">
+    <div className="rose-keepsake-stage" ref={stage}>
       <div className="rose-keepsake-reader" inert={readingHidden} aria-hidden={readingHidden}>
         <div className="rose-book" ref={book}>
           <article className="rose-book-leaf rose-book-measure" aria-hidden="true"><div className="rose-book-copy" ref={probe}/></article>
@@ -153,10 +171,11 @@ export default function LetterReader({paragraphs=emptyLetter,heading,onContinue,
           </div>
           <div className="rose-letter-cover-art" aria-hidden="true">
             <span className="rose-cover-halo"/>
-            <img src={coverSrc} width={342} height={459} alt="" decoding="async"/>
+            <img ref={cover} src={coverSrc} width={342} height={459} alt="" decoding="async"/>
           </div>
         </div>
       </div>
+      {turn==="close"&&<LetterRefoldArt coverSrc={coverSrc} pose={pose}/>}
     </div>
   </section>;
 }

@@ -1,0 +1,96 @@
+/* One measured stage: the original leaf turns away and the cover lands on
+   the exact same rectangle as the resting artwork. No image or text swap
+   mid-turn, and none of these layers participates in page measurement. */
+.rose-keepsake[data-letter-layout][data-refolding=close] .rose-keepsake-reader{perspective:1180px}
+.rose-keepsake[data-letter-layout][data-refolding=close] .rose-book{
+  animation:refold-spread var(--letter-fold-ms) linear both;overflow:visible
+}
+.rose-keepsake[data-letter-layout][data-refolding=close] .rose-book-leaf[data-side=right]{
+  animation:refold-page var(--letter-fold-ms) linear both;
+  transform-origin:left center;z-index:2
+}
+.rose-keepsake[data-letter-layout][data-refolding=close] .rose-book-leaf[data-side]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(100deg,#481a1899,transparent 36%,#fff0cd47 78%,transparent);
+  animation:refold-shadow var(--letter-fold-ms) linear both
+}
+.rose-keepsake[data-letter-layout][data-refolding=close] .rose-letter-cover-panel{animation:refold-panel var(--letter-fold-ms) linear both}
+.rose-keepsake[data-letter-layout][data-refolding=close][data-cover-flight=true] .rose-letter-cover-art img{visibility:hidden}
+.rose-keepsake[data-letter-layout][data-refolding=close] .rose-letter-cover-copy{animation:refold-copy var(--letter-fold-ms) linear both}
+.rose-refold-film{position:absolute;inset:0;z-index:5;pointer-events:none;isolation:isolate;perspective:1300px}
+.rose-refold-light{
+  position:absolute;inset:-4% -5% 0;
+  background:radial-gradient(ellipse at 55% 43%,#f1a16e26,transparent 62%);
+  animation:refold-amber var(--letter-fold-ms) linear both;
+}
+.rose-refold-cover{
+  position:absolute;left:var(--cover-x);top:var(--cover-y);width:var(--cover-w);height:var(--cover-h);
+  transform-origin:14% 52%;isolation:isolate;
+  filter:drop-shadow(0 20px 23px #120407cb) drop-shadow(0 0 13px #cb704532);
+  animation:refold-binding var(--letter-fold-ms) linear both;
+}
+.rose-refold-cover>img{width:100%;height:100%;display:block;object-fit:contain}
+.rose-refold-engraving{
+  position:absolute;left:34%;top:48%;width:35%;height:auto;color:#ffd99b;
+  filter:drop-shadow(0 0 6px #f49d5477);animation:refold-rose var(--letter-fold-ms) linear both;
+}
+.rose-refold-engraving path{
+  stroke-dasharray:100;animation:refold-etch var(--letter-fold-ms) linear both
+}
+.rose-refold-glint{
+  position:absolute;inset:0;display:block;mask:var(--keepsake-mask) center/100% 100% no-repeat;
+  background:linear-gradient(115deg,transparent 31%,#efb97133 41%,#fff1bca6 49%,#efb9712e 57%,transparent 68%) -110% center/200% 100% no-repeat;
+  mix-blend-mode:screen;animation:refold-glint var(--letter-fold-ms) linear both;
+}
+.rose-refold-petals{position:absolute;inset:-3% 0 0;width:100%;height:100%;overflow:visible;z-index:3}
+.rose-refold-petal{animation:refold-silk var(--letter-fold-ms) var(--petal-delay) cubic-bezier(.37,.06,.29,1) both}
+@keyframes refold-spread{
+  0%,8%{opacity:1;transform:translate3d(0,0,0) scale(1);animation-timing-function:cubic-bezier(.28,.02,.24,1)}
+  39%{opacity:1;transform:translate3d(0,3px,-25px) rotateX(7deg) scale(.94);animation-timing-function:cubic-bezier(.61,0,.24,1)}
+  61%{opacity:.92;transform:translate3d(-2%,8px,-38px) rotateX(8deg) scale(.87)}
+  77%,100%{opacity:0;transform:translate3d(-2%,10px,-38px) rotateX(8deg) scale(.86)}
+}
+@keyframes refold-page{
+  0%,7%{transform:rotateY(0deg);animation-timing-function:cubic-bezier(.32,0,.24,1)}
+  21%{transform:rotateY(-12deg) rotateX(-2deg);animation-timing-function:cubic-bezier(.53,0,.22,1)}
+  55%{transform:rotateY(-97deg) rotateX(-1deg);animation-timing-function:cubic-bezier(.44,0,.11,1)}
+  76%,100%{transform:rotateY(-176deg)}
+}
+@keyframes refold-shadow{0%,10%{opacity:0}48%{opacity:.66}70%{opacity:.36}100%{opacity:0}}
+@keyframes refold-panel{0%,55%{opacity:0}88%,100%{opacity:1}}
+@keyframes refold-copy{0%,68%{opacity:0;transform:translateY(6px)}88%,100%{opacity:1;transform:none}}
+@keyframes refold-binding{
+  0%,43%{opacity:0;transform:translate3d(var(--fold-dx),var(--fold-dy),0) rotateY(-83deg) rotateZ(-3deg) scale(var(--fold-scale));animation-timing-function:cubic-bezier(.34,.08,.23,1)}
+  57%{opacity:1;transform:translate3d(calc(var(--fold-dx)*.72),calc(var(--fold-dy)*.63),0) rotateY(-47deg) rotateZ(-2deg) scale(.96);animation-timing-function:cubic-bezier(.34,.08,.19,1)}
+  76%{opacity:1;transform:translate3d(0,2px,0) rotateY(-4deg) scale(1.012);animation-timing-function:cubic-bezier(.22,.61,.35,1)}
+  88%,100%{opacity:1;transform:none}
+}
+@keyframes refold-amber{0%,12%{opacity:0}50%{opacity:.66}77%{opacity:.93}100%{opacity:0}}
+@keyframes refold-rose{0%,61%{opacity:0}75%,82%{opacity:.92}96%,100%{opacity:0}}
+@keyframes refold-etch{0%,59%{stroke-dashoffset:100}81%,100%{stroke-dashoffset:0}}
+@keyframes refold-glint{0%,74%{opacity:0;background-position:100% center}79%{opacity:.82}95%,100%{opacity:0;background-position:-100% center}}
+@keyframes refold-silk{
+  0%,9%{opacity:0;transform:translate(var(--drift-x),var(--drift-y)) rotate(var(--petal-angle)) scale(.25)}
+  25%{opacity:.82;transform:translate(calc(var(--drift-x)*.81),calc(var(--drift-y)*.76)) rotate(calc(var(--petal-angle) + 37deg)) scale(var(--petal-scale))}
+  51%{opacity:.84;transform:translate(var(--arc-x),var(--arc-y)) rotate(calc(var(--petal-angle) + 151deg)) scale(calc(var(--petal-scale)*.75))}
+  71%{opacity:.62;transform:translate(calc(var(--arc-x)*.13),calc(var(--arc-y)*.12)) rotate(calc(var(--petal-angle) + 270deg)) scale(.38)}
+  83%,100%{opacity:0;transform:translate(0,0) rotate(calc(var(--petal-angle) + 300deg)) scale(.06)}
+}
+@media(max-width:739px){
+  .rose-keepsake[data-letter-layout][data-refolding=close] .rose-book-leaf[data-side=left]{
+    animation:refold-phone-page var(--letter-fold-ms) linear both;
+    backface-visibility:hidden
+  }
+  .rose-refold-petal-extra{display:none}
+  .rose-refold-petals{inset:0;overflow:hidden}
+  .rose-refold-cover{filter:drop-shadow(0 14px 18px #120407c9)}
+}
+@keyframes refold-phone-page{
+  0%,7%{transform:rotateY(0);animation-timing-function:cubic-bezier(.38,0,.2,1)}
+  23%{transform:rotateY(-6deg);animation-timing-function:cubic-bezier(.45,0,.28,1)}
+  63%,100%{transform:rotateY(-89deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .rose-refold-film{display:none}
+  .rose-keepsake[data-letter-layout][data-folded=true] .rose-letter-cover-panel{animation:refold-panel .16s ease-out both}
+}

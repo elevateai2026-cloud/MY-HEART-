@@ -114,7 +114,7 @@ export default function Architecture({entered,settled,quality,...props}){
     {quality!=='performance'&&<Sun quality={quality} entered={entered}/>}
     <Zone view={view} id="arrival" m={m} quality={quality} {...props}>
 
-    <Label w={7} h={.51} position={[0,6.94,14.68]} text="T H E    M U S E U M    O F    U S"/>
+    <Label w={7} h={.51} position={[0,6.94,14.68]} text="T H E    M O N I    M U S E U M"/>
     {[-1,1].map(side=><Door key={side} {...{side,m,quality,entered,settled}}/>)}
     </Zone>
     {entered&&<Label text="T W O   O R B I T S" w={1.08} h={.14} position={[0,.32,3.27]}/>}

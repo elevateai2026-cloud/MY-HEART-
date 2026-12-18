@@ -11,3 +11,16 @@ export function followCamera({x,z,yaw,pitch}){
   }
   return null;
 }
+
+// Put the lens in front of the visitor, not at the rear camera's viewing
+// target. Prefer a near head-on portrait and retract in tight galleries.
+export function portraitCamera({x,z,yaw}){
+  const s=Math.sin(yaw),c=Math.cos(yaw);
+  for(const [distance,side] of [[1.32,.2],[1.32,-.2],[1.02,.16],[1.02,-.16],[.78,.25],[.78,-.25],[.61,0]]){
+    const p={x:x-s*distance+c*side,z:z-c*distance-s*side};
+    if(canStand(p,.18)&&clearWalkSegment({x,z},p)){
+      return {...p,y:1.57,look:{x,y:1.525,z}};
+    }
+  }
+  return null;
+}

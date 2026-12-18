@@ -125,3 +125,11 @@ backend checks the asset digest and header before serving it with
 missing model keeps the procedural visitor available. The GLB limb
 pivots are driven by the existing distance-based walking cycle. Guided
 photo framing, the camera switch and footsteps are unchanged.
+
+The third-person toolbar switches between a rear walking camera and a
+closer front portrait camera. Both retract around the actual gallery
+geometry; guided photo stops keep their original lens. Footfalls and
+avatar poses use the same distance-driven gait, including an alternating
+heel strike and sole contact. Walking eases into a stop, and the model's
+shin flex is baked into a morph target at load instead of adding another
+asset or updating mesh vertices every frame.

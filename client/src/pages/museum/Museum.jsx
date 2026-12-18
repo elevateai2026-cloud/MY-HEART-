@@ -2,7 +2,7 @@ import {Component,memo,useCallback,useEffect,useMemo,useRef,useState} from "reac
 import {Canvas,useFrame} from "@react-three/fiber";
 import {ACESFilmicToneMapping,SRGBColorSpace} from "three";
 import {Link} from "react-router-dom";
-import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Compass,Footprints,GalleryVerticalEnd,Map,Maximize2,Minimize2,Search,Settings,Volume2,X} from "lucide-react";
+import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Camera,Compass,Footprints,GalleryVerticalEnd,Map,Maximize2,Minimize2,Search,Settings,Volume2,X} from "lucide-react";
 import Architecture from "./Architecture";
 import MuseumNavigation from "./MuseumNavigation";
 import {routeTo,SPAWN,ENTRY} from "./museum-navigation";
@@ -165,14 +165,18 @@ function Visit({onEntranceReady,warmAll}){
   const [motion,setMotion]=useState(()=>preference("motion")==="still"?false:!matchMedia("(prefers-reduced-motion:reduce)").matches);
   const [fullscreen,setFullscreen]=useState(false);
   const [audio,setAudio]=useState(false);
-  const [thirdPerson,setThirdPerson]=useState(()=>preference("camera")==="third");
+  const [cameraView,setCameraView]=useState(()=>{
+    const saved=preference("camera");
+    return saved==="third"||saved==="front"?saved:"first";
+  });
+  const changeCamera=next=>{setCameraView(next);save("camera",next);};
   const [footsteps,setFootsteps]=useState(()=>preference("footsteps")!=="off");
   const feet=useRef(null);
   const startFootsteps=useCallback(()=>{
     feet.current??=createFootstepAudio();
     feet.current?.resume();
   },[]);
-  const playFootstep=useCallback(()=>{if(footsteps)feet.current?.play();},[footsteps]);
+  const playFootstep=useCallback((foot,strength)=>{if(footsteps)feet.current?.play(foot,strength);},[footsteps]);
   useEffect(()=>()=>{feet.current?.close();feet.current=null;},[]);
   const root=useRef(null),resume=useRef(null),mobileInput=useRef({x:0,z:0}),wakeRef=useRef(null),sound=useRef(null);
   const tourPrint=tour?.wallStops?.[tour.step];
@@ -321,7 +325,7 @@ function Visit({onEntranceReady,warmAll}){
           fallback={<span>This device cannot show the 3D view.</span>}>
           <EntrancePaint onPaint={markPainted}/>
           <MuseumArchitecture entered={entered} settled={settled} quality={quality} prints={exhibits.prints} visitorRoom={position.roomId} exhibitTextures={exhibits.textures}/>
-          <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command} thirdPerson={thirdPerson} onFootstep={playFootstep}
+          <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command} cameraView={cameraView} onFootstep={playFootstep}
             onExhibit={showExhibit} onInterrupt={onInterrupt} onEntered={finishEntrance} mobileInput={mobileInput} wakeRef={wakeRef} onPosition={onVisitor} onArrive={onArrive}/>
         </Canvas>
       </SceneBoundary>}
@@ -352,6 +356,8 @@ function Visit({onEntranceReady,warmAll}){
         <button type="button" onClick={()=>setPanel("map")} aria-label="Museum map"><Map size={17}/><span>Map</span></button>
         <button type="button" onClick={()=>setPanel("collection")} aria-label="Collection"><GalleryVerticalEnd size={17}/><span>Collection</span></button>
         <button type="button" onClick={()=>setPanel("tours")} aria-label="Guided visits"><Compass size={17}/><span>Tours</span></button>
+        {!unavailable&&!visitsPhoto&&cameraView!=="first"&&
+          <button type="button" aria-label={cameraView==="front"?"Return to rear view":"See Moni from the front"} title={cameraView==="front"?"Return to rear view":"See Moni from the front"} onClick={()=>changeCamera(cameraView==="front"?"third":"front")}><Camera size={17}/><span>{cameraView==="front"?"Rear view":"Face view"}</span></button>}
         <button type="button" onClick={()=>setPanel("settings")} aria-label="Visitor settings"><Settings size={17}/></button>
         <button type="button" onClick={toggleFullscreen} aria-label={fullscreen?"Exit fullscreen":"Fullscreen"}>{fullscreen?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
       </div>
@@ -388,9 +394,9 @@ function Visit({onEntranceReady,warmAll}){
         {!found.length&&<p>No galleries matched that search.</p>}</div></>}
       {panel==="tours"&&<div className="museum-tour-list"><button type="button" onClick={()=>setPanel("photos")}><GalleryVerticalEnd size={22}/><div><strong>Photo slideshow</strong><p>See every photo without walking the galleries.</p></div><span>{photoStops.length||"All"} photos <ArrowRight size={16}/></span></button><button type="button" onClick={fullTour}><Compass size={22}/><div><strong>Start full walking tour</strong><p>Visit all ten galleries, viewing neighboring works together.</p></div><span>{photoCount||"All"} photos <ArrowRight size={16}/></span></button>{tours.map(t=><button type="button" key={t.title} onClick={()=>walkTo(t.rooms[0],{title:t.title,stops:t.rooms,step:0})}><Compass size={22}/><div><strong>{t.title}</strong><p>{t.intro}</p></div><span>{t.rooms.length} stops <ArrowRight size={16}/></span></button>)}</div>}
       {panel==="settings"&&<div className="museum-settings">
-        {!unavailable&&<label><span><strong>Camera view</strong><small>Walk through your own eyes or follow a visitor.</small></span>
-          <select value={thirdPerson?"third":"first"} onChange={e=>{const next=e.target.value;setThirdPerson(next==="third");save("camera",next);}}>
-            <option value="first">First person</option><option value="third">Third person</option>
+        {!unavailable&&<label><span><strong>Camera view</strong><small>Front view brings Moni’s face closer. Step away from walls if needed.</small></span>
+          <select value={cameraView} onChange={e=>changeCamera(e.target.value)}>
+            <option value="first">First person</option><option value="third">Third person · rear</option><option value="front">Third person · front</option>
           </select></label>}
         {!unavailable&&<label><span><strong>Footsteps</strong><small>Soft steps on the gallery floor when you walk.</small></span>
           <input type="checkbox" checked={footsteps} onChange={e=>{const next=e.target.checked;if(next)startFootsteps();setFootsteps(next);save("footsteps",next?"on":"off");}}/></label>}

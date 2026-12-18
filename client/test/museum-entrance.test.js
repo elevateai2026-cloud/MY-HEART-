@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {createPreviewWarmup} from "../src/pages/museum/museum-preview-warmup.js";
-import {makeFootstepMeter} from "../src/pages/museum/museum-footsteps.js";
-import {followCamera} from "../src/pages/museum/museum-camera.js";
+import {writeStepSample} from "../src/pages/museum/museum-footsteps.js";
+import {createGait} from "../src/pages/museum/museum-gait.js";
+import {followCamera,portraitCamera} from "../src/pages/museum/museum-camera.js";
 import {canStand,clearWalkSegment,roomDestination} from "../src/pages/museum/museum-navigation.js";
 import {ROOMS} from "../src/pages/museum/museum-layout.js";
 
@@ -44,17 +45,32 @@ test("disposing a visit aborts outstanding photo requests and clears the backgro
   assert.equal(aborted,2);
 });
 
-test("footsteps depend on short walking increments, not stationary turns or teleports",()=>{
-  const meter=makeFootstepMeter();
-  assert.equal(meter.advance(0),false);
-  assert.equal(meter.advance(12),false);
-  assert.equal(meter.advance(.14),false);
-  assert.equal(meter.advance(.14),true);
-  assert.equal(meter.advance(.24),false);
-  assert.equal(meter.advance(.24),false);
-  assert.equal(meter.advance(.21),true);
-  meter.reset();
-  assert.equal(meter.advance(.07),false);
+test("gait contacts alternate at forward foot placement, not idle or teleports",()=>{
+  const advance=createGait();
+  assert.equal(advance(0,1/60).foot,null);
+  assert.equal(advance(12,1/60).foot,null);
+  const contacts=[];
+  for(let i=0;i<65;i++){
+    const p=advance(.025,1/60);
+    if(p.foot){
+      contacts.push(p.foot);
+      assert.ok((p.foot==="left"?p.left:p.right)>.18);
+    }
+  }
+  assert.deepEqual(contacts,["right","left","right"]);
+  for(let i=0;i<75;i++)assert.equal(advance(0,1/60).foot,null);
+  assert.equal(advance(0,1/60).weight,0);
+  assert.equal(Math.abs(createGait()(.2,1/60,false).left),0);
+});
+
+test("footfall has distinct heel and sole transients and a quiet ending",()=>{
+  const sample=new Float32Array(Math.ceil(48000*.235));
+  writeStepSample(sample,48000,19);
+  const peak=(a,b)=>Math.max(...sample.slice(a*48000,b*48000).map(Math.abs));
+  assert.ok(peak(0,.035)>.065);
+  assert.ok(peak(.056,.09)>.025);
+  assert.ok(peak(.18,.235)<.015);
+  assert.ok(peak(0,.235)<.7);
 });
 
 test("the third-person camera never goes through walls or furniture",()=>{
@@ -70,5 +86,21 @@ test("the third-person camera never goes through walls or furniture",()=>{
       assert.ok(camera.y>2.2&&Number.isFinite(camera.look.y));
     }
     assert.ok(candidates>=12,room.id);
+  }
+});
+
+test("front portrait keeps the avatar in view without putting the lens through scenery",()=>{
+  for(const room of ROOMS){
+    let available=0;
+    for(let i=0;i<24;i++){
+      const p={...roomDestination(room.id),yaw:i*Math.PI/12};
+      const face=portraitCamera(p);
+      if(!face)continue;
+      available++;
+      assert.ok(canStand(face,.18)&&clearWalkSegment(p,face),room.id);
+      assert.ok((face.x-p.x)*-Math.sin(p.yaw)+(face.z-p.z)*-Math.cos(p.yaw)>.55);
+      assert.ok(face.look.y>1.49&&face.look.y<1.6);
+    }
+    assert.ok(available>=12,room.id);
   }
 });

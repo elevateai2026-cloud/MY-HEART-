@@ -1,13 +1,13 @@
-import {useEffect,useRef} from "react";
+import {useEffect,useRef,useState} from "react";
 import {useFrame,useThree} from "@react-three/fiber";
 import {Plane,Raycaster,Vector2,Vector3} from "three";
-import {followCamera} from "./museum-camera.js";
-import {makeFootstepMeter} from "./museum-footsteps.js";
+import {followCamera,portraitCamera} from "./museum-camera.js";
+import {createGait} from "./museum-gait.js";
 import MuseumVisitor from "./MuseumVisitor";
 import {EXHIBITS} from "./museum-layout.js";
 import {canStand,clearWalkSegment,ENTRANCE_MS,ENTRY,EYE_HEIGHT,moveWithWalls,roomAt,routeTo,SPAWN} from "./museum-navigation.js";
 
-const pace=2.53;
+const pace=1.85;
 // At narrow aspect ratios a straight-ahead view can show only the space
 // between two works. Face the lead piece from the safe room destination.
 function viewingAngle(id,position,portrait){
@@ -126,14 +126,13 @@ function useWalkControls({gl,camera,scene,invalidate},live,keys,pointer){
   },[gl,camera,scene,invalidate,live,keys,pointer]);
 }
 
-export default function MuseumNavigation({entered,settled,paused,motion=true,command,mobileInput,wakeRef,onPosition,onArrive,onInterrupt,onExhibit,onEntered,thirdPerson=false,onFootstep}){
+export default function MuseumNavigation({entered,settled,paused,motion=true,command,mobileInput,wakeRef,onPosition,onArrive,onInterrupt,onExhibit,onEntered,cameraView="first",onFootstep}){
   const {gl,camera,scene,invalidate}=useThree();
   const live=useRef({...SPAWN,yaw:0,pitch:.174,incoming:null,entryFinished:false,entered:false,settled:false,paused:false,route:[],vx:0,vz:0,speed:0,report:0,reported:null});
   const keys=useRef(new Set()),pointer=useRef(null);
-  const body=useRef(null),legLeft=useRef(null),legRight=useRef(null),walkMotion=useRef(0);
-  const meter=useRef(null);
-  useEffect(()=>{meter.current=makeFootstepMeter();},[]);
-  useEffect(()=>{invalidate();},[thirdPerson,invalidate]);
+  const body=useRef(null),legLeft=useRef(null),legRight=useRef(null),gaitPose=useRef(null);
+  const [advanceGait]=useState(createGait);
+  useEffect(()=>{invalidate();},[cameraView,invalidate]);
   useWalkControls({gl,camera,scene,invalidate},live,keys,pointer);
   useEffect(()=>{
     if(!wakeRef)return;
@@ -205,7 +204,7 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
             const next=state.route[0],last=state.route.length===1;
             const vx=next.x-state.x,vz=next.z-state.z;
             const distance=Math.hypot(vx,vz);
-            const speed=Math.min(3.38,last?Math.sqrt(8.3*distance):3.38);
+            const speed=Math.min(2.36,last?Math.sqrt(6.4*distance):2.36);
             state.speed=motion?Math.min(speed,state.speed+5.3*dt):speed;
             const step=state.speed*dt;
             if(distance<=Math.max(step,.014)){
@@ -248,18 +247,18 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
       }
     }
     const active=entered&&(!state.entryFinished||settled&&!paused&&(continueWalking||state.route.length||state.aim!=null));
-    if(walking&&meter.current?.advance(distanceWalked))onFootstep?.();
-    if(!walking&&!continueWalking&&!state.route.length)meter.current?.reset();
+    const gait=advanceGait(walking?distanceWalked:0,dt,motion);
+    gaitPose.current=gait;
+    if(gait.foot)onFootstep?.(gait.foot,gait.strength);
     // The planned lens is at eye level. Preserve the user's free-walk
     // camera preference without letting a shoulder obscure a plaque.
-    const follow=thirdPerson&&entered&&settled&&!command?.wall?followCamera(state):null;
+    const follow=cameraView!=="first"&&entered&&settled&&!command?.wall?
+      (cameraView==="front"?portraitCamera(state)??followCamera(state):followCamera(state)):null;
     if(body.current){
       body.current.visible=Boolean(follow);
       body.current.position.set(state.x,0,state.z);
       body.current.rotation.y=state.yaw;
-      walkMotion.current=walking?walkMotion.current+distanceWalked*4.55:0;
-      const swing=walking&&motion?Math.sin(walkMotion.current)*.38:0;
-      legLeft.current.rotation.x=swing;legRight.current.rotation.x=-swing;
+      legLeft.current.rotation.x=gait.left;legRight.current.rotation.x=gait.right;
     }
     if(follow){
       camera.position.set(follow.x,follow.y,follow.z);
@@ -278,8 +277,8 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
       }
       if(arrived)onArrive?.(view);
     }
-    if(active||state.wasActive)invalidate();
+    if(active||state.wasActive||(body.current?.visible&&gait.weight>0))invalidate();
     state.wasActive=Boolean(active);
   },-2);
-  return thirdPerson?<MuseumVisitor body={body} legLeft={legLeft} legRight={legRight}/>:null;
+  return cameraView!=="first"?<MuseumVisitor body={body} legLeft={legLeft} legRight={legRight} gaitPose={gaitPose}/>:null;
 }

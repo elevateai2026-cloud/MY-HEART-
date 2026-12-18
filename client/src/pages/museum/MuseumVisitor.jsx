@@ -13,10 +13,29 @@ function release(scene){
   });
 }
 
+// This GLB has hip pivots but no skeleton. Bake a smoothly weighted shin
+// bend once rather than rewriting the private model or its vertices per frame.
+function addKneeBend(mesh){
+  const geometry=mesh.geometry;
+  const position=geometry?.getAttribute("position"),normal=geometry?.getAttribute("normal");
+  if(!mesh.isMesh||!position||!normal)return;
+  const bend=position.clone(),bentNormal=normal.clone();
+  for(let i=0;i<position.count;i++){
+    const y=position.getY(i)+.43,z=position.getZ(i);
+    const w=Math.max(0,Math.min(1,(.075-y)/.17));
+    const a=-.9*w*w*(3-2*w),c=Math.cos(a),s=Math.sin(a);
+    bend.setXYZ(i,position.getX(i),y*c-z*s-.43,y*s+z*c);
+    bentNormal.setXYZ(i,normal.getX(i),normal.getY(i)*c-normal.getZ(i)*s,normal.getY(i)*s+normal.getZ(i)*c);
+  }
+  geometry.morphAttributes.position=[bend];
+  geometry.morphAttributes.normal=[bentNormal];
+  mesh.updateMorphTargets();
+}
+
 const coat="#372940",edge="#615068",scarf="#ab5271",skin="#b8846a";
-export default function MuseumVisitor({body,legLeft,legRight}){
+export default function MuseumVisitor({body,legLeft,legRight,gaitPose}){
   const [model,setModel]=useState(null);
-  const joints=useRef(null);
+  const joints=useRef(null),rig=useRef(null);
   const invalidate=useThree(state=>state.invalidate);
   useEffect(()=>{
     const controller=new AbortController();
@@ -30,6 +49,8 @@ export default function MuseumVisitor({body,legLeft,legRight}){
       if(controller.signal.aborted){release(scene);return;}
       const parts=["LegL","LegR","ArmL","ArmR"].map(name=>scene.getObjectByName(name));
       if(parts.some(part=>!part)){release(scene);return;}
+      addKneeBend(parts[0]);
+      addKneeBend(parts[1]);
       asset=scene;
       joints.current=parts;
       setModel(scene);
@@ -39,14 +60,23 @@ export default function MuseumVisitor({body,legLeft,legRight}){
     return ()=>{controller.abort();joints.current=null;if(asset)release(asset);};
   },[invalidate]);
   useFrame(()=>{
-    if(!joints.current||!legLeft.current||!legRight.current)return;
+    const gait=gaitPose.current;
+    if(!gait)return;
+    if(rig.current){
+      rig.current.position.y=gait.bob;
+      rig.current.rotation.z=gait.roll;
+    }
+    if(!joints.current)return;
     const [left,right,armLeft,armRight]=joints.current;
-    left.rotation.x=legLeft.current.rotation.x;
-    right.rotation.x=legRight.current.rotation.x;
-    armLeft.rotation.x=-left.rotation.x*.42;
-    armRight.rotation.x=-right.rotation.x*.42;
+    left.rotation.x=gait.left;
+    right.rotation.x=gait.right;
+    if(left.morphTargetInfluences)left.morphTargetInfluences[0]=gait.kneeLeft;
+    if(right.morphTargetInfluences)right.morphTargetInfluences[0]=gait.kneeRight;
+    armLeft.rotation.x=-gait.left*.56;
+    armRight.rotation.x=-gait.right*.56;
   },-1);
   return <group ref={body} visible={false} userData={{museumVisitor:true}}>
+    <group ref={rig}>
     {model&&<primitive object={model}/>}
     <group visible={!model}>
     <mesh position={[0,1.255,.014]} scale={[1,1,.78]}><capsuleGeometry args={[.202,.32,5,12]}/><meshStandardMaterial color={coat} roughness={.86}/></mesh>
@@ -60,6 +90,7 @@ export default function MuseumVisitor({body,legLeft,legRight}){
       <mesh position={[0,-.325,0]}><capsuleGeometry args={[.074,.53,5,10]}/><meshStandardMaterial color="#252334" roughness={.94}/></mesh>
       <mesh position={[0,-.738,-.046]} scale={[.81,.5,1.31]}><sphereGeometry args={[.139,11,8]}/><meshStandardMaterial color="#201926" roughness={.9}/></mesh>
     </group>)}
+    </group>
     </group>
     <mesh position={[0,.011,0]} rotation={[-Math.PI/2,0,0]} scale={[1,.69,1]}><circleGeometry args={[.38,20]}/><meshBasicMaterial color="#151019" transparent opacity={.22} depthWrite={false}/></mesh>
   </group>;

@@ -168,7 +168,7 @@ function Visit({onEntranceReady,warmAll}){
   const [fullscreen,setFullscreen]=useState(false);
   const [audio,setAudio]=useState(false);
   const [finale,setFinale]=useState(false);
-  const [finaleRun,setFinaleRun]=useState(0),[finaleSkip,setFinaleSkip]=useState(false),[finaleRevealed,setFinaleRevealed]=useState(false),[finaleSoft,setFinaleSoft]=useState(false);
+  const [finaleRun,setFinaleRun]=useState(0),[finaleSkip,setFinaleSkip]=useState(false),[finaleRevealed,setFinaleRevealed]=useState(false),[finaleSoft,setFinaleSoft]=useState(false),[finaleMuted,setFinaleMuted]=useState(false);
   const finaleBridge=useRef(null);
   const registerFinale=useCallback(api=>{finaleBridge.current=api;},[]);
   const revealFinale=useCallback(()=>setFinaleRevealed(true),[]);
@@ -192,14 +192,14 @@ function Visit({onEntranceReady,warmAll}){
   const tourPhotoReady=!visitsPhoto||tourPrint.prints.every(p=>Boolean(exhibits.textures[p.id]));
   const photoStops=useMemo(()=>photoItinerary(exhibits.records),[exhibits.records]);
   const isPaused=finale||Boolean(panel)||!settled||Boolean(tour?.frozen);
-  const finaleMotion=motion&&!finaleSoft&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finaleMotion=motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
   function launchFinale(){
     finaleBridge.current?.capture(motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches);
     mobileInput.current={x:0,z:0};
     setFinaleSkip(false);setFinaleSoft(false);setFinaleRevealed(unavailable);setFinaleRun(0);setFinale(true);
   }
   function replayFinale(){finaleBridge.current?.resumeAudio(finaleMotion);setFinaleSkip(false);setFinaleRevealed(false);setFinaleRun(n=>n+1);}
-  function skipFinale(soft=false){if(soft)setFinaleSoft(true);setFinaleSkip(true);if(unavailable)setFinaleRevealed(true);}
+  function skipFinale(){setFinaleSkip(true);if(unavailable)setFinaleRevealed(true); }
   const markPainted=useCallback(()=>setLoaded(true),[]);
   useEffect(()=>{if(loaded||unavailable)onEntranceReady?.();},[loaded,unavailable,onEntranceReady]);
   const onUnavailable=useCallback(()=>{
@@ -332,7 +332,7 @@ function Visit({onEntranceReady,warmAll}){
   const found=ROOMS.filter(r=>!searchText||`${r.name} ${r.description}`.toLowerCase().includes(searchText));
   const title={map:"Find your way",tours:"Guided visits",collection:"The collection",settings:"Visitor settings",exhibit:"Exhibit notes",photos:"Full photo tour"}[panel];
 
-  return <main ref={root} className="museum" data-museum-preview data-entered={entered} data-settled={settled}>
+  return <main ref={root} className="museum" data-museum-preview data-finale={finale} data-entered={entered} data-settled={settled}>
     <div className="museum-world" aria-label="Real-time 3D museum">
       {!unavailable&&<SceneBoundary onUnavailable={onUnavailable}>
         <Canvas shadows={quality==="cinematic"?"percentage":quality==="balanced"?"basic":false} frameloop="demand" camera={{position:[0,1.66,SPAWN.z],fov:56,near:.09,far:155}} dpr={1}
@@ -343,7 +343,7 @@ function Visit({onEntranceReady,warmAll}){
           <MuseumArchitecture entered={entered} settled={settled} quality={quality} prints={exhibits.prints} visitorRoom={position.roomId} exhibitTextures={exhibits.textures}/>
           <MuseumNavigation entered={entered} settled={settled} paused={isPaused} finaleActive={finale} motion={motion} command={command} cameraView={cameraView} onFootstep={playFootstep}
             onExhibit={showExhibit} onInterrupt={onInterrupt} onEntered={finishEntrance} mobileInput={mobileInput} wakeRef={wakeRef} onPosition={onVisitor} onArrive={onArrive}/>
-          <LiveMuseumFinale register={registerFinale} active={finale} run={finaleRun} skip={finaleSkip} motion={finaleMotion} onReveal={revealFinale} quality={quality} room={position.roomId}/>
+          <LiveMuseumFinale register={registerFinale} active={finale} run={finaleRun} skip={finaleSkip} motion={finaleMotion} soft={finaleSoft} muted={finaleMuted} onReveal={revealFinale} quality={quality} room={position.roomId}/>
         </Canvas>
       </SceneBoundary>}
     </div>
@@ -424,6 +424,6 @@ function Visit({onEntranceReady,warmAll}){
       {panel==="photos"&&<PhotoTour photos={photoStops} catalogueReady={Boolean(exhibits.records)} failed={exhibits.failed} onRetry={exhibits.retry} initialPlay={motion}/>}
       {panel==="exhibit"&&piece&&<ExhibitNote key={piece.id} piece={piece} record={exhibits.records?.[piece.frameId??piece.id]} curatorReady={Boolean(exhibits.records)} onSaved={exhibits.save}/>}
     </Modal>
-    {finale&&<MuseumFinale onClose={()=>setFinale(false)} motion={finaleMotion} revealed={finaleRevealed||unavailable} onSkip={skipFinale} onReplay={replayFinale} live={!unavailable}/>}
+    {finale&&<MuseumFinale onClose={()=>setFinale(false)} motion={finaleMotion} revealed={finaleRevealed||unavailable} onSkip={skipFinale} soft={finaleSoft} muted={finaleMuted} onSoft={()=>setFinaleSoft(true)} onMute={()=>setFinaleMuted(v=>!v)} onReplay={replayFinale} live={!unavailable}/>}
   </main>;
 }

@@ -3,7 +3,7 @@ import {useFrame,useThree} from "@react-three/fiber";
 import {createFinale,prepareGeometry} from "./live-finale-effects.js";
 import {createFinaleAudio} from "./finale-audio.js";
 
-export default function LiveMuseumFinale({register,active,run,skip,motion,onReveal,quality,room}){
+export default function LiveMuseumFinale({register,active,run,skip,motion,soft,muted,onReveal,quality,room}){
   const state=useThree();
   const {scene,camera,invalidate,gl}=state;
   const cache=useRef(new WeakMap()),shot=useRef(null),audio=useRef(null);
@@ -33,9 +33,9 @@ export default function LiveMuseumFinale({register,active,run,skip,motion,onReve
     return ()=>{cancelled=true;if(window.cancelIdleCallback)window.cancelIdleCallback(id);else clearTimeout(id);};
   },[active,room,scene]);
   if(!active)return null;
-  return <FinaleRenderer key={run} scene={scene} gl={gl} camera={camera} invalidate={invalidate} shot={shot} cache={cache} audio={audio} skip={skip} motion={motion} onReveal={onReveal} quality={quality}/>;
+  return <FinaleRenderer key={run} scene={scene} gl={gl} camera={camera} invalidate={invalidate} shot={shot} cache={cache} audio={audio} skip={skip} motion={motion} soft={soft} muted={muted} onReveal={onReveal} quality={quality}/>;
 }
-function FinaleRenderer({scene,gl,camera,invalidate,shot,cache,audio,skip,motion,onReveal,quality}){
+function FinaleRenderer({scene,gl,camera,invalidate,shot,cache,audio,skip,motion,soft,muted,onReveal,quality}){
   const effect=useRef(null),failed=useRef(false),announced=useRef(false);
   useEffect(()=>{
     const sound=audio.current;
@@ -46,7 +46,7 @@ function FinaleRenderer({scene,gl,camera,invalidate,shot,cache,audio,skip,motion
   },[camera,cache,gl,invalidate,motion,quality,scene,shot,audio]);
   useFrame(()=>{
     let finished=failed.current;
-    try{if(effect.current)finished=effect.current.render(skip);else gl.render(scene,camera);}
+    try{if(effect.current)finished=effect.current.render(skip,soft,muted);else gl.render(scene,camera);}
     catch(error){console.warn("Museum finale render failed",error);effect.current?.dispose();effect.current=null;failed.current=true;finished=true;gl.render(scene,camera);}
     if(finished&&!announced.current){announced.current=true;onReveal();}
     if(!finished)invalidate();

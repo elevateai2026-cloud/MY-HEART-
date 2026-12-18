@@ -1,9 +1,9 @@
 import {useEffect,useRef} from "react";
 import {Link} from "react-router-dom";
-import {ArrowLeft,Flower2,RotateCcw,Sparkles,X} from "lucide-react";
+import {ArrowLeft,Flower2,RotateCcw,Sparkles,Volume2,VolumeX,X} from "lucide-react";
 import {FINALE_LINES} from "./live-finale-effects.js";
 import "./museum-finale.css";
-export default function MuseumFinale({onClose,motion,revealed,onSkip,onReplay,live}){
+export default function MuseumFinale({onClose,motion,revealed,onSkip,onReplay,live,soft,muted,onSoft,onMute}){
   const dialog=useRef(null),heading=useRef(null);
   useEffect(()=>{
     const node=dialog.current,previous=document.activeElement;
@@ -13,10 +13,11 @@ export default function MuseumFinale({onClose,motion,revealed,onSkip,onReplay,li
   useEffect(()=>{if(revealed)heading.current?.focus({preventScroll:true});},[revealed]);
   return <dialog className="museum-finale museum-live-finale" ref={dialog} onCancel={e=>{e.preventDefault();onClose();}} data-revealed={revealed} data-live={live} aria-label="The Moni Museum finale">
     <button className="museum-finale-close" type="button" onClick={onClose} aria-label="Close finale"><X size={20}/></button>
+    <button className="museum-finale-mute" type="button" onClick={onMute} aria-label={muted?"Unmute finale":"Mute finale"} aria-pressed={muted}>{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>
     {!revealed&&<div className="museum-finale-intro">
       <span><Sparkles size={15}/> THE LAST LIGHT</span>
-      <button type="button" onClick={()=>onSkip(false)}>Skip to the message</button>
-      {motion&&<button type="button" onClick={()=>onSkip(true)}>Soft, flash-free version</button>}
+      <button type="button" onClick={onSkip}>Skip to the message</button>
+      {motion&&!soft&&<button type="button" onClick={onSoft}>Flash-free cinematic</button>}
     </div>}
     {revealed&&<div className="museum-finale-message">
       <div className="museum-finale-medallion" aria-hidden="true"><Flower2 size={23} strokeWidth={1.1}/></div>

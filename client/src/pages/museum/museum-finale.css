@@ -77,3 +77,13 @@
 .museum-live-finale .museum-finale-actions{flex-wrap:wrap;max-width:calc(100vw - 24px)}
 .museum-live-finale .museum-finale-intro{gap:8px;animation:none}
 @media(max-width:480px){.museum-live-finale .museum-finale-actions{gap:6px}.museum-live-finale .museum-finale-actions button,.museum-live-finale .museum-finale-actions a{padding:0 10px;font-size:.68rem}}
+
+/* Keep the first frame unchanged; retire the normal visitor chrome only
+   after the opening hold. The original interface returns on close. */
+.museum[data-finale=true] :is(.museum-header,.museum-toolbar,.museum-location,.museum-minimap,.museum-control-hint,.museum-touch-hint,.museum-joystick,.museum-finale-launch){animation:cinema-retire .5s .45s both;pointer-events:none}
+@keyframes cinema-retire{0%{opacity:1}100%{opacity:0}}
+.museum-finale-launch{border-radius:6px;border-color:#a07b4d;letter-spacing:.2em;text-transform:uppercase;background:linear-gradient(135deg,#241c19,#100e12 60%,#382720);box-shadow:inset 0 0 0 3px #100e12,inset 0 0 0 4px #92734c55,0 4px 24px #0008;padding-inline:17px}
+.museum-finale-launch svg{filter:none;color:#d9b481}
+.museum-live-finale .museum-finale-intro span{opacity:.8;font-size:.57rem}
+@media(prefers-reduced-motion:reduce){.museum[data-finale=true] :is(.museum-header,.museum-toolbar,.museum-location,.museum-minimap,.museum-control-hint,.museum-touch-hint,.museum-joystick,.museum-finale-launch){animation:none;opacity:0}}
+.museum-finale-mute{position:absolute;top:20px;right:78px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:1px solid #9c785d77;border-radius:50%;background:#100d15b8;color:#e2c5a4;cursor:pointer}

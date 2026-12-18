@@ -1,4 +1,11 @@
 import * as T from "three";
+import {createVolume,createCinemaPass} from "./finale-volumetrics.js";
+export const FINALE_SECONDS=23;
+export function cinematicPhase(t){
+ const knots=[[0,0],[.5,.35],[4,1.3],[8,3],[12,5.85],[13,6],[17,8],[23,12]];
+ for(let i=1;i<knots.length;i++){const [end,b]=knots[i],[start,a]=knots[i-1];if(t<=end)return a+(b-a)*Math.max(0,(t-start)/(end-start));}
+ return 12;
+}
 export const FINALE_LINES=["Happy Valentine Day","to You My Dear","Moni"];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>{const v=clamp(x);return v*v*(3-2*v);};
@@ -9,11 +16,21 @@ const hasAncestor=(o,p)=>{for(let a=o;a;a=a.parent)if(p(a))return true;return fa
 export function prepareGeometry(g,cell=1.4){
   const p=g.attributes.position,idx=g.index;
   if(!p||!idx||idx.count>720000||g.groups.length>1)return null;
-  const bins=new Map();
+  const bins=new Map(),sites=new Map();
+  function site(x,y,z){
+    const key=x+":"+y+":"+z;
+    if(!sites.has(key)){const random=rng((Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791))>>>0);sites.set(key,[key,(x+.16+random()*.68)*cell,(y+.16+random()*.68)*cell,(z+.16+random()*.68)*cell]);}
+    return sites.get(key);
+  }
   for(let i=0;i<idx.count;i+=3){
     const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);
     const x=(p.getX(a)+p.getX(b)+p.getX(c))/3,y=(p.getY(a)+p.getY(b)+p.getY(c))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
-    const k=[Math.floor((x+.19*Math.sin(z*4+y))/cell),Math.floor((y+.17*Math.sin(x*3+z))/cell),Math.floor((z+.18*Math.cos(y*4+x))/cell)].join(":");
+    let k="",nearest=Infinity;
+    const gx=Math.floor(x/cell),gy=Math.floor(y/cell),gz=Math.floor(z/cell);
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
+      const [key,sx,sy,sz]=site(gx+dx,gy+dy,gz+dz),d=(sx-x)**2+(sy-y)**2+(sz-z)**2;
+      if(d<nearest){nearest=d;k=key;}
+    }
     if(!bins.has(k))bins.set(k,[]);bins.get(k).push(a,b,c);
   }
   return [...bins.values()];
@@ -47,7 +64,7 @@ function boundaries(g){
     a.fromBufferAttribute(p,u);b.fromBufferAttribute(p,v);if(a.distanceToSquared(b)<.00001)continue;
     const normal=vec().fromBufferAttribute(n,u).normalize(),aa=a.clone().addScaledVector(normal,.006),bb=b.clone().addScaledVector(normal,.006);
     lines.push(...aa.toArray(),...bb.toArray());
-    const c=a.clone().addScaledVector(normal,-.14),d=b.clone().addScaledVector(normal,-.14);
+    const thickness=.14+.11*(1+Math.sin((a.x+b.y+a.z)*11));const c=a.clone().addScaledVector(normal,-thickness),d=b.clone().addScaledVector(normal,-thickness);
     sides.push(...a.toArray(),...b.toArray(),...d.toArray(),...a.toArray(),...d.toArray(),...c.toArray());
   }
   return {lines,sides};
@@ -88,12 +105,12 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
       if(edges.sides.length){const sg=own(geometryFrom(edges.sides));sg.computeVertexNormals();side=new T.Mesh(sg,cut);side.visible=false;body.add(side);}
     }
     const size=g.boundingBox?.getSize(vec()).length()??1,dist=body.position.distanceTo(origin);
-    pieces.push({body,lines,side,pos:body.position.clone(),q:body.quaternion.clone(),scale:body.scale.clone(),out:body.position.clone().sub(focus).normalize().multiplyScalar(.4+rand()*2.1).add(vec(0,-.4-rand()*1.4,0)),axis:vec(rand()-.5,rand()-.5,rand()-.5).normalize(),spin:(rand()-.5)*2.4,delay:.65+rand()*1.5+Math.min(.5,dist*.018),mass:Math.min(1,size/4)});
+    pieces.push({body,lines,side,pos:body.position.clone(),q:body.quaternion.clone(),scale:body.scale.clone(),out:body.position.clone().sub(focus).normalize().multiplyScalar(.4+rand()*2.1).add(vec(0,-.4-rand()*1.4,0)),axis:vec(rand()-.5,rand()-.5,rand()-.5).normalize(),spin:(rand()-.5)*2.4,delay:1.04+rand()*.94+Math.min(.5,dist*.018),mass:Math.min(1,size/4)});
   }
   let prepared=false;
   function prepare(){
     if(prepared)return;prepared=true;
-    const limit=mobile?115:250,frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const limit=mobile?145:340,frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const sorted=meshes.map(mesh=>{
       const g=mesh.geometry;g.computeBoundingBox();if(mesh.isInstancedMesh)mesh.computeBoundingBox();
       const box=(mesh.isInstancedMesh?mesh.boundingBox:g.boundingBox).clone().applyMatrix4(mesh.matrixWorld);
@@ -108,7 +125,7 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
         hide.push({mesh,late:false});continue;
       }
       let bins=null;
-      const budget=Math.min(mobile?18:36,limit-pieces.length);
+      const budget=Math.min(mobile?24:52,limit-pieces.length);
       if(!hasAncestor(mesh,o=>o.userData?.museumExhibit)&&visible&&dist<15&&size>1.5&&budget>1){
         if(!cache.has(source))cache.set(source,prepareGeometry(source));bins=cache.get(source);
         for(let cell=2.4;bins?.length>budget&&cell<9;cell*=1.45)bins=prepareGeometry(source,cell);
@@ -139,9 +156,13 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
   const tg=own(new T.BufferGeometry());tg.setAttribute("position",new T.BufferAttribute(trailPositions,3).setUsage(T.DynamicDrawUsage));
   const tm=own(new T.LineBasicMaterial({color:0xff763a,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
   const trails=new T.LineSegments(tg,tm);trails.frustumCulled=false;group.add(trails);
+  const fire=createVolume({steps:mobile?12:28});group.add(fire.mesh);
+  const dust=createVolume({steps:mobile?9:16,dust:true});group.add(dust.mesh);
+  let cinema=null,cinemaFailed=false;
   const shadows=[];scene.traverse(o=>{if(o.isLight&&o.shadow&&o.castShadow)shadows.push(o);});
   let t=0,last=null,finished=false,lastShadow=-1;
-  function animate(time,staticMode){
+  function animate(realTime,staticMode,soft){
+    const time=cinematicPhase(realTime);
     if(time<.35)return;
     if(staticMode&&!prepared){prepared=true;for(const mesh of meshes)hide.push({mesh,late:false});}else prepare();
     group.visible=true;
@@ -149,17 +170,20 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
     camera.position.copy(origin).addScaledVector(forward,-1.6*ease((time-3)/2.4));camera.updateMatrixWorld(true);
     crack.opacity=fracture*(1-ease((time-2.6)/1.5));
     for(const p of pieces){
-      const f=ease((time-p.delay)/1.45),pull=ease((time-3-p.mass*.38)/Math.max(.5,2.55-p.mass*.38));
+      const f=ease((time-p.delay)/(.75+p.mass*.75)),pull=ease((time-3-p.mass*.38)/Math.max(.5,2.55-p.mass*.38));
       p.body.visible=!staticMode&&time<5.85;p.body.position.copy(p.pos).addScaledVector(p.out,f);
       if(pull){const offset=p.body.position.clone().sub(focus).applyAxisAngle(up,pull*(1.8+p.mass*.9)).multiplyScalar(1-pull);p.body.position.copy(focus).add(offset);}
       p.body.quaternion.copy(p.q).multiply(rot.setFromAxisAngle(p.axis,p.spin*(f+pull*1.4)));p.body.scale.copy(p.scale).multiplyScalar(1-.97*pull);
       if(p.side)p.side.visible=f>.035;
       if(p.lines){p.lines.visible=time>.35+(p.delay-.65)*.3&&time<4;const n=p.lines.geometry.attributes.position.count;p.lines.geometry.setDrawRange(0,Math.floor(n*ease((time-.35-(p.delay-.65)*.3)/.75)/2)*2);}
     }
-    const pin=ease((time-4.9)/.7),flare=time>=6?Math.exp(-burst*6.5):0;
-    const radius=time<6?Math.max(.045,.65*pin*(1-.92*ease((time-5.4)/.45))):.18+flare*11+Math.exp(-burst*2)*2.5;
-    core.visible=!staticMode;core.scale.set(radius,radius,1);sm.opacity=time<6?pin*.95:Math.min(1,flare+.19*Math.exp(-burst*1.3));
-    halo.visible=!staticMode&&time>=6&&time<8;halo.scale.set(radius*2.1,radius*2.1,1);haloMat.opacity=flare*.66;
+    const pin=ease((time-4.9)/.7),flare=time>=6?(soft?.12*ease(burst/.8)*Math.exp(-burst):Math.exp(-burst*6.5)):0;
+    const radius=time<6?Math.max(.045,.65*pin*(1-.92*ease((time-5.4)/.45))):.12+flare*4.6+Math.exp(-burst*2)*.85;
+    const age=Math.max(0,realTime-13),expand=1-Math.exp(-age*2.1);
+    fire.update(focus,.28+expand*6.6,age,(!staticMode&&realTime>=13&&realTime<19)?ease(age/(soft?1.4:.18))*(1-ease((age-3.1)/2.9))*(soft?.35:.94):0);
+    dust.update(origin.clone().addScaledVector(forward,6).addScaledVector(up,1.8),3+fracture*2.5,realTime,(!staticMode&&realTime>1&&realTime<11)?ease((realTime-1)/4)*(1-ease((realTime-8)/3))*.38:0);
+    core.visible=!staticMode;core.scale.set(radius,radius,1);sm.opacity=time<6?pin*(soft?.4:.95):Math.min(1,flare+.19*Math.exp(-burst*1.3));
+    halo.visible=!staticMode&&time>=6&&time<8;halo.scale.set(radius*2.1,radius*2.1,1);haloMat.opacity=flare*.26;
     light.intensity=staticMode?0:time<6?18*pin:flare*130;
     ring.visible=!staticMode&&time>=6&&time<8;ring.scale.setScalar(.1+burst*15);ringMat.opacity=ring.visible?.7*Math.exp(-burst*2.4):0;
     pm.opacity=staticMode?.16:time<6?fracture*(1-.94*collapse):time<8?.95:1-.82*ease((time-11.6)/.4);
@@ -167,7 +191,7 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
     for(let i=0;i<count;i++){
       const s=seeds[i];let p;
       if(time<6){const a=Math.max(0,time-.35-s.delay);p=origin.clone().addScaledVector(forward,4).add(s.offset).addScaledVector(up,-a*.5);p.sub(focus).applyAxisAngle(up,collapse*(2+s.r)).multiplyScalar(1-collapse).add(focus);}
-      else{const b=Math.min(2.7,burst);p=focus.clone().addScaledVector(s.direction,s.speed*(1-Math.exp(-b*.8))).addScaledVector(up,-b*b*.22);if(time>=8){p.lerp(worldAt(camera,...targets[i],10),ease((time-8-s.delay*.35)/3));}}
+      else{const b=Math.min(2.7,burst);p=focus.clone().addScaledVector(s.direction,s.speed*(1-Math.exp(-b*.8))).addScaledVector(up,-b*b*.22);if(time>=8){p.lerp(worldAt(camera,...targets[i],10),ease((time-8-s.delay*.35-(targets[i][1]<-.14?.65:0))/2.9));}}
       p.toArray(positions,i*3);
       if(i<trailCount&&time>=6&&time<8){p.toArray(trailPositions,i*6);p.clone().addScaledVector(s.direction,-(.4+s.r*2)*Math.exp(-burst*.5)).toArray(trailPositions,i*6+3);}
     }
@@ -176,23 +200,26 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
     chips.visible=!staticMode&&time>.85&&time<5.8;
     if(chips.visible){for(let i=0;i<chips.count;i++){const s=seeds[i];dummy.position.fromArray(positions,i*3);dummy.rotation.set(time*s.phase,time*s.r,time*.45);dummy.scale.setScalar((.5+s.r*2)*(1-collapse));dummy.updateMatrix();chips.setMatrixAt(i,dummy.matrix);}chips.instanceMatrix.needsUpdate=true;}
   }
-  function render(skip){
+  function render(skip,soft=false,muted=false){
     const now=performance.now(),staticMode=skip||!motion;
-    if(last!==null)t=Math.min(12,t+Math.min(.22,(now-last)/1000));last=now;
-    if(staticMode&&t>0)t=12;
-    if(!finished)animate(t,staticMode);
-    if(staticMode)audio?.stop();else if(!finished)audio?.tick(t);
+    if(last!==null)t=Math.min(FINALE_SECONDS,t+Math.min(.75,(now-last)/1000));last=now;
+    if(staticMode&&t>0)t=FINALE_SECONDS;
+    if(!finished)animate(t,staticMode,soft);
+    if(staticMode||muted)audio?.stop();else if(!finished)audio?.tick(t);
     const saved=[],background=scene.background,exposure=gl.toneMappingExposure;
     try{
-      if(t>=.35){
-        for(const {mesh,late} of hide){if(!late||t>3.2){saved.push([mesh,mesh.visible]);mesh.visible=false;}}
-        if(t>3.2)scene.background=dark;
+      if(t>=.5){
+        for(const {mesh,late} of hide){if(!late||t>8.0){saved.push([mesh,mesh.visible]);mesh.visible=false;}}
+        if(t>8.0)scene.background=dark;
       }
-      if(t>=6&&!staticMode)gl.toneMappingExposure=exposure*(1+.6*Math.exp(-(t-6)*6));
-      if(!mobile&&t>.8&&t<5.8&&t-lastShadow>.35){for(const o of shadows)o.shadow.needsUpdate=true;lastShadow=t;}
-      gl.render(scene,camera);
+      if(t>=13&&!staticMode&&!soft)gl.toneMappingExposure=exposure*(1+.45*Math.exp(-(t-13)*5));
+      if(!mobile&&t>1&&t<12&&t-lastShadow>.5){for(const o of shadows)o.shadow.needsUpdate=true;lastShadow=t;}
+      if(!mobile&&!staticMode&&t>=.5&&!cinemaFailed){
+        try{cinema??=createCinemaPass(gl,scene,camera,mobile);cinema.render(soft?.15:t>=13&&t<17?.85:.34);}
+        catch(error){console.warn("Finale HDR pass unavailable",error);cinema?.dispose();cinema=null;cinemaFailed=true;gl.setRenderTarget(null);gl.render(scene,camera);}
+      }else gl.render(scene,camera);
     }finally{for(const [mesh,visible] of saved)mesh.visible=visible;scene.background=background;gl.toneMappingExposure=exposure;}
-    finished=t>=12;return finished;
+    finished=t>=FINALE_SECONDS;return finished;
   }
-  return {render,dispose(){audio?.stop();scene.remove(group);chips.dispose();for(const resource of owned)resource.dispose();group.clear();for(const o of shadows)o.shadow.needsUpdate=true;}};
+  return {render,dispose(){audio?.stop();scene.remove(group);cinema?.dispose();fire.dispose();dust.dispose();chips.dispose();for(const resource of owned)resource.dispose();group.clear();for(const o of shadows)o.shadow.needsUpdate=true;}};
 }

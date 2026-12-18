@@ -121,7 +121,7 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
       if(edges.sides.length){const sg=own(geometryFrom(edges.sides));sg.computeVertexNormals();side=new T.Mesh(sg,cut);side.visible=false;body.add(side);}
     }
     const size=g.boundingBox?.getSize(vec()).length()??1,dist=body.position.distanceTo(origin);
-    pieces.push({body,lines,side,pos:body.position.clone(),q:body.quaternion.clone(),scale:body.scale.clone(),out:body.position.clone().sub(focus).normalize().multiplyScalar(.4+rand()*2.1).add(vec(0,-.4-rand()*1.4,0)),axis:vec(rand()-.5,rand()-.5,rand()-.5).normalize(),spin:(rand()-.5)*2.4,delay:1.04+rand()*.94+Math.min(.5,dist*.018),mass:Math.min(1,size/4)});
+    pieces.push({body,lines,side,pos:body.position.clone(),q:body.quaternion.clone(),scale:body.scale.clone(),out:body.position.clone().sub(focus).normalize().multiplyScalar(.4+rand()*2.1).add(vec(0,-.4-rand()*1.4,0)),axis:vec(rand()-.5,rand()-.5,rand()-.5).normalize(),spin:(rand()-.5)*2.4,delay:1.04+rand()*.94+Math.min(.5,dist*.018),mass:Math.min(1,size/4),radius:size*.5*Math.max(Math.abs(body.scale.x),Math.abs(body.scale.y),Math.abs(body.scale.z))});
   }
   let prepared=false;
   function prepare(){
@@ -189,8 +189,21 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
       const f=ease((time-p.delay)/(.75+p.mass*.75)),pull=ease((time-3-p.mass*.38)/Math.max(.5,2.55-p.mass*.38));
       p.body.visible=!staticMode&&time<5.85;p.body.position.copy(p.pos).addScaledVector(p.out,f);
       if(pull){const offset=p.body.position.clone().sub(focus).applyAxisAngle(up,pull*(1.8+p.mass*.9)).multiplyScalar(1-pull);p.body.position.copy(focus).add(offset);
-        const toPiece=p.body.position.clone().sub(camera.position),distance=toPiece.length();
-        if(distance<3.5&&pull<.8){const sideways=vec(1,0,0).applyQuaternion(camera.quaternion);p.body.position.addScaledVector(sideways,(toPiece.dot(sideways)<0?-1:1)*(3.5-distance)*.8);}}
+        // Route fragments around the lens using their actual bounding radius,
+        // not just the distance of their pivot from the camera.
+        const toPiece=p.body.position.clone().sub(camera.position);
+        const radius=p.radius*(1-.97*pull);
+        const sideways=vec(1,0,0).applyQuaternion(camera.quaternion);
+        const vertical=vec(0,1,0).applyQuaternion(camera.quaternion);
+        const depth=toPiece.dot(forward),x=toPiece.dot(sideways),y=toPiece.dot(vertical);
+        const corridor=radius+.75+Math.max(0,depth)*.22;
+        if(depth>-radius-1&&depth<6+radius&&pull<.85){
+          const weight=ease((time-3)/.38)*(1-ease((pull-.7)/.15));
+          if(Math.abs(x)>=Math.abs(y)&&Math.abs(x)<corridor)
+            p.body.position.addScaledVector(sideways,(x<0?-1:1)*(corridor-Math.abs(x))*weight);
+          else if(Math.abs(y)<corridor)
+            p.body.position.addScaledVector(vertical,(y<0?-1:1)*(corridor-Math.abs(y))*weight);
+        }}
       p.body.quaternion.copy(p.q).multiply(rot.setFromAxisAngle(p.axis,p.spin*(f+pull*1.4)));p.body.scale.copy(p.scale).multiplyScalar(1-.97*pull);
       if(p.side)p.side.visible=f>.035;
       if(p.lines){p.lines.visible=time>.35+(p.delay-.65)*.3&&time<4;const n=p.lines.geometry.attributes.position.count;p.lines.geometry.setDrawRange(0,Math.floor(n*ease((time-.35-(p.delay-.65)*.3)/.75)/2)*2);}

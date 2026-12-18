@@ -33,7 +33,10 @@ export function wallSlots(roomId,step=roomId==="her"?1.42:1.62){
     for(let i=0;i<n;i++){
       const along=(w.from+w.to)/2+(i-(n-1)/2)*step*rank(w);
       if(relief[roomId]?.some(([axis,at,near])=>w.axis===axis&&w.at===at&&Math.abs(along-near)<.17))continue;
-      const mount=point(w,along,.25);
+      // Keep frames proud of the 30.8 cm window trim, inside walking clearance.
+      const hasTrim=relief[roomId]?.some(([axis,at])=>w.axis===axis&&w.at===at)||
+        (roomId==="her"&&w.axis==="z"&&w.at===8);
+      const mount=point(w,along,hasTrim ? .32 : .25);
       const clear=![along-width*.43,along,along+width*.43].some(v=>{
         const dot=point(w,v,.56);
         return OBSTACLES.some(o=>o.roomId===roomId&&dot.x>=o.x0-.07&&dot.x<=o.x1+.07&&dot.z>=o.z0-.07&&dot.z<=o.z1+.07);

@@ -12,6 +12,7 @@ import {createFootstepAudio} from "./museum-footsteps.js";
 import useMuseumExhibits from "./useMuseumExhibits";
 import {BY_ID,ROOMS,centerOf} from "./museum-layout";
 import {beginFullTour,nextTourStop,GALLERY_DWELL_MS} from "./museum-tour";
+import {planWallTour,resizeTour} from "./wall-tour.js";
 import PhotoTour from "./PhotoTour";
 import {photoItinerary} from "./photo-itinerary";
 import "./museum.css";
@@ -122,6 +123,37 @@ export default function Museum({onEntranceReady,warmAll=false}){
   return expired?<main className="museum"><p className="museum-location">Your session changed. <a className="museum-return" href="/memory-museum">Reopen the museum</a></p></main>:<Visit onEntranceReady={onEntranceReady} warmAll={warmAll}/>;
 }
 
+function viewport(root){
+  const canvas=root.querySelector(".museum-world canvas")??root;
+  return {width:canvas.clientWidth,height:canvas.clientHeight};
+}
+
+function WalkingGuide({tour,current,arrived,ready,onPause,onNext,onEnd,retry,motion}){
+  const stop=tour.wallStops[tour.step];
+  const [slow,setSlow]=useState(null);
+  useEffect(()=>{
+    if(!arrived||ready)return;
+    const timer=setTimeout(()=>setSlow(stop),5000);
+    return ()=>clearTimeout(timer);
+  },[arrived,ready,stop]);
+  const shown=arrived&&ready;
+  const count=stop.before+(shown||stop.review?stop.prints.length:0);
+  const last=tour.step===tour.stops.length-1;
+  return <section className="museum-walk-guide" aria-label="Full walking tour">
+    <div className="museum-walk-info" aria-live="polite" aria-atomic="true">
+      <div><strong>{current.short}</strong><span>{count} of {tour.total} photos</span></div>
+      {shown?<div className="museum-walk-prints">{stop.prints.map(p=><span key={p.id}>{p.title} <small>{p.subtitle}</small></span>)}</div>:
+        <em>{!arrived?(tour.paused?"Walk paused":"Walking to the next view…"):"Loading this view…"}</em>}
+    </div>
+    <div className="museum-walk-controls">
+      {motion&&(!last||!arrived)&&<button type="button" onClick={onPause}>{tour.paused?"Resume":"Pause"}</button>}
+      {arrived&&!ready&&slow===stop?<button type="button" onClick={retry}>Retry</button>:
+        <button type="button" onClick={onNext} disabled={!shown}>{last?"Finish":"Next"} <ArrowRight size={14}/></button>}
+      <button type="button" onClick={onEnd}>End tour</button>
+    </div>
+  </section>;
+}
+
 function Visit({onEntranceReady,warmAll}){
   const [loaded,setLoaded]=useState(false),[unavailable,setUnavailable]=useState(()=>!supportsMuseumGraphics());
   const [entered,setEntered]=useState(false),[settled,setSettled]=useState(false);
@@ -145,10 +177,10 @@ function Visit({onEntranceReady,warmAll}){
   const root=useRef(null),resume=useRef(null),mobileInput=useRef({x:0,z:0}),wakeRef=useRef(null),sound=useRef(null);
   const tourPrint=tour?.wallStops?.[tour.step];
   const visitsPhoto=Boolean(tourPrint);
-  const exhibits=useMuseumExhibits(position.roomId,settled,arrived?tour?.stops[tour.step+1]:target,!unavailable,true,tourPrint?.id,warmAll,loaded||unavailable);
-  const tourPhotoReady=!visitsPhoto||Boolean(exhibits.textures[tourPrint.id]);
+  const exhibits=useMuseumExhibits(position.roomId,settled,arrived?tour?.stops[tour.step+1]:target,!unavailable,true,tour,warmAll,loaded||unavailable);
+  const tourPhotoReady=!visitsPhoto||tourPrint.prints.every(p=>Boolean(exhibits.textures[p.id]));
   const photoStops=useMemo(()=>photoItinerary(exhibits.records),[exhibits.records]);
-  const isPaused=Boolean(panel)||!settled;
+  const isPaused=Boolean(panel)||!settled||Boolean(tour?.frozen);
   const markPainted=useCallback(()=>setLoaded(true),[]);
   useEffect(()=>{if(loaded||unavailable)onEntranceReady?.();},[loaded,unavailable,onEntranceReady]);
   const onUnavailable=useCallback(()=>{
@@ -194,7 +226,8 @@ function Visit({onEntranceReady,warmAll}){
     setTarget(id);
     if(unavailable)setPosition({...dest,yaw:0,roomId:id});
     else setCommand({roomId:id,...dest,instant:stop?.automatic&&!motion,stamp:performance.now(),
-      ...(print?{exact:true,targetYaw:print.yaw,targetPitch:print.high ? .56 : -.07}:{})});
+      ...(print?{exact:true,targetYaw:print.yaw,targetPitch:print.pitch,viaEntry:stop.restart&&stop.step===0,
+        wall:[id,print.prints[0].axis,print.prints[0].at].join("/")}:{})});
     setTour(stop);
     close();
   },[close,motion,unavailable]);
@@ -202,10 +235,23 @@ function Visit({onEntranceReady,warmAll}){
     if(unavailable){setPanel("photos");return;}
     const all=exhibits.prints;
     if(!exhibits.records){exhibits.retry();return;}
-    const plan=all.length?{...beginFullTour(),title:"Full museum tour",wallStops:all,stops:all.map(p=>p.roomId)}:beginFullTour();
+    const plan=all.length?{...planWallTour(all,viewport(root.current)),restart:entered}:beginFullTour();
     if(entered)walkTo(plan.stops[0],plan);
     else launch(plan.stops[0],plan);
   }
+  useEffect(()=>{
+    if(!visitsPhoto||unavailable)return;
+    const canvas=root.current.querySelector(".museum-world canvas");
+    if(!canvas)return;
+    const observer=new ResizeObserver(()=>{
+      const view=viewport(root.current);
+      if(!view.width||!view.height||view.width===tour.view.width&&view.height===tour.view.height)return;
+      const updated=resizeTour(tour,view,arrived&&tourPhotoReady);
+      walkTo(updated.stops[0],{...updated,frozen:tour.frozen,restart:tour.restart&&tour.step===0&&!arrived});
+    });
+    observer.observe(canvas);
+    return ()=>observer.disconnect();
+  },[arrived,tour,tourPhotoReady,unavailable,visitsPhoto,walkTo]);
   const goNext=useCallback(()=>{
     if(!tour)return;
     const next=nextTourStop(tour);
@@ -217,12 +263,12 @@ function Visit({onEntranceReady,warmAll}){
     let timer;
     const wait=()=>{
       clearTimeout(timer);
-      if(!document.hidden)timer=setTimeout(goNext,visitsPhoto?4200:GALLERY_DWELL_MS);
+      if(!document.hidden)timer=setTimeout(goNext,visitsPhoto?(tourPrint.prints.length===2?6200:4200):GALLERY_DWELL_MS);
     };
     wait();
     document.addEventListener("visibilitychange",wait);
     return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",wait);};
-  },[arrived,goNext,motion,panel,settled,tour,tourPhotoReady,visitsPhoto]);
+  },[arrived,goNext,motion,panel,settled,tour,tourPhotoReady,visitsPhoto,tourPrint]);
   async function toggleFullscreen(){
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
@@ -259,7 +305,7 @@ function Visit({onEntranceReady,warmAll}){
     return ()=>{document.removeEventListener("fullscreenchange",sync);sound.current?.stop();sound.current=null;};
   },[]);
   const current=BY_ID[position.roomId]??BY_ID.atrium;
-  const route=target&&!arrived&&!unavailable?routeTo(position,command??{roomId:target}):[];
+  const route=target&&!arrived&&!unavailable&&(!visitsPhoto||panel==="map")?routeTo(position,command??{roomId:target}):[];
   const roomExhibits=exhibits.prints.filter(e=>e.roomId===current.id);
   const photoCount=exhibits.prints.length;
   const searchText=query.trim().toLowerCase();
@@ -309,20 +355,22 @@ function Visit({onEntranceReady,warmAll}){
         <button type="button" onClick={()=>setPanel("settings")} aria-label="Visitor settings"><Settings size={17}/></button>
         <button type="button" onClick={toggleFullscreen} aria-label={fullscreen?"Exit fullscreen":"Fullscreen"}>{fullscreen?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
       </div>
+      {visitsPhoto?<WalkingGuide tour={tour} current={current} arrived={arrived} ready={tourPhotoReady} motion={motion}
+        retry={exhibits.retryPrints} onNext={goNext} onEnd={onInterrupt}
+        onPause={()=>setTour(t=>({...t,paused:!t.paused,frozen:!t.paused&&!arrived}))}/>:
       <section className="museum-location" aria-live="polite">
         <span className="museum-label">{current.id==="arrival"?"ARRIVAL":`GALLERY ${String(ROOMS.indexOf(current)+1).padStart(2,"0")} / 10`}</span>
         <h1>{current.name}</h1>
-        {tour&&<p className="museum-tour-progress">{tour.title} · {visitsPhoto?"Photo":"Stop"} {tour.step+1} of {tour.stops.length}{tour.paused?" · Paused":""}</p>}
-        {visitsPhoto&&arrived&&<p className="museum-tour-photo-title">{tourPrint.title}{!tourPhotoReady?" · Loading print…":""}</p>}
+        {tour&&<p className="museum-tour-progress">{tour.title} · Stop {tour.step+1} of {tour.stops.length}{tour.paused?" · Paused":""}</p>}
         {target&&!arrived?<button className="museum-plain-action" type="button" onClick={onInterrupt}><Footprints size={13}/> Walking to {BY_ID[target].short} · Stop</button>:
           tour&&arrived?<div className="museum-tour-actions">
             {tour.automatic&&motion&&tour.step<tour.stops.length-1&&<button type="button" className="museum-plain-action" onClick={()=>setTour(t=>({...t,paused:!t.paused}))}>{tour.paused?"Resume":"Pause tour"}</button>}
-            <button type="button" className="museum-plain-action" onClick={goNext}>{tour.step<tour.stops.length-1?(visitsPhoto?"Next photo":"Next stop"):"Finish tour"} <ArrowRight size={15}/></button>
+            <button type="button" className="museum-plain-action" onClick={goNext}>{tour.step<tour.stops.length-1?"Next stop":"Finish tour"} <ArrowRight size={15}/></button>
             <button type="button" className="museum-plain-action" onClick={onInterrupt}>End tour</button>
           </div>:
           <p>{unavailable?current.description:"Look around, then approach a frame."}</p>}
-      </section>
-      {unavailable?<section className="museum-flat-fallback"><p>3D is unavailable on this device. Explore the same galleries through the floor plan and collection.</p><MuseumMap prints={exhibits.prints} position={position} target={target} onChoose={walkTo} fallback/></section>:
+      </section>}
+      {unavailable?<section className="museum-flat-fallback"><p>3D is unavailable on this device. Explore the same galleries through the floor plan and collection.</p><MuseumMap prints={exhibits.prints} position={position} target={target} onChoose={walkTo} fallback/></section>:!visitsPhoto&&
       <>
         <button type="button" className="museum-minimap" aria-label="Open live museum map" onClick={()=>setPanel("map")}>
           <span>FLOOR 01 <Compass size={13}/></span><MapDrawing position={position} route={route} target={target} compact/>
@@ -338,7 +386,7 @@ function Visit({onEntranceReady,warmAll}){
         {roomExhibits.length>0&&!searchText&&<section className="museum-nearby"><h3>In this room</h3>{roomExhibits.map(e=><button key={e.id} type="button" onClick={()=>showExhibit(e)}>{e.title} <ArrowRight size={15}/></button>)}</section>}
         <div className="museum-catalogue" aria-label="Gallery directory">{found.map(r=><button type="button" key={r.id} onClick={()=>walkTo(r.id)}><span>{r.short}</span><p>{r.description}</p></button>)}
         {!found.length&&<p>No galleries matched that search.</p>}</div></>}
-      {panel==="tours"&&<div className="museum-tour-list"><button type="button" onClick={()=>setPanel("photos")}><GalleryVerticalEnd size={22}/><div><strong>Photo slideshow</strong><p>See every photo without walking the galleries.</p></div><span>{photoStops.length||"All"} photos <ArrowRight size={16}/></span></button><button type="button" onClick={fullTour}><Compass size={22}/><div><strong>Start full walking tour</strong><p>Walk the ten galleries and stop in front of every photograph.</p></div><span>{photoCount||"All"} photos <ArrowRight size={16}/></span></button>{tours.map(t=><button type="button" key={t.title} onClick={()=>walkTo(t.rooms[0],{title:t.title,stops:t.rooms,step:0})}><Compass size={22}/><div><strong>{t.title}</strong><p>{t.intro}</p></div><span>{t.rooms.length} stops <ArrowRight size={16}/></span></button>)}</div>}
+      {panel==="tours"&&<div className="museum-tour-list"><button type="button" onClick={()=>setPanel("photos")}><GalleryVerticalEnd size={22}/><div><strong>Photo slideshow</strong><p>See every photo without walking the galleries.</p></div><span>{photoStops.length||"All"} photos <ArrowRight size={16}/></span></button><button type="button" onClick={fullTour}><Compass size={22}/><div><strong>Start full walking tour</strong><p>Visit all ten galleries, viewing neighboring works together.</p></div><span>{photoCount||"All"} photos <ArrowRight size={16}/></span></button>{tours.map(t=><button type="button" key={t.title} onClick={()=>walkTo(t.rooms[0],{title:t.title,stops:t.rooms,step:0})}><Compass size={22}/><div><strong>{t.title}</strong><p>{t.intro}</p></div><span>{t.rooms.length} stops <ArrowRight size={16}/></span></button>)}</div>}
       {panel==="settings"&&<div className="museum-settings">
         {!unavailable&&<label><span><strong>Camera view</strong><small>Walk through your own eyes or follow a visitor.</small></span>
           <select value={thirdPerson?"third":"first"} onChange={e=>{const next=e.target.value;setThirdPerson(next==="third");save("camera",next);}}>

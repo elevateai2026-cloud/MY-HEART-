@@ -55,7 +55,7 @@ The browser requests the current covers first. Ordered previews in neighbouring 
 Decoded bitmaps use EXIF orientation, are constrained to a 640 px long edge for display textures and closed after drawing. Replacement, cancellation and eviction release stale textures. A storage session change, sign-out or a denied media request unmounts the visit. No browser database, service worker or persistent photo cache was added. Local preferences contain the room and visitor settings only. The chapter link, owner middleware, year filter, original paths, ordered collections and database schema are unchanged. No migration or reimport is required for this renovation.
 
 ### One-click museum tour
-At the entrance, choose **Start full tour**, or open **Tours** to start it
+At the entrance, choose **Start full walking tour**, or open **Tours** to start it
 from inside. It visits all ten galleries, pausing briefly in each and ending
 in the Forever Room. Next, pause/resume and end controls appear at each stop.
 Opening an exhibit or another panel pauses the automatic countdown. Visitors
@@ -87,8 +87,30 @@ The museum now mounts every private photo as an individual print on a solid
 wall, with its matched Drive folder and an album number below it. The current
 ten gallery capacities fit all 146 photos without adding new rooms. The old
 20 frame IDs remain private storage groupings, not the number of visible prints.
-The **Start full walking tour** action plans a collision-safe visit to each
-print, faces its plaque, and waits for its preview before automatically moving
-on. Manual controls and the separate slideshow remain available. The map layers
-a real, data-driven floor plan, live marker, routes and individual print pins
-over decorative illustrated paper.
+
+**Start full walking tour** uses the existing arrival. Starting it again from
+inside routes back through the entrance before the first work. The guide
+walks the walls in archive order, keeps looking at a wall while moving along
+it, and finishes in the Forever Room. It uses the eye-level camera for the
+compositions and restores the preferred camera when the walk ends.
+
+`wall-tour.js` checks neighboring mounts on each continuous wall. It tests
+the full sightline to the corners, including the plaque, against the room
+obstacles and projects both frames through the same camera as the museum.
+A pair needs at least 136 CSS pixels per frame, with larger targets on wider
+screens. The planner minimizes stops and prefers the closer pairing on ties.
+`museum-navigation.js` includes extra walking waypoints around piers and
+furniture only for the full wall tour.
+
+The guide prioritizes both current textures and the following previews.
+Counting and the 4.2 second solo or 6.2 second paired hold start only once the
+camera settles and every scheduled print is ready. Use Pause, Next or End
+tour. A failed preview can be retried. Reduced motion advances manually.
+Resizing replans the unseen portion without adding to the count.
+
+Run `node --test client/test/wall-collection.test.js` after editing the
+gallery geometry. With the 146-print synthetic fixture, 1440 × 900 has
+51 pairs and 44 singles. At 390 × 844 there are 45 pairs and 56 singles.
+At 320 × 640 each work gets its own view. Recheck the window trim, columns
+and labels in WebGL when changing architecture. The map and the separate
+photo reader use the same unchanged collection order.

@@ -1,6 +1,9 @@
 import {useEffect,useRef} from "react";
 import {useFrame,useThree} from "@react-three/fiber";
 import {Plane,Raycaster,Vector2,Vector3} from "three";
+import {followCamera} from "./museum-camera.js";
+import {makeFootstepMeter} from "./museum-footsteps.js";
+import MuseumVisitor from "./MuseumVisitor";
 import {EXHIBITS} from "./museum-layout.js";
 import {canStand,clearWalkSegment,ENTRANCE_MS,ENTRY,EYE_HEIGHT,moveWithWalls,roomAt,routeTo,SPAWN} from "./museum-navigation.js";
 
@@ -84,7 +87,11 @@ function useWalkControls({gl,camera,scene,invalidate},live,keys,pointer){
       raycaster.setFromCamera(tap,camera);
       raycaster.far=35;
       const meshes=[];
-      scene.traverseVisible(o=>{if(o.isMesh)meshes.push(o);});
+      scene.traverseVisible(o=>{
+        if(!o.isMesh)return;
+        for(let n=o;n;n=n.parent)if(n.userData.museumVisitor)return;
+        meshes.push(o);
+      });
       const nearest=raycaster.intersectObjects(meshes,false).find(({object})=>!object.material?.transparent||object.parent.userData.museumExhibit);
       const selected=nearest?.object.parent.userData.museumExhibit;
       if(selected){
@@ -119,10 +126,14 @@ function useWalkControls({gl,camera,scene,invalidate},live,keys,pointer){
   },[gl,camera,scene,invalidate,live,keys,pointer]);
 }
 
-export default function MuseumNavigation({entered,settled,paused,motion=true,command,mobileInput,wakeRef,onPosition,onArrive,onInterrupt,onExhibit,onEntered}){
+export default function MuseumNavigation({entered,settled,paused,motion=true,command,mobileInput,wakeRef,onPosition,onArrive,onInterrupt,onExhibit,onEntered,thirdPerson=false,onFootstep}){
   const {gl,camera,scene,invalidate}=useThree();
   const live=useRef({...SPAWN,yaw:0,pitch:.174,incoming:null,entryFinished:false,entered:false,settled:false,paused:false,route:[],vx:0,vz:0,speed:0,report:0,reported:null});
   const keys=useRef(new Set()),pointer=useRef(null);
+  const body=useRef(null),legLeft=useRef(null),legRight=useRef(null),walkMotion=useRef(0);
+  const meter=useRef(null);
+  useEffect(()=>{meter.current=makeFootstepMeter();},[]);
+  useEffect(()=>{invalidate();},[thirdPerson,invalidate]);
   useWalkControls({gl,camera,scene,invalidate},live,keys,pointer);
   useEffect(()=>{
     if(!wakeRef)return;
@@ -148,7 +159,7 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
     const now=performance.now();
     const dt=Math.min(.077,delta);
     const state=live.current;
-    let walking=false,arrived=false,continueWalking=false;
+    let walking=false,arrived=false,continueWalking=false,distanceWalked=0;
     if(entered){
       if(state.incoming===null)state.incoming=now;
       const progress=motion&&!settled?clamp((now-state.incoming)/ENTRANCE_MS,0,1):1;
@@ -217,15 +228,32 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
         }
         if(dx||dz){
           const moved=moveWithWalls(state,dx,dz);
-          walking=Math.hypot(state.x-moved.x,state.z-moved.z)>.001;
+          distanceWalked=Math.hypot(state.x-moved.x,state.z-moved.z);
+          walking=distanceWalked>.001;
           state.x=moved.x;state.z=moved.z;
           if(!walking&&state.route.length&&Math.hypot(dx,dz)>.002)interrupt(state);
         }
       }
     }
     const active=entered&&(!state.entryFinished||settled&&!paused&&(continueWalking||state.route.length||state.aim!=null));
-    camera.position.set(state.x,EYE_HEIGHT,state.z);
-    camera.rotation.set(state.pitch,state.yaw,0,"YXZ");
+    if(walking&&meter.current?.advance(distanceWalked))onFootstep?.();
+    if(!walking&&!continueWalking&&!state.route.length)meter.current?.reset();
+    const follow=thirdPerson&&entered&&settled?followCamera(state):null;
+    if(body.current){
+      body.current.visible=Boolean(follow);
+      body.current.position.set(state.x,0,state.z);
+      body.current.rotation.y=state.yaw;
+      walkMotion.current=walking?walkMotion.current+distanceWalked*4.55:0;
+      const swing=walking&&motion?Math.sin(walkMotion.current)*.38:0;
+      legLeft.current.rotation.x=swing;legRight.current.rotation.x=-swing;
+    }
+    if(follow){
+      camera.position.set(follow.x,follow.y,follow.z);
+      camera.lookAt(follow.look.x,follow.look.y,follow.look.z);
+    }else{
+      camera.position.set(state.x,EYE_HEIGHT,state.z);
+      camera.rotation.set(state.pitch,state.yaw,0,"YXZ");
+    }
     if(arrived||!active||now-state.report>125){
       state.report=now;
       const view={x:state.x,z:state.z,yaw:state.yaw,roomId:roomAt(state)?.id??"arrival",walking};
@@ -239,5 +267,5 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
     if(active||state.wasActive)invalidate();
     state.wasActive=Boolean(active);
   },-2);
-  return null;
+  return thirdPerson?<MuseumVisitor body={body} legLeft={legLeft} legRight={legRight}/>:null;
 }

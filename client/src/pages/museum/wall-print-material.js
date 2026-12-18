@@ -40,8 +40,8 @@ export function mountTexture(piece,bitmap){
   return texture;
 }
 
-export async function loadWallPrint(piece,signal){
-  const blob=await exhibitPhotoFor(piece.frameId,piece.photoId,!piece.hasPreview,signal);
+export async function loadWallPrint(piece,signal,previewCache){
+  const blob=piece.hasPreview&&previewCache?await previewCache.read(piece):await exhibitPhotoFor(piece.frameId,piece.photoId,!piece.hasPreview,signal);
   signal.throwIfAborted();
   const bitmap=await createImageBitmap(blob,{imageOrientation:"from-image"});
   try{

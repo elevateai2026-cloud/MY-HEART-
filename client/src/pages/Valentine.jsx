@@ -3,6 +3,7 @@ import {Link,useLocation} from "react-router-dom";
 import {ArrowLeft, ArrowRight, BookOpen, Camera, Check, Flower2, Heart, Landmark, LockKeyhole, Maximize2, Minimize2, Palette, ShoppingBag, Utensils, X} from "lucide-react";
 import {useMoniAccess} from "../lib/moni-access";
 import {usersApi,valentineApi} from "../lib/api";
+import {warmMuseumCode} from "../lib/museum-preload";
 import LetterReader from "./LetterReader";
 import InvitationPetals from "./InvitationPetals";
 import SealReveal from "./SealReveal";
@@ -195,6 +196,16 @@ export default function Valentine(){
   useEffect(()=>()=>{
     clearTimeout(openTimer.current);clearTimeout(revealTimer.current);memoryPhotos.clear();
   },[memoryPhotos]);
+  const canWarmMuseum=access.role==="admin"&&Boolean(data)&&view!=="invitation";
+  useEffect(()=>{
+    if(!canWarmMuseum||navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType??""))return;
+    if(typeof window.requestIdleCallback==="function"){
+      const handle=window.requestIdleCallback(warmMuseumCode,{timeout:1600});
+      return ()=>window.cancelIdleCallback(handle);
+    }
+    const handle=window.setTimeout(warmMuseumCode,550);
+    return ()=>clearTimeout(handle);
+  },[canWarmMuseum]);
   const availableMemories=memories.filter(([id])=>data?.photos?.[id]).map(([id])=>id).join(",");
   useEffect(()=>{
     if(!availableMemories||error||navigator.connection?.saveData)return;
@@ -358,7 +369,7 @@ export default function Valentine(){
             disabled={!unlocked} onClick={()=>setView(id)}><Icon size={15}/>{name}{!unlocked&&<LockKeyhole size={12} aria-label="Opens February 14"/>}</button>)}
         {(data.folio||access.role==="admin")&&<div className="rose-keepsake-links">
           {data.folio&&<button type="button" ref={portraitTrigger} aria-haspopup="dialog" onClick={openPortrait}><Palette size={15}/>{data.folio.label}</button>}
-          {access.role==="admin"&&<Link className="rose-museum-link" to="/memory-museum"><Landmark size={16} aria-hidden="true"/> MoniVerse Museum</Link>}
+          {access.role==="admin"&&<Link className="rose-museum-link" to="/memory-museum" state={{roseMuseum:true}} onPointerEnter={warmMuseumCode} onPointerDown={warmMuseumCode} onFocus={warmMuseumCode}><Landmark size={16} aria-hidden="true"/> MoniVerse Museum</Link>}
         </div>}
       </nav>}
     </div>

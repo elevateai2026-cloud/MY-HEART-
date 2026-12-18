@@ -1,5 +1,5 @@
 import {Component,memo,useCallback,useEffect,useMemo,useRef,useState} from "react";
-import {Canvas} from "@react-three/fiber";
+import {Canvas,useFrame} from "@react-three/fiber";
 import {ACESFilmicToneMapping,SRGBColorSpace} from "three";
 import {Link} from "react-router-dom";
 import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Compass,Footprints,GalleryVerticalEnd,Map,Maximize2,Minimize2,Search,Settings,Volume2,X} from "lucide-react";
@@ -8,6 +8,7 @@ import MuseumNavigation from "./MuseumNavigation";
 import {routeTo,SPAWN,ENTRY} from "./museum-navigation";
 import MuseumMap,{MapDrawing} from "./MuseumMap";
 import ExhibitNote from "./ExhibitNote";
+import {createFootstepAudio} from "./museum-footsteps.js";
 import useMuseumExhibits from "./useMuseumExhibits";
 import {BY_ID,ROOMS,centerOf} from "./museum-layout";
 import {beginFullTour,nextTourStop,GALLERY_DWELL_MS} from "./museum-tour";
@@ -90,7 +91,18 @@ function chooseQuality(){
   return (navigator.hardwareConcurrency??4)>8?"cinematic":"balanced";
 }
 
-export default function Museum(){
+// onCreated configures the renderer before any scene is painted. Reveal the
+// entrance only after the first render tick has gone through the compositor.
+function EntrancePaint({onPaint}){
+  const scheduled=useRef(null);
+  useFrame(()=>{
+    if(scheduled.current===null)scheduled.current=requestAnimationFrame(onPaint);
+  });
+  useEffect(()=>()=>{cancelAnimationFrame(scheduled.current);scheduled.current=null;},[]);
+  return null;
+}
+
+export default function Museum({onEntranceReady,warmAll=false}){
   const [expired,setExpired]=useState(false);
   useEffect(()=>{
     const session=localStorage.getItem("moniverseToken");
@@ -107,35 +119,38 @@ export default function Museum(){
       window.removeEventListener("museum-session-ended",end);
     };
   },[]);
-  return expired?<main className="museum"><p className="museum-location">Your session changed. <a className="museum-return" href="/memory-museum">Reopen the museum</a></p></main>:<Visit/>;
+  return expired?<main className="museum"><p className="museum-location">Your session changed. <a className="museum-return" href="/memory-museum">Reopen the museum</a></p></main>:<Visit onEntranceReady={onEntranceReady} warmAll={warmAll}/>;
 }
 
-function Visit(){
+function Visit({onEntranceReady,warmAll}){
   const [loaded,setLoaded]=useState(false),[unavailable,setUnavailable]=useState(()=>!supportsMuseumGraphics());
   const [entered,setEntered]=useState(false),[settled,setSettled]=useState(false);
   const [panel,setPanel]=useState(null),[piece,setPiece]=useState(null),[position,setPosition]=useState(start);
   const [command,setCommand]=useState(null),[target,setTarget]=useState(null),[tour,setTour]=useState(null);
   const [arrived,setArrived]=useState(false),[query,setQuery]=useState("");
-  const [previousGallery]=useState(()=>preference("last-gallery"));
-  const gallerySeen=useRef(previousGallery);
-  const onVisitor=useCallback(view=>{
-    if(view.roomId!=="arrival"&&view.roomId!==gallerySeen.current){
-      gallerySeen.current=view.roomId;
-      save("last-gallery",view.roomId);
-    }
-    setPosition(view);
-  },[]);
+  const onVisitor=setPosition;
   const [quality,setQuality]=useState(chooseQuality);
   const [motion,setMotion]=useState(()=>preference("motion")==="still"?false:!matchMedia("(prefers-reduced-motion:reduce)").matches);
   const [fullscreen,setFullscreen]=useState(false);
   const [audio,setAudio]=useState(false);
+  const [thirdPerson,setThirdPerson]=useState(()=>preference("camera")==="third");
+  const [footsteps,setFootsteps]=useState(()=>preference("footsteps")!=="off");
+  const feet=useRef(null);
+  const startFootsteps=useCallback(()=>{
+    feet.current??=createFootstepAudio();
+    feet.current?.resume();
+  },[]);
+  const playFootstep=useCallback(()=>{if(footsteps)feet.current?.play();},[footsteps]);
+  useEffect(()=>()=>{feet.current?.close();feet.current=null;},[]);
   const root=useRef(null),resume=useRef(null),mobileInput=useRef({x:0,z:0}),wakeRef=useRef(null),sound=useRef(null);
   const tourPrint=tour?.wallStops?.[tour.step];
   const visitsPhoto=Boolean(tourPrint);
-  const exhibits=useMuseumExhibits(position.roomId,settled,arrived?tour?.stops[tour.step+1]:target,!unavailable,true,tourPrint?.id);
+  const exhibits=useMuseumExhibits(position.roomId,settled,arrived?tour?.stops[tour.step+1]:target,!unavailable,true,tourPrint?.id,warmAll,loaded||unavailable);
   const tourPhotoReady=!visitsPhoto||Boolean(exhibits.textures[tourPrint.id]);
   const photoStops=useMemo(()=>photoItinerary(exhibits.records),[exhibits.records]);
   const isPaused=Boolean(panel)||!settled;
+  const markPainted=useCallback(()=>setLoaded(true),[]);
+  useEffect(()=>{if(loaded||unavailable)onEntranceReady?.();},[loaded,unavailable,onEntranceReady]);
   const onUnavailable=useCallback(()=>{
     setLoaded(true);setUnavailable(true);
     if(entered){
@@ -161,6 +176,7 @@ function Visit(){
   }
   function launch(gallery=null,plan=null){
     if(entered)return;
+    if(footsteps&&!unavailable)startFootsteps();
     setEntered(true);
     if(unavailable||!motion){
       setSettled(true);
@@ -255,10 +271,11 @@ function Visit(){
       {!unavailable&&<SceneBoundary onUnavailable={onUnavailable}>
         <Canvas shadows={quality==="cinematic"?"percentage":quality==="balanced"?"basic":false} frameloop="demand" camera={{position:[0,1.66,SPAWN.z],fov:56,near:.09,far:155}} dpr={1}
           gl={{antialias:false,alpha:false,powerPreference:"high-performance"}}
-          onCreated={({gl})=>{gl.toneMapping=ACESFilmicToneMapping;gl.toneMappingExposure=1.02;gl.outputColorSpace=SRGBColorSpace;setLoaded(true);}}
+          onCreated={({gl})=>{gl.toneMapping=ACESFilmicToneMapping;gl.toneMappingExposure=1.02;gl.outputColorSpace=SRGBColorSpace;}}
           fallback={<span>This device cannot show the 3D view.</span>}>
+          <EntrancePaint onPaint={markPainted}/>
           <MuseumArchitecture entered={entered} settled={settled} quality={quality} prints={exhibits.prints} visitorRoom={position.roomId} exhibitTextures={exhibits.textures}/>
-          <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command}
+          <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command} thirdPerson={thirdPerson} onFootstep={playFootstep}
             onExhibit={showExhibit} onInterrupt={onInterrupt} onEntered={finishEntrance} mobileInput={mobileInput} wakeRef={wakeRef} onPosition={onVisitor} onArrive={onArrive}/>
         </Canvas>
       </SceneBoundary>}
@@ -272,16 +289,14 @@ function Visit(){
     {!loaded&&!unavailable&&<Loading/>}
     {!entered&&<section className="museum-arrival">
       <span className="museum-label"><i/> THE PRIVATE COLLECTION</span>
-      <h1>MoniVerse <em>Museum</em></h1>
+      <h1 tabIndex={-1}>MoniVerse <em>Museum</em></h1>
 
       <button type="button" className="museum-primary" onClick={()=>launch()} disabled={!loaded&&!unavailable}>
         {unavailable?"Open the accessible guide":"Enter the museum"} <ArrowRight size={18}/>
       </button>
-      {(loaded||unavailable)&&<button type="button" className="museum-resume museum-full-tour" onClick={fullTour} disabled={!unavailable&&!exhibits.records&&!exhibits.failed}><Compass size={16}/> {unavailable?"Open photo tour":"Start full walking tour"}</button>}
-      <button type="button" className="museum-resume museum-full-tour" onClick={()=>setPanel("photos")}><GalleryVerticalEnd size={16}/> Photo slideshow{photoStops.length>0?` · ${photoStops.length} photos`:""}</button>
+      {loaded&&!unavailable&&<button type="button" className="museum-resume museum-full-tour" onClick={fullTour} disabled={!exhibits.records&&!exhibits.failed}><Compass size={16}/> Start full walking tour</button>}
       {!loaded&&!unavailable&&<button type="button" className="museum-resume" onClick={()=>{onUnavailable();setEntered(true);setSettled(true);setPosition({...ENTRY,yaw:0,roomId:"atrium"});}}>Open the floor plan instead <ArrowRight size={14}/></button>}
-      {previousGallery&&BY_ID[previousGallery]&&previousGallery!=="atrium"&&(loaded||unavailable)&&
-        <button type="button" className="museum-resume" onClick={()=>launch(previousGallery)}>Continue in {BY_ID[previousGallery].short} <ArrowRight size={14}/></button>}
+
 
     </section>}
     {entered&&!settled&&<button type="button" className="museum-skip" onClick={finishEntrance}>Skip entrance <ArrowRight size={15}/></button>}
@@ -325,6 +340,12 @@ function Visit(){
         {!found.length&&<p>No galleries matched that search.</p>}</div></>}
       {panel==="tours"&&<div className="museum-tour-list"><button type="button" onClick={()=>setPanel("photos")}><GalleryVerticalEnd size={22}/><div><strong>Photo slideshow</strong><p>See every photo without walking the galleries.</p></div><span>{photoStops.length||"All"} photos <ArrowRight size={16}/></span></button><button type="button" onClick={fullTour}><Compass size={22}/><div><strong>Start full walking tour</strong><p>Walk the ten galleries and stop in front of every photograph.</p></div><span>{photoCount||"All"} photos <ArrowRight size={16}/></span></button>{tours.map(t=><button type="button" key={t.title} onClick={()=>walkTo(t.rooms[0],{title:t.title,stops:t.rooms,step:0})}><Compass size={22}/><div><strong>{t.title}</strong><p>{t.intro}</p></div><span>{t.rooms.length} stops <ArrowRight size={16}/></span></button>)}</div>}
       {panel==="settings"&&<div className="museum-settings">
+        {!unavailable&&<label><span><strong>Camera view</strong><small>Walk through your own eyes or follow a visitor.</small></span>
+          <select value={thirdPerson?"third":"first"} onChange={e=>{const next=e.target.value;setThirdPerson(next==="third");save("camera",next);}}>
+            <option value="first">First person</option><option value="third">Third person</option>
+          </select></label>}
+        {!unavailable&&<label><span><strong>Footsteps</strong><small>Soft steps on the gallery floor when you walk.</small></span>
+          <input type="checkbox" checked={footsteps} onChange={e=>{const next=e.target.checked;if(next)startFootsteps();setFootsteps(next);save("footsteps",next?"on":"off");}}/></label>}
         <label><span><strong>Entrance motion</strong><small>Skip the arrival camera move when off.</small></span><input type="checkbox" checked={motion} onChange={e=>{const v=e.target.checked;setMotion(v);save("motion",v?"motion":"still");}}/></label>
         <label><span><strong>Rendering quality</strong><small>Performance uses less GPU memory on phones.</small></span><select value={quality} onChange={e=>{setQuality(e.target.value);save("quality",e.target.value);}}><option value="balanced">Balanced</option><option value="cinematic">Cinematic</option><option value="performance">Performance</option></select></label>
         <label><span><strong>Soft ambience</strong><small>Optional, off by default.</small></span><button type="button" aria-pressed={audio} aria-label="Toggle soft ambience" onClick={toggleAmbience}><Volume2 size={17}/> {audio?"On":"Off"}</button></label></div>}

@@ -1,6 +1,7 @@
 import { lazy,Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { loadValentine } from "../lib/valentine-preload";
+import MuseumEntrance from "./MuseumEntrance";
 import ChapterPicker from "../pages/ChapterPicker";
 import ProtectedRoute from "../components/ProtectedRoute";
 import { yearLoginRoute } from "./YearLogin/router";
@@ -28,11 +29,6 @@ function valentine(){
   return <Suspense fallback={worldLoading}><Page/></Suspense>;
 }
 
-function museum(){
-  const Page=lazy(()=>import("../pages/museum/Museum"));
-  return <Suspense fallback={worldLoading}><Page/></Suspense>;
-}
-
 export const router=createBrowserRouter([
   yearLoginRoute,
   {
@@ -40,7 +36,7 @@ export const router=createBrowserRouter([
     children:[
       {path:"/chapters",element:<ChapterPicker/>},
       {path:"/valentine-2027",element:valentine()},
-      {path:"/memory-museum",element:museum()},
+      {path:"/memory-museum",element:<MuseumEntrance/>},
       landingPageRoute,
       universeHomeRoute,
       {path:"/year/:slug/users",element:adminUsers()},

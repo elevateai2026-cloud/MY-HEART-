@@ -2,9 +2,10 @@ import {Component,memo,useCallback,useEffect,useMemo,useRef,useState} from "reac
 import {Canvas,useFrame} from "@react-three/fiber";
 import {ACESFilmicToneMapping,SRGBColorSpace} from "three";
 import {Link} from "react-router-dom";
-import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Camera,Compass,Footprints,GalleryVerticalEnd,Map,Maximize2,Minimize2,Search,Settings,Volume2,X} from "lucide-react";
+import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Camera,Compass,Footprints,GalleryVerticalEnd,Map,Maximize2,Minimize2,Search,Settings,Sparkles,Volume2,X} from "lucide-react";
 import Architecture from "./Architecture";
 import MuseumNavigation from "./MuseumNavigation";
+import MuseumFinale from "./MuseumFinale";
 import {routeTo,SPAWN,ENTRY} from "./museum-navigation";
 import MuseumMap,{MapDrawing} from "./MuseumMap";
 import ExhibitNote from "./ExhibitNote";
@@ -165,6 +166,7 @@ function Visit({onEntranceReady,warmAll}){
   const [motion,setMotion]=useState(()=>preference("motion")==="still"?false:!matchMedia("(prefers-reduced-motion:reduce)").matches);
   const [fullscreen,setFullscreen]=useState(false);
   const [audio,setAudio]=useState(false);
+  const [finale,setFinale]=useState(false);
   const [cameraView,setCameraView]=useState(()=>{
     const saved=preference("camera");
     return saved==="third"||saved==="front"?saved:"first";
@@ -184,7 +186,7 @@ function Visit({onEntranceReady,warmAll}){
   const exhibits=useMuseumExhibits(position.roomId,settled,arrived?tour?.stops[tour.step+1]:target,!unavailable,true,tour,warmAll,loaded||unavailable);
   const tourPhotoReady=!visitsPhoto||tourPrint.prints.every(p=>Boolean(exhibits.textures[p.id]));
   const photoStops=useMemo(()=>photoItinerary(exhibits.records),[exhibits.records]);
-  const isPaused=Boolean(panel)||!settled||Boolean(tour?.frozen);
+  const isPaused=finale||Boolean(panel)||!settled||Boolean(tour?.frozen);
   const markPainted=useCallback(()=>setLoaded(true),[]);
   useEffect(()=>{if(loaded||unavailable)onEntranceReady?.();},[loaded,unavailable,onEntranceReady]);
   const onUnavailable=useCallback(()=>{
@@ -263,7 +265,7 @@ function Visit({onEntranceReady,warmAll}){
     walkTo(next.stops[next.step],next);
   },[onInterrupt,tour,walkTo]);
   useEffect(()=>{
-    if(!tour?.automatic||tour.paused||!motion||!arrived||!settled||!tourPhotoReady||panel||tour.step===tour.stops.length-1)return;
+    if(!tour?.automatic||tour.paused||!motion||!arrived||!settled||!tourPhotoReady||panel||finale||tour.step===tour.stops.length-1)return;
     let timer;
     const wait=()=>{
       clearTimeout(timer);
@@ -272,7 +274,7 @@ function Visit({onEntranceReady,warmAll}){
     wait();
     document.addEventListener("visibilitychange",wait);
     return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",wait);};
-  },[arrived,goNext,motion,panel,settled,tour,tourPhotoReady,visitsPhoto,tourPrint]);
+  },[arrived,finale,goNext,motion,panel,settled,tour,tourPhotoReady,visitsPhoto,tourPrint]);
   async function toggleFullscreen(){
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
@@ -361,6 +363,7 @@ function Visit({onEntranceReady,warmAll}){
         <button type="button" onClick={()=>setPanel("settings")} aria-label="Visitor settings"><Settings size={17}/></button>
         <button type="button" onClick={toggleFullscreen} aria-label={fullscreen?"Exit fullscreen":"Fullscreen"}>{fullscreen?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
       </div>
+      {!visitsPhoto&&<button type="button" className="museum-finale-launch" aria-label="End museum visit" onClick={()=>setFinale(true)}><Sparkles size={17}/> End</button>}
       {visitsPhoto?<WalkingGuide tour={tour} current={current} arrived={arrived} ready={tourPhotoReady} motion={motion}
         retry={exhibits.retryPrints} onNext={goNext} onEnd={onInterrupt}
         onPause={()=>setTour(t=>({...t,paused:!t.paused,frozen:!t.paused&&!arrived}))}/>:
@@ -406,5 +409,6 @@ function Visit({onEntranceReady,warmAll}){
       {panel==="photos"&&<PhotoTour photos={photoStops} catalogueReady={Boolean(exhibits.records)} failed={exhibits.failed} onRetry={exhibits.retry} initialPlay={motion}/>}
       {panel==="exhibit"&&piece&&<ExhibitNote key={piece.id} piece={piece} record={exhibits.records?.[piece.frameId??piece.id]} curatorReady={Boolean(exhibits.records)} onSaved={exhibits.save}/>}
     </Modal>
+    {finale&&<MuseumFinale onClose={()=>setFinale(false)} motion={motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches}/>}
   </main>;
 }

@@ -1,0 +1,74 @@
+.museum-finale-launch {
+  position:absolute;z-index:3;top:max(68px,calc(env(safe-area-inset-top) + 59px));right:max(16px,env(safe-area-inset-right));
+  display:inline-flex;align-items:center;gap:7px;min-height:41px;padding:0 13px;
+  border:1px solid #be885b;border-radius:999px;background:linear-gradient(138deg,#24171ff5,#372127f4);
+  color:#ffdbaf;box-shadow:0 0 22px #cf78592c,inset 0 0 0 2px #f7c69c0e;
+  font:600 .73rem/1 system-ui,sans-serif;letter-spacing:.07em;cursor:pointer;
+}
+.museum-finale-launch:hover,.museum-finale-launch:focus-visible {background:#492630;box-shadow:0 0 25px #df947761;outline:2px solid #ffcf98;outline-offset:3px}
+.museum-finale-launch svg {color:#ffbc80;filter:drop-shadow(0 0 8px #ec764a)}
+@media(max-width:740px){.museum-finale-launch {right:max(12px,env(safe-area-inset-right));min-height:40px}}
+
+.museum-finale {
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;
+  border:none;overflow:hidden;background:transparent;color:#ffdfbe;font-family:Georgia,serif;
+}
+.museum-finale::backdrop {background:transparent}
+.museum-finale[data-revealed=true] {background:#09060c}
+.museum-finale canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.museum-finale-close {
+  position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:2;
+  display:grid;place-items:center;width:44px;height:44px;border:1px solid #c3946666;border-radius:50%;
+  background:#130d16cf;color:#f6d2ac;cursor:pointer;
+}
+.museum-finale-close:hover,.museum-finale-close:focus-visible {background:#3b222f}
+.museum-finale-intro {
+  position:absolute;bottom:max(24px,calc(env(safe-area-inset-bottom) + 16px));left:0;right:0;
+  display:grid;justify-items:center;gap:16px;padding:0 65px;
+  animation:museum-finale-ui-in .75s both;
+}
+.museum-finale-intro span,.museum-finale-message>p {
+  display:flex;align-items:center;gap:9px;margin:0;color:#ebbb93;
+  font:600 .66rem/1.2 system-ui,sans-serif;letter-spacing:.38em;
+  text-align:center;text-shadow:0 1px 14px #08040a;
+}
+.museum-finale-intro button,.museum-finale-actions button,.museum-finale-actions a {
+  min-height:44px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid #b17a596b;border-radius:999px;background:#1a111bdc;
+  color:#ffdfbd;font:550 .74rem/1 system-ui,sans-serif;cursor:pointer;text-decoration:none;
+}
+.museum-finale-intro button:hover,.museum-finale-actions button:hover,.museum-finale-actions a:hover {background:#442630}
+.museum-finale button:focus-visible,.museum-finale a:focus-visible {outline:2px solid #ffce92;outline-offset:4px}
+
+.museum-finale-message {
+  --finale-type:clamp(19px,min(8.5vw,10.8dvh),81px);
+  position:absolute;top:49%;left:50%;width:min(96%,1100px);transform:translate(-50%,-50%);
+  display:grid;justify-items:center;text-align:center;
+  animation:museum-finale-ui-in 1.04s cubic-bezier(.2,.65,.32,1) both;
+}
+.museum-finale-message h1 {display:grid;margin:0;line-height:1;outline:none;font:500 var(--finale-type)/1.17 Georgia,serif;text-wrap:nowrap}
+.museum-finale-message h1 span {
+  display:block;line-height:1.16;
+  color:#ffe3c5;background:linear-gradient(178deg,#fff6de 9%,#f7daaa 54%,#cd896f 97%);
+  background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px #fc906a67);
+}
+.museum-finale-message h1 .museum-finale-name {font-style:italic;font-size:1.30em;line-height:.91;color:#ffcbb7}
+.museum-finale-message>p {position:absolute;bottom:calc(100% + 16px);font-size:.62rem;letter-spacing:.31em}
+.museum-finale-medallion {
+  position:absolute;bottom:calc(100% + 47px);display:grid;place-items:center;width:44px;height:44px;
+  border:1px solid #765046;border-radius:50%;color:#f0b686;box-shadow:0 0 24px #d16b513d,inset 0 0 12px #d16b5125;
+}
+.museum-finale-message>i {
+  position:absolute;top:calc(100% + 21px);width:min(178px,38%);height:1px;
+  background:linear-gradient(90deg,transparent,#e3aa75,transparent);box-shadow:0 0 13px #fa9b66a0;
+}
+.museum-finale-actions {position:absolute;top:calc(100% + 42px);display:flex;justify-content:center;gap:10px;width:100%}
+@keyframes museum-finale-ui-in {from {opacity:0} to {opacity:1}}
+@media(max-height:430px) {
+  .museum-finale-medallion {display:none}
+  .museum-finale-message>p {bottom:calc(100% + 12px)}
+  .museum-finale-message>i {top:calc(100% + 11px)}
+  .museum-finale-actions {top:calc(100% + 24px)}
+}
+@media(prefers-reduced-motion:reduce){.museum-finale-intro,.museum-finale-message{animation:none}}

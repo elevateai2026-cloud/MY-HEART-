@@ -16,21 +16,29 @@ const hasAncestor=(o,p)=>{for(let a=o;a;a=a.parent)if(p(a))return true;return fa
 export function prepareGeometry(g,cell=1.4){
   const p=g.attributes.position,idx=g.index;
   if(!p||!idx||idx.count>720000||g.groups.length>1)return null;
-  const bins=new Map(),sites=new Map();
+  const bins=new Map(),sites=new Map(),neighborhoods=new Map();
   function site(x,y,z){
     const key=x+":"+y+":"+z;
     if(!sites.has(key)){const random=rng((Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791))>>>0);sites.set(key,[key,(x+.16+random()*.68)*cell,(y+.16+random()*.68)*cell,(z+.16+random()*.68)*cell]);}
     return sites.get(key);
   }
+  const sourceParts=g.userData?.finaleParts??[];
+  let partIndex=0,part=sourceParts[0];
   for(let i=0;i<idx.count;i+=3){
+    while(part&&i>=part.start+part.count)part=sourceParts[++partIndex];
     const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);
     const x=(p.getX(a)+p.getX(b)+p.getX(c))/3,y=(p.getY(a)+p.getY(b)+p.getY(c))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
     let k="",nearest=Infinity;
     const gx=Math.floor(x/cell),gy=Math.floor(y/cell),gz=Math.floor(z/cell);
-    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
-      const [key,sx,sy,sz]=site(gx+dx,gy+dy,gz+dz),d=(sx-x)**2+(sy-y)**2+(sz-z)**2;
-      if(d<nearest){nearest=d;k=key;}
+    const gridKey=gx+":"+gy+":"+gz;
+    if(!neighborhoods.has(gridKey)){
+      const nearby=[];for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++)nearby.push(site(gx+dx,gy+dy,gz+dz));
+      neighborhoods.set(gridKey,nearby);
     }
+    for(const [key,sx,sy,sz] of neighborhoods.get(gridKey)){const d=(sx-x)**2+(sy-y)**2+(sz-z)**2;if(d<nearest){nearest=d;k=key;}}
+    // Keep original substantial construction objects distinct at fine LOD;
+    // when the budget requests coarse cells, merge nearby objects instead.
+    if(part&&part.count>=150&&part.kind!=="PlaneGeometry"&&cell<=1.5)k=partIndex+"/"+k;
     if(!bins.has(k))bins.set(k,[]);bins.get(k).push(a,b,c);
   }
   return [...bins.values()];
@@ -59,13 +67,21 @@ function boundaries(g){
     for(let j=0;j<3;j++){const u=ids[j],v=ids[(j+1)%3],k=[key(u),key(v)].sort().join("|");const e=edges.get(k);if(e)e.count++;else edges.set(k,{u,v,count:1});}
   }
   const lines=[],sides=[];
+  const extent=g.boundingBox?.getSize(vec())??vec(1,1,1),planar=Math.min(extent.x,extent.y,extent.z)<.018;
+  const thickness=.22;
+  const faceNormal=vec().fromBufferAttribute(n,0).normalize();
   for(const {u,v,count} of edges.values()){
     if(count!==1||lines.length>3600)continue;
     a.fromBufferAttribute(p,u);b.fromBufferAttribute(p,v);if(a.distanceToSquared(b)<.00001)continue;
     const normal=vec().fromBufferAttribute(n,u).normalize(),aa=a.clone().addScaledVector(normal,.006),bb=b.clone().addScaledVector(normal,.006);
     lines.push(...aa.toArray(),...bb.toArray());
-    const thickness=.14+.11*(1+Math.sin((a.x+b.y+a.z)*11));const c=a.clone().addScaledVector(normal,-thickness),d=b.clone().addScaledVector(normal,-thickness);
+    const back=planar?faceNormal:normal;const c=a.clone().addScaledVector(back,-thickness),d=b.clone().addScaledVector(back,-thickness);
     sides.push(...a.toArray(),...b.toArray(),...d.toArray(),...a.toArray(),...d.toArray(),...c.toArray());
+  }
+  // Thin floor and wall surfaces receive a full reverse stone face rather
+  // than open edge strips, producing closed slab fragments on separation.
+  if(planar)for(let i=0;i<idx.count;i+=3){
+    for(const j of [2,1,0])sides.push(...vec().fromBufferAttribute(p,idx.getX(i+j)).addScaledVector(faceNormal,-thickness).toArray());
   }
   return {lines,sides};
 }
@@ -167,31 +183,34 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
     if(staticMode&&!prepared){prepared=true;for(const mesh of meshes)hide.push({mesh,late:false});}else prepare();
     group.visible=true;
     const collapse=ease((time-3)/2.65),burst=Math.max(0,time-6),fracture=ease((time-.35)/1.2);
-    camera.position.copy(origin).addScaledVector(forward,-1.6*ease((time-3)/2.4));camera.updateMatrixWorld(true);
+    camera.position.copy(origin).addScaledVector(forward,-3.2*ease((time-3)/2.4));camera.updateMatrixWorld(true);
     crack.opacity=fracture*(1-ease((time-2.6)/1.5));
     for(const p of pieces){
       const f=ease((time-p.delay)/(.75+p.mass*.75)),pull=ease((time-3-p.mass*.38)/Math.max(.5,2.55-p.mass*.38));
       p.body.visible=!staticMode&&time<5.85;p.body.position.copy(p.pos).addScaledVector(p.out,f);
-      if(pull){const offset=p.body.position.clone().sub(focus).applyAxisAngle(up,pull*(1.8+p.mass*.9)).multiplyScalar(1-pull);p.body.position.copy(focus).add(offset);}
+      if(pull){const offset=p.body.position.clone().sub(focus).applyAxisAngle(up,pull*(1.8+p.mass*.9)).multiplyScalar(1-pull);p.body.position.copy(focus).add(offset);
+        const toPiece=p.body.position.clone().sub(camera.position),distance=toPiece.length();
+        if(distance<3.5&&pull<.8){const sideways=vec(1,0,0).applyQuaternion(camera.quaternion);p.body.position.addScaledVector(sideways,(toPiece.dot(sideways)<0?-1:1)*(3.5-distance)*.8);}}
       p.body.quaternion.copy(p.q).multiply(rot.setFromAxisAngle(p.axis,p.spin*(f+pull*1.4)));p.body.scale.copy(p.scale).multiplyScalar(1-.97*pull);
       if(p.side)p.side.visible=f>.035;
       if(p.lines){p.lines.visible=time>.35+(p.delay-.65)*.3&&time<4;const n=p.lines.geometry.attributes.position.count;p.lines.geometry.setDrawRange(0,Math.floor(n*ease((time-.35-(p.delay-.65)*.3)/.75)/2)*2);}
     }
     const pin=ease((time-4.9)/.7),flare=time>=6?(soft?.12*ease(burst/.8)*Math.exp(-burst):Math.exp(-burst*6.5)):0;
-    const radius=time<6?Math.max(.045,.65*pin*(1-.92*ease((time-5.4)/.45))):.12+flare*4.6+Math.exp(-burst*2)*.85;
+    const radius=time<6?Math.max(.045,.65*pin*(1-.92*ease((time-5.4)/.45))):.10+flare*1.8+Math.exp(-burst*2)*.55;
     const age=Math.max(0,realTime-13),expand=1-Math.exp(-age*2.1);
-    fire.update(focus,.28+expand*6.6,age,(!staticMode&&realTime>=13&&realTime<19)?ease(age/(soft?1.4:.18))*(1-ease((age-3.1)/2.9))*(soft?.35:.94):0);
+    fire.update(focus,.28+expand*5.1,age,(!staticMode&&realTime>=13&&realTime<19)?ease(age/(soft?1.4:.18))*(1-ease((age-3.1)/2.9))*(soft?.35:.94):0);
     dust.update(origin.clone().addScaledVector(forward,6).addScaledVector(up,1.8),3+fracture*2.5,realTime,(!staticMode&&realTime>1&&realTime<11)?ease((realTime-1)/4)*(1-ease((realTime-8)/3))*.38:0);
     core.visible=!staticMode;core.scale.set(radius,radius,1);sm.opacity=time<6?pin*(soft?.4:.95):Math.min(1,flare+.19*Math.exp(-burst*1.3));
-    halo.visible=!staticMode&&time>=6&&time<8;halo.scale.set(radius*2.1,radius*2.1,1);haloMat.opacity=flare*.26;
+    halo.visible=!staticMode&&time>=6&&time<8;halo.scale.set(radius*2.1,radius*2.1,1);haloMat.opacity=flare*.14;
     light.intensity=staticMode?0:time<6?18*pin:flare*130;
     ring.visible=!staticMode&&time>=6&&time<8;ring.scale.setScalar(.1+burst*15);ringMat.opacity=ring.visible?.7*Math.exp(-burst*2.4):0;
-    pm.opacity=staticMode?.16:time<6?fracture*(1-.94*collapse):time<8?.95:1-.82*ease((time-11.6)/.4);
+    pm.opacity=staticMode?.16:time<6?fracture*(1-.94*collapse):time<8?.95:1-.55*ease((time-11.6)/.4);
     particles.visible=time>.4;
     for(let i=0;i<count;i++){
       const s=seeds[i];let p;
       if(time<6){const a=Math.max(0,time-.35-s.delay);p=origin.clone().addScaledVector(forward,4).add(s.offset).addScaledVector(up,-a*.5);p.sub(focus).applyAxisAngle(up,collapse*(2+s.r)).multiplyScalar(1-collapse).add(focus);}
-      else{const b=Math.min(2.7,burst);p=focus.clone().addScaledVector(s.direction,s.speed*(1-Math.exp(-b*.8))).addScaledVector(up,-b*b*.22);if(time>=8){p.lerp(worldAt(camera,...targets[i],10),ease((time-8-s.delay*.35-(targets[i][1]<-.14?.65:0))/2.9));}}
+      else{const b=Math.min(2.7,burst);const curl=s.direction.clone().applyAxisAngle(up,(.65+s.r*.55)*b);
+        p=focus.clone().addScaledVector(curl,s.speed*(1-Math.exp(-b*.8))).addScaledVector(up,-b*b*.22);if(time>=8){p.lerp(worldAt(camera,...targets[i],10),ease((time-8-s.delay*.35-(targets[i][1]<-.14?.65:0))/2.9));}}
       p.toArray(positions,i*3);
       if(i<trailCount&&time>=6&&time<8){p.toArray(trailPositions,i*6);p.clone().addScaledVector(s.direction,-(.4+s.r*2)*Math.exp(-burst*.5)).toArray(trailPositions,i*6+3);}
     }
@@ -212,10 +231,10 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
         for(const {mesh,late} of hide){if(!late||t>8.0){saved.push([mesh,mesh.visible]);mesh.visible=false;}}
         if(t>8.0)scene.background=dark;
       }
-      if(t>=13&&!staticMode&&!soft)gl.toneMappingExposure=exposure*(1+.45*Math.exp(-(t-13)*5));
+      if(t>=13&&!staticMode&&!soft)gl.toneMappingExposure=exposure*(1+.22*Math.exp(-(t-13)*5));
       if(!mobile&&t>1&&t<12&&t-lastShadow>.5){for(const o of shadows)o.shadow.needsUpdate=true;lastShadow=t;}
       if(!mobile&&!staticMode&&t>=.5&&!cinemaFailed){
-        try{cinema??=createCinemaPass(gl,scene,camera,mobile);cinema.render(soft?.15:t>=13&&t<17?.85:.34);}
+        try{cinema??=createCinemaPass(gl,scene,camera,mobile);cinema.render(soft?.08:t>=13&&t<17?.48:.24);}
         catch(error){console.warn("Finale HDR pass unavailable",error);cinema?.dispose();cinema=null;cinemaFailed=true;gl.setRenderTarget(null);gl.render(scene,camera);}
       }else gl.render(scene,camera);
     }finally{for(const [mesh,visible] of saved)mesh.visible=visible;scene.background=background;gl.toneMappingExposure=exposure;}

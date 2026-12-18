@@ -25,15 +25,18 @@ void main(){
  for(int i=0;i<STEPS;i++){
   vec3 p=ro+rd*(a+(float(i)+.5)*stepLen);
   float r=length(p);vec3 n=p*4.4+vec3(age*.38,-age*.52,age*.23);
-  float f=fbm(n+vec3(noise(n*.8))*1.4);
-  float billow=1.-smoothstep(.58,.99,r+(f-.49)*.54);
-  float density=max(0.,billow*(f-.24)*2.3);
-  float heat=clamp((1.-r)*1.25+f*.62-age*.15,0.,1.);
-  vec3 cold=mix(vec3(.095,.035,.055),vec3(.38,.12,.065),f);
-  vec3 fire=mix(vec3(1.8,.11,.025),vec3(4.5,1.58,.23),smoothstep(.15,.67,heat));
-  fire=mix(fire,vec3(7.8,5.6,2.8),smoothstep(.73,.99,heat));
-  vec3 col=mix(cold,fire,smoothstep(.12,.55,heat));
-  if(kind>0.5){density*=.6;col=mix(vec3(.14,.105,.09),vec3(.69,.47,.27),f);}
+  float f=fbm(n+vec3(noise(n*.8))*1.65);
+  float fine=noise(n*3.5+age*.4);
+  float fold=smoothstep(.33,.67,f+.12*(fine-.5));
+  float billow=1.-smoothstep(.44,.99,r+(f-.49)*.87);
+  float density=max(0.,billow*(f-.29)*2.8);
+  float heat=clamp((1.-r)*.9+fold*.55-age*.105,0.,1.);
+  vec3 cold=mix(vec3(.023,.013,.022),vec3(.28,.058,.022),fold);
+  vec3 fire=mix(vec3(.72,.033,.012),vec3(2.2,.58,.075),smoothstep(.15,.67,heat));
+  fire=mix(fire,vec3(3.6,2.25,.82),smoothstep(.78,.99,heat));
+  fire*=.55+.7*fold;
+  vec3 col=mix(cold,fire,smoothstep(.18,.64,heat));
+  if(kind>0.5){density*=.6;col=mix(vec3(.14,.105,.09),vec3(.34,.24,.15),f);}
   float alpha=1.-exp(-density*stepLen*3.6*opacity);
   accum.rgb+=(1.-accum.a)*alpha*col;accum.a+=(1.-accum.a)*alpha;
   if(accum.a>.97)break;

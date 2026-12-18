@@ -117,14 +117,16 @@ export class Kit {
         geo.setAttribute(key,new T.BufferAttribute(array,size));
       }
       const index=count>65535?new Uint32Array(indices):new Uint16Array(indices);
-      let base=0,k=0;
+      let base=0,k=0;const fractureParts=[];
       for(const p of parts){
-        const n=p.attributes.position.count;
+        const n=p.attributes.position.count,start=k;
         if(p.index)for(const i of p.index.array)index[k++]=base+i;
         else for(let i=0;i<n;i++)index[k++]=base+i;
-        base+=n;p.dispose();
+        fractureParts.push({start,count:k-start,kind:p.type});base+=n;p.dispose();
       }
       geo.setIndex(new T.BufferAttribute(index,1));
+      // Preserve original construction-piece boundaries only as finale metadata.
+      geo.userData.finaleParts=fractureParts;
       const mesh=new T.Mesh(geo,this.m[name]);
       mesh.name=name;
       mesh.receiveShadow=!mesh.material.isMeshBasicMaterial&&!mesh.material.transparent;

@@ -87,3 +87,4 @@
 .museum-live-finale .museum-finale-intro span{opacity:.8;font-size:.57rem}
 @media(prefers-reduced-motion:reduce){.museum[data-finale=true] :is(.museum-header,.museum-toolbar,.museum-location,.museum-minimap,.museum-control-hint,.museum-touch-hint,.museum-joystick,.museum-finale-launch){animation:none;opacity:0}}
 .museum-finale-mute{position:absolute;top:20px;right:78px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:1px solid #9c785d77;border-radius:50%;background:#100d15b8;color:#e2c5a4;cursor:pointer}
+.museum[data-finale="true"] :is(.museum-header,.museum-toolbar,.museum-location,.museum-minimap,.museum-control-hint,.museum-touch-hint,.museum-joystick,.museum-finale-launch){opacity:0!important;visibility:hidden!important;animation:none!important}

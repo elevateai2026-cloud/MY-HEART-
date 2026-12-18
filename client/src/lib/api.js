@@ -206,3 +206,12 @@ export const valentineApi = {
     return res.blob();
   },
 };
+
+export async function fetchMuseumAvatar(signal){
+  const token=getToken();
+  if(!token)return null;
+  const r=await fetch(`${BASE_URL}/api/museum/avatar`,{
+    signal,cache:"no-store",headers:{Authorization:`Bearer ${token}`},
+  });
+  return r.ok&&r.headers.get("content-type")?.split(";")[0]==="model/gltf-binary"?r.arrayBuffer():null;
+}

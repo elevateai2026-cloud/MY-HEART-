@@ -4,6 +4,7 @@ import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { accessEnabled } from "../access/roles.js";
 import { db } from "../supabase/config.js";
 import { openPrivateImage, removeOriginal, saveOriginal, verifyUpload } from "../supabase/storage.js";
+import { readMuseumAvatar } from "../museum/avatar.js";
 import { isMuseumFrame, MAX_CAPTION_CHARS, MAX_PHOTO_BYTES, MUSEUM_IMAGE_TYPES, parseCaption } from "../museum/gallery.js";
 
 // Keep this new upload off the application's legacy multipart middleware.
@@ -30,7 +31,7 @@ const metadata=({caption,mime,bytes})=>({caption,mime,bytes});
 
 export function createMuseumRouter({
   enabled=accessEnabled, authenticate=requireAuth, query=(sql,params)=>db().query(sql,params),
-  open=openPrivateImage, store=saveOriginal, remove=removeOriginal,
+  open=openPrivateImage, store=saveOriginal, remove=removeOriginal, avatar=readMuseumAvatar,
 }={}){
   const router=Router();
   // Even metadata and original byte endpoints have the same freshly checked owner gate.
@@ -38,6 +39,12 @@ export function createMuseumRouter({
     res.set({"Cache-Control":privateCache,"X-Content-Type-Options":"nosniff"});
     return enabled()?next():res.sendStatus(404);
   },authenticate,requireAdmin);
+  router.get("/avatar", (req,res)=>{
+    const model=avatar(req.yearId);
+    if(!model)return res.sendStatus(404);
+    res.set("Content-Type","model/gltf-binary");
+    res.send(model);
+  });
   router.param("id",(req,res,next,id)=>isMuseumFrame(id)?next():res.sendStatus(404));
 
   const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;

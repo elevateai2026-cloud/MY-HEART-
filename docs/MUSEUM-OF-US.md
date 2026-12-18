@@ -114,3 +114,14 @@ gallery geometry. With the 146-print synthetic fixture, 1440 × 900 has
 At 320 × 640 each work gets its own view. Recheck the window trim, columns
 and labels in WebGL when changing architecture. The map and the separate
 photo reader use the same unchanged collection order.
+
+### Optional private third-person visitor
+
+The owner-only museum route loads the approved GLB only in third-person
+mode. Render supplies the compressed model in the four
+`MUSEUM_VISITOR_BR_*` runtime values for `MUSEUM_VISITOR_YEAR` only. The
+backend checks the asset digest and header before serving it with
+`private, no-store`; no GLB or reference imagery is tracked by Git. A
+missing model keeps the procedural visitor available. The GLB limb
+pivots are driven by the existing distance-based walking cycle. Guided
+photo framing, the camera switch and footsteps are unchanged.

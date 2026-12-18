@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { before, after, test } from "node:test";
 import express from "express";
 import jwt from "jsonwebtoken";
 import { PGlite } from "@electric-sql/pglite";
+import { brotliCompressSync } from "node:zlib";
+import { createAvatarReader } from "../src/museum/avatar.js";
 import { adminStamp } from "../src/access/roles.js";
 import { createMuseumRouter } from "../src/routes/museum.routes.js";
 import { isMuseumFrame } from "../src/museum/gallery.js";
@@ -15,6 +17,17 @@ const prepared=new PGlite();
 const original=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aSw0AAAAASUVORK5CYII=","base64");
 const objects=new Map();
 const tokens={};
+const avatarBytes=Buffer.alloc(20);
+avatarBytes.write("glTF");
+avatarBytes.writeUInt32LE(2,4);
+avatarBytes.writeUInt32LE(avatarBytes.length,8);
+const compressedAvatar=brotliCompressSync(avatarBytes).toString("base64");
+const avatarHash=createHash("sha256").update(avatarBytes).digest("hex");
+const chunk=Math.ceil(compressedAvatar.length/4);
+const avatarEnv={
+  MUSEUM_VISITOR_YEAR:"active",
+  ...Object.fromEntries([1,2,3,4].map(i=>["MUSEUM_VISITOR_BR_"+i,compressedAvatar.slice((i-1)*chunk,i*chunk)])),
+};
 let server,base,enabled=true;
 before(async()=>{
   await prepared.exec("CREATE SCHEMA moni_app; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;");
@@ -33,6 +46,7 @@ before(async()=>{
   tokens.stale=jwt.sign({role:"admin",yearId:"active",adminStamp:"old"},process.env.JWT_SECRET);
   const config={
     enabled:()=>enabled,
+    avatar:createAvatarReader(avatarEnv,avatarHash),
     query:async(sql,params)=>{
       const result=await prepared.query(sql,params);
       return {...result,rowCount:result.rows.length};
@@ -168,4 +182,23 @@ test("private collections use a cover and guard both photo renditions by owner, 
   assert.equal((await request("/member/exhibits/atrium-1/photos/"+first+"/preview")).status,403);
   assert.equal((await request("/member/exhibits/atrium-1/photos/"+first)).status,403);
   assert.equal((await submit(path("atrium-2"),"admin")).status,409);
+});
+
+test("private avatar is served only to the owner of the configured museum year",async()=>{
+  for(const [url,token,status] of [
+    ["/api/museum/avatar",null,401],["/api/museum/avatar","stale",401],
+    ["/member/avatar",null,403],["/api/museum/avatar","another",404],
+  ])assert.equal((await request(url,token)).status,status);
+  const res=await request("/api/museum/avatar","admin");
+  assert.equal(res.status,200);
+  assert.match(res.headers.get("cache-control"),/private.*no-store/);
+  assert.equal(res.headers.get("content-type"),"model/gltf-binary");
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()),avatarBytes);
+});
+
+test("missing, mismatched or malformed avatar configuration falls back cleanly",()=>{
+  assert.equal(createAvatarReader(avatarEnv,"0".repeat(64))("active"),null);
+  for(const change of [{MUSEUM_VISITOR_BR_1:""},{MUSEUM_VISITOR_BR_2:"invalid!"},{MUSEUM_VISITOR_YEAR:""}]){
+    assert.equal(createAvatarReader({...avatarEnv,...change},avatarHash)("active"),null);
+  }
 });

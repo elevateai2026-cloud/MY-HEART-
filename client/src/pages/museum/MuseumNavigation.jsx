@@ -126,7 +126,7 @@ function useWalkControls({gl,camera,scene,invalidate},live,keys,pointer){
   },[gl,camera,scene,invalidate,live,keys,pointer]);
 }
 
-export default function MuseumNavigation({entered,settled,paused,motion=true,command,mobileInput,wakeRef,onPosition,onArrive,onInterrupt,onExhibit,onEntered,cameraView="first",onFootstep}){
+export default function MuseumNavigation({entered,settled,paused,finaleActive=false,motion=true,command,mobileInput,wakeRef,onPosition,onArrive,onInterrupt,onExhibit,onEntered,cameraView="first",onFootstep}){
   const {gl,camera,scene,invalidate}=useThree();
   const live=useRef({...SPAWN,yaw:0,pitch:.174,incoming:null,entryFinished:false,entered:false,settled:false,paused:false,route:[],vx:0,vz:0,speed:0,report:0,reported:null});
   const keys=useRef(new Set()),pointer=useRef(null);
@@ -160,6 +160,7 @@ export default function MuseumNavigation({entered,settled,paused,motion=true,com
   },[command,entered,settled,invalidate,onInterrupt]);
 
   useFrame((_,delta)=>{
+    if(finaleActive)return;
     const now=performance.now();
     const dt=Math.min(.077,delta);
     const state=live.current;

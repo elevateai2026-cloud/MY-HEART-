@@ -72,3 +72,8 @@
   .museum-finale-actions {top:calc(100% + 24px)}
 }
 @media(prefers-reduced-motion:reduce){.museum-finale-intro,.museum-finale-message{animation:none}}
+.museum-live-finale[data-live=true][data-revealed=true]{background:transparent}
+.museum-live-finale[data-live=false]{background:radial-gradient(ellipse at center,#291723,#09060c 68%)}
+.museum-live-finale .museum-finale-actions{flex-wrap:wrap;max-width:calc(100vw - 24px)}
+.museum-live-finale .museum-finale-intro{gap:8px;animation:none}
+@media(max-width:480px){.museum-live-finale .museum-finale-actions{gap:6px}.museum-live-finale .museum-finale-actions button,.museum-live-finale .museum-finale-actions a{padding:0 10px;font-size:.68rem}}

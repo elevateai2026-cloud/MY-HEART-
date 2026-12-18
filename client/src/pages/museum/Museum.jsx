@@ -6,6 +6,7 @@ import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Camera,Compass,Footprints,Gallery
 import Architecture from "./Architecture";
 import MuseumNavigation from "./MuseumNavigation";
 import MuseumFinale from "./MuseumFinale";
+import LiveMuseumFinale from "./LiveMuseumFinale";
 import {routeTo,SPAWN,ENTRY} from "./museum-navigation";
 import MuseumMap,{MapDrawing} from "./MuseumMap";
 import ExhibitNote from "./ExhibitNote";
@@ -167,6 +168,10 @@ function Visit({onEntranceReady,warmAll}){
   const [fullscreen,setFullscreen]=useState(false);
   const [audio,setAudio]=useState(false);
   const [finale,setFinale]=useState(false);
+  const [finaleRun,setFinaleRun]=useState(0),[finaleSkip,setFinaleSkip]=useState(false),[finaleRevealed,setFinaleRevealed]=useState(false),[finaleSoft,setFinaleSoft]=useState(false);
+  const finaleBridge=useRef(null);
+  const registerFinale=useCallback(api=>{finaleBridge.current=api;},[]);
+  const revealFinale=useCallback(()=>setFinaleRevealed(true),[]);
   const [cameraView,setCameraView]=useState(()=>{
     const saved=preference("camera");
     return saved==="third"||saved==="front"?saved:"first";
@@ -187,6 +192,14 @@ function Visit({onEntranceReady,warmAll}){
   const tourPhotoReady=!visitsPhoto||tourPrint.prints.every(p=>Boolean(exhibits.textures[p.id]));
   const photoStops=useMemo(()=>photoItinerary(exhibits.records),[exhibits.records]);
   const isPaused=finale||Boolean(panel)||!settled||Boolean(tour?.frozen);
+  const finaleMotion=motion&&!finaleSoft&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function launchFinale(){
+    finaleBridge.current?.capture(motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches);
+    mobileInput.current={x:0,z:0};
+    setFinaleSkip(false);setFinaleSoft(false);setFinaleRevealed(unavailable);setFinaleRun(0);setFinale(true);
+  }
+  function replayFinale(){finaleBridge.current?.resumeAudio(finaleMotion);setFinaleSkip(false);setFinaleRevealed(false);setFinaleRun(n=>n+1);}
+  function skipFinale(soft=false){if(soft)setFinaleSoft(true);setFinaleSkip(true);if(unavailable)setFinaleRevealed(true);}
   const markPainted=useCallback(()=>setLoaded(true),[]);
   useEffect(()=>{if(loaded||unavailable)onEntranceReady?.();},[loaded,unavailable,onEntranceReady]);
   const onUnavailable=useCallback(()=>{
@@ -246,7 +259,7 @@ function Visit({onEntranceReady,warmAll}){
     else launch(plan.stops[0],plan);
   }
   useEffect(()=>{
-    if(!visitsPhoto||unavailable)return;
+    if(!visitsPhoto||unavailable||finale)return;
     const canvas=root.current.querySelector(".museum-world canvas");
     if(!canvas)return;
     const observer=new ResizeObserver(()=>{
@@ -257,7 +270,7 @@ function Visit({onEntranceReady,warmAll}){
     });
     observer.observe(canvas);
     return ()=>observer.disconnect();
-  },[arrived,tour,tourPhotoReady,unavailable,visitsPhoto,walkTo]);
+  },[arrived,finale,tour,tourPhotoReady,unavailable,visitsPhoto,walkTo]);
   const goNext=useCallback(()=>{
     if(!tour)return;
     const next=nextTourStop(tour);
@@ -298,13 +311,14 @@ function Visit({onEntranceReady,warmAll}){
         voice.frequency.value=frequency;voice.type="sine";depth.gain.value=.29/(i+1);
         voice.connect(depth);depth.connect(mix);voice.start();return voice;
       });
-      const playback={stop(){voices.forEach(v=>v.stop());void context.close().catch(()=>{});}};
+      const playback={pause(){void context.suspend().catch(()=>{});},resume(){void context.resume().catch(()=>{});},stop(){voices.forEach(v=>v.stop());void context.close().catch(()=>{});}};
       sound.current=playback;
       await context.resume();if(sound.current===playback)setAudio(true);
     }catch{
       sound.current?.stop();sound.current=null;setAudio(false);
     }
   }
+  useEffect(()=>{if(finale)sound.current?.pause();else sound.current?.resume();},[finale]);
   useEffect(()=>{
     const sync=()=>setFullscreen(document.fullscreenElement===root.current);
     document.addEventListener("fullscreenchange",sync);
@@ -327,8 +341,9 @@ function Visit({onEntranceReady,warmAll}){
           fallback={<span>This device cannot show the 3D view.</span>}>
           <EntrancePaint onPaint={markPainted}/>
           <MuseumArchitecture entered={entered} settled={settled} quality={quality} prints={exhibits.prints} visitorRoom={position.roomId} exhibitTextures={exhibits.textures}/>
-          <MuseumNavigation entered={entered} settled={settled} paused={isPaused} motion={motion} command={command} cameraView={cameraView} onFootstep={playFootstep}
+          <MuseumNavigation entered={entered} settled={settled} paused={isPaused} finaleActive={finale} motion={motion} command={command} cameraView={cameraView} onFootstep={playFootstep}
             onExhibit={showExhibit} onInterrupt={onInterrupt} onEntered={finishEntrance} mobileInput={mobileInput} wakeRef={wakeRef} onPosition={onVisitor} onArrive={onArrive}/>
+          <LiveMuseumFinale register={registerFinale} active={finale} run={finaleRun} skip={finaleSkip} motion={finaleMotion} onReveal={revealFinale} quality={quality} room={position.roomId}/>
         </Canvas>
       </SceneBoundary>}
     </div>
@@ -363,7 +378,7 @@ function Visit({onEntranceReady,warmAll}){
         <button type="button" onClick={()=>setPanel("settings")} aria-label="Visitor settings"><Settings size={17}/></button>
         <button type="button" onClick={toggleFullscreen} aria-label={fullscreen?"Exit fullscreen":"Fullscreen"}>{fullscreen?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
       </div>
-      {!visitsPhoto&&<button type="button" className="museum-finale-launch" aria-label="End museum visit" onClick={()=>setFinale(true)}><Sparkles size={17}/> End</button>}
+      {!visitsPhoto&&<button type="button" className="museum-finale-launch" aria-label="End museum visit" onClick={launchFinale}><Sparkles size={17}/> End</button>}
       {visitsPhoto?<WalkingGuide tour={tour} current={current} arrived={arrived} ready={tourPhotoReady} motion={motion}
         retry={exhibits.retryPrints} onNext={goNext} onEnd={onInterrupt}
         onPause={()=>setTour(t=>({...t,paused:!t.paused,frozen:!t.paused&&!arrived}))}/>:
@@ -384,7 +399,7 @@ function Visit({onEntranceReady,warmAll}){
         <button type="button" className="museum-minimap" aria-label="Open live museum map" onClick={()=>setPanel("map")}>
           <span>FLOOR 01 <Compass size={13}/></span><MapDrawing position={position} route={route} target={target} compact/>
         </button>
-        <Thumbstick onInput={value=>{mobileInput.current=value;wakeRef.current?.();}} active={!panel}/>
+        <Thumbstick onInput={value=>{mobileInput.current=value;wakeRef.current?.();}} active={!panel&&!finale}/>
         <div className="museum-control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk <i/> Drag to look <i/> Click the floor to move</div>
         <div className="museum-touch-hint">Drag to look · Tap the floor to walk</div>
       </>}
@@ -409,6 +424,6 @@ function Visit({onEntranceReady,warmAll}){
       {panel==="photos"&&<PhotoTour photos={photoStops} catalogueReady={Boolean(exhibits.records)} failed={exhibits.failed} onRetry={exhibits.retry} initialPlay={motion}/>}
       {panel==="exhibit"&&piece&&<ExhibitNote key={piece.id} piece={piece} record={exhibits.records?.[piece.frameId??piece.id]} curatorReady={Boolean(exhibits.records)} onSaved={exhibits.save}/>}
     </Modal>
-    {finale&&<MuseumFinale onClose={()=>setFinale(false)} motion={motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches}/>}
+    {finale&&<MuseumFinale onClose={()=>setFinale(false)} motion={finaleMotion} revealed={finaleRevealed||unavailable} onSkip={skipFinale} onReplay={replayFinale} live={!unavailable}/>}
   </main>;
 }

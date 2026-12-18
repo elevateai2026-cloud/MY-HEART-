@@ -1,8 +1,10 @@
 import * as T from "three";
 import {createVolume,createCinemaPass} from "./finale-volumetrics.js";
-export const FINALE_SECONDS=23;
+import {solidFracture,partBounds} from "./finale-solid-fracture.js";
+import {advanceGravity,createAccretion,createGravityPass,EXPLOSION_AT,IMPLOSION_AT} from "./finale-gravity.js";
+export const FINALE_SECONDS=EXPLOSION_AT+10;
 export function cinematicPhase(t){
- const knots=[[0,0],[.5,.35],[4,1.3],[8,3],[12,5.85],[13,6],[17,8],[23,12]];
+ const knots=[[0,0],[.5,.35],[6,1.3],[11,3],[23,5.85],[EXPLOSION_AT,6],[EXPLOSION_AT+4,8],[FINALE_SECONDS,12]];
  for(let i=1;i<knots.length;i++){const [end,b]=knots[i],[start,a]=knots[i-1];if(t<=end)return a+(b-a)*Math.max(0,(t-start)/(end-start));}
  return 12;
 }
@@ -103,46 +105,120 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
   const camera=original.clone();camera.updateMatrixWorld(true);
   const origin=camera.position.clone(),forward=camera.getWorldDirection(vec()),up=vec(0,1,0).applyQuaternion(camera.quaternion),focus=origin.clone().addScaledVector(forward,8);
   const mobile=quality==="performance"||gl.domElement.clientWidth<740,rand=rng(183702),owned=new Set(),own=o=>{owned.add(o);return o;};
-  const dark=new T.Color(0x08050d),group=new T.Group(),hide=[],pieces=[],meshes=[];
+  const dark=new T.Color(0x08050d),group=new T.Group(),hide=[],pieces=[],meshes=[],distant=new Set();
   group.name="Reversible museum finale";group.visible=false;
   scene.updateMatrixWorld(true);
   scene.traverseVisible(o=>{if(o.isMesh&&o.geometry?.attributes.position)meshes.push(o);});
+  scene.traverse(o=>{
+    if(!o.userData?.museumZone||o.visible)return;
+    const model=o.children.find(c=>c.userData?.museumDetail==="far")??o.children.find(c=>c.userData?.museumDetail==="near");
+    model?.traverse(m=>{if(m.isMesh&&m.geometry?.attributes.position&&!m.isSkinnedMesh&&!m.isInstancedMesh){meshes.push(m);distant.add(m);}});
+  });
   scene.add(group);
   const texture=own(glow()),crack=own(new T.LineBasicMaterial({color:0xffc374,transparent:true,opacity:0,depthWrite:false,toneMapped:false})),cut=own(new T.MeshStandardMaterial({color:0x8a6950,roughness:1,side:T.DoubleSide}));
-  const rot=new T.Quaternion();
-  function add(mesh,g,center,matrix,split){
+  const rot=new T.Quaternion(),instanceBatches=[],hiddenCut=own(new T.MeshBasicMaterial({visible:false}));
+  function add(mesh,g,center,matrix,split,solid=false){
     const body=new T.Group(),pivot=matrix.clone().multiply(new T.Matrix4().makeTranslation(center.x,center.y,center.z));
     pivot.decompose(body.position,body.quaternion,body.scale);group.add(body);
-    const visual=new T.Mesh(g,mesh.material);visual.castShadow=!mobile&&mesh.castShadow;visual.receiveShadow=mesh.receiveShadow;body.add(visual);
+    const visual=new T.Mesh(g,solid?[mesh.material,hiddenCut]:mesh.material);visual.castShadow=!mobile&&mesh.castShadow;visual.receiveShadow=mesh.receiveShadow;body.add(visual);
     let lines=null,side=null;
     if(split){
       const edges=boundaries(g);
       if(edges.lines.length){lines=new T.LineSegments(own(geometryFrom(edges.lines)),crack);lines.visible=false;lines.renderOrder=2;body.add(lines);}
       if(edges.sides.length){const sg=own(geometryFrom(edges.sides));sg.computeVertexNormals();side=new T.Mesh(sg,cut);side.visible=false;body.add(side);}
     }
+    if(solid){
+      const edges=solidEdges(g);if(edges.length){lines=new T.LineSegments(own(geometryFrom(edges)),crack);lines.visible=false;body.add(lines);}
+    }
     const size=g.boundingBox?.getSize(vec()).length()??1,dist=body.position.distanceTo(origin);
-    pieces.push({body,lines,side,pos:body.position.clone(),q:body.quaternion.clone(),scale:body.scale.clone(),out:body.position.clone().sub(focus).normalize().multiplyScalar(.4+rand()*2.1).add(vec(0,-.4-rand()*1.4,0)),axis:vec(rand()-.5,rand()-.5,rand()-.5).normalize(),spin:(rand()-.5)*2.4,delay:1.04+rand()*.94+Math.min(.5,dist*.018),mass:Math.min(1,size/4),radius:size*.5*Math.max(Math.abs(body.scale.x),Math.abs(body.scale.y),Math.abs(body.scale.z))});
+    pieces.push({body,visual,solid,lines,side,pos:body.position.clone(),q:body.quaternion.clone(),scale:body.scale.clone(),out:body.position.clone().sub(focus).normalize().multiplyScalar(.4+rand()*2.1).add(vec(0,-.4-rand()*1.4,0)),axis:vec(rand()-.5,rand()-.5,rand()-.5).normalize(),spin:(rand()-.5)*2.4,delay:3.4+Math.min(2.8,Math.max(0,body.position.y)*.43)+Math.min(1.5,dist*.075)+rand()*.7+(distant.has(mesh)?2.2:0),distant:distant.has(mesh),mass:Math.min(4,size*.65),radius:size*.5*Math.max(Math.abs(body.scale.x),Math.abs(body.scale.y),Math.abs(body.scale.z))});
+  }
+  function solidEdges(g){
+    const p=g.attributes.position,edges=new Map(),a=vec(),b=vec();
+    for(const group of g.groups)if(group.materialIndex===1)for(let i=group.start;i<group.start+group.count;i+=3)for(let j=0;j<3;j++){
+      a.fromBufferAttribute(p,i+j);b.fromBufferAttribute(p,i+(j+1)%3);
+      const k=[a.toArray().map(n=>Math.round(n*10000)).join(","),b.toArray().map(n=>Math.round(n*10000)).join(",")].sort().join("|");
+      if(edges.has(k))edges.get(k).n++;else edges.set(k,{n:1,a:a.clone(),b:b.clone()});
+    }
+    return [...edges.values()].filter(e=>e.n===1).flatMap(e=>[...e.a.toArray(),...e.b.toArray()]);
+  }
+  const fractureRand=rng(291191),partCache=new WeakMap();
+  function semantic(mesh,matrix,budget,near){
+    const source=mesh.geometry,parts=source.userData?.finaleParts;
+    if(!parts?.length||!source.index||budget<2)return false;
+    if(!partCache.has(source))partCache.set(source,parts.map(part=>({part,b:partBounds(source,part)})));
+    const all=partCache.get(source).map(({part,b})=>{
+      const size=b.getSize(vec()),world=b.clone().applyMatrix4(matrix);
+      return {part,size,world,dist:world.distanceToPoint(origin),center:b.getCenter(vec())};
+    });
+    const eligible=all.filter(({part,size,dist})=>near&&dist<17&&part.count<12000&&Math.max(size.x,size.y,size.z)>.8&&
+      (["BoxGeometry","RoundedBoxGeometry","CylinderGeometry","PlaneGeometry"].includes(part.kind)||(part.kind==="LatheGeometry"&&size.y>2&&size.y>2*Math.max(size.x,size.z))));
+    eligible.sort((a,b)=>a.dist-b.dist);
+    const consumed=new Set(),solidBudget=Math.floor(budget*.66);let used=0;
+    for(const item of eligible){
+      if(used+2>solidBudget)break;
+      const depth=Math.max(item.size.x,item.size.y,item.size.z)>3.5&&used+4<=solidBudget?2:1;
+      let result;try{result=solidFracture(source,item.part,{depth,random:fractureRand,thickness:.24});}catch{continue;}
+      if(result.length<2||result.length+used>solidBudget){for(const o of result)o.g.dispose();continue;}
+      consumed.add(item.part);
+      for(const {g,center} of result){own(g);add(mesh,g,center,matrix,false,true);used++;}
+    }
+    const remaining=all.filter(item=>!consumed.has(item.part));
+    if(!remaining.length)return true;
+    const bins=new Map(),slots=Math.max(1,budget-used);
+    let scale=near?2.4:8;
+    for(let attempt=0;attempt<8;attempt++){
+      bins.clear();
+      for(const item of remaining){const key=item.center.toArray().map(n=>Math.floor(n/scale)).join(":");if(!bins.has(key))bins.set(key,[]);bins.get(key).push(item.part);}
+      if(bins.size<=slots)break;scale*=1.7;
+    }
+    const batches=[...bins.values()];
+    if(batches.length>slots){const merged=batches.splice(slots-1).flat();batches.push(merged);}
+    for(const batch of batches){
+      const ids=[];for(const part of batch)for(let i=part.start;i<part.start+part.count;i++)ids.push(source.index.getX(i));
+      if(!ids.length)continue;
+      const {g,center}=slice(source,ids);own(g);add(mesh,g,center,matrix,false);
+    }
+    return true;
   }
   let prepared=false;
   function prepare(){
     if(prepared)return;prepared=true;
-    const limit=mobile?145:340,frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const limit=mobile?210:460,frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const sorted=meshes.map(mesh=>{
       const g=mesh.geometry;g.computeBoundingBox();if(mesh.isInstancedMesh)mesh.computeBoundingBox();
       const box=(mesh.isInstancedMesh?mesh.boundingBox:g.boundingBox).clone().applyMatrix4(mesh.matrixWorld);
       return {mesh,dist:box.distanceToPoint(origin),visible:frustum.intersectsBox(box),size:box.getSize(vec()).length()};
-    }).sort((a,b)=>Number(b.visible)-Number(a.visible)||a.dist-b.dist);
+    }).sort((a,b)=>Number(distant.has(a.mesh))-Number(distant.has(b.mesh))||Number(b.visible)-Number(a.visible)||a.dist-b.dist);
     for(const {mesh,dist,visible,size} of sorted){
-      if(hasAncestor(mesh,o=>o.userData?.museumVisitor)||size>165||dist>45||pieces.length>=limit||mesh.isSkinnedMesh||Array.isArray(mesh.material)){hide.push({mesh,late:true});continue;}
+      if(hasAncestor(mesh,o=>o.userData?.museumVisitor)||size>165||mesh.isSkinnedMesh||Array.isArray(mesh.material)){hide.push({mesh,late:true});continue;}
       const source=mesh.geometry;
       if(mesh.isInstancedMesh){
-        if(mesh.count>Math.min(16,limit-pieces.length)){hide.push({mesh,late:true});continue;}
-        const matrix=new T.Matrix4();for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,matrix);add(mesh,source,vec(),mesh.matrixWorld.clone().multiply(matrix),false);}
+        const matrix=new T.Matrix4(),instances=[];
+        for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,matrix);instances.push({local:matrix.clone(),distance:vec().setFromMatrixPosition(mesh.matrixWorld.clone().multiply(matrix)).distanceTo(origin)});}
+        instances.sort((a,b)=>a.distance-b.distance);
+        const individual=Math.min(instances.length,mobile?5:9,Math.max(0,Math.floor((limit-pieces.length)/5)));
+        for(let i=0;i<individual;i++){
+          const world=mesh.matrixWorld.clone().multiply(instances[i].local);
+          if(!semantic(mesh,world,8,instances[i].distance<18))add(mesh,source,vec(),world,false);
+        }
+        const rest=instances.slice(individual);
+        if(rest.length){
+          const center=rest.reduce((sum,item)=>sum.add(vec().setFromMatrixPosition(item.local)),vec()).multiplyScalar(1/rest.length);
+          add(mesh,source,center,mesh.matrixWorld,false);
+          const p=pieces.at(-1),batch=new T.InstancedMesh(source,mesh.material,rest.length),offset=new T.Matrix4().makeTranslation(-center.x,-center.y,-center.z);
+          rest.forEach((item,i)=>batch.setMatrixAt(i,offset.clone().multiply(item.local)));
+          batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();batch.castShadow=false;batch.receiveShadow=true;
+          p.body.remove(p.body.children[0]);p.body.add(batch);p.radius=batch.boundingSphere.radius;p.mass=4;
+          instanceBatches.push(batch);
+        }
         hide.push({mesh,late:false});continue;
       }
       let bins=null;
-      const budget=Math.min(mobile?24:52,limit-pieces.length);
-      if(!hasAncestor(mesh,o=>o.userData?.museumExhibit)&&visible&&dist<15&&size>1.5&&budget>1){
+      const near=!distant.has(mesh)&&visible&&dist<16;
+      const budget=Math.max(near?2:3,Math.min(near?(mobile?24:44):6,limit-pieces.length));
+      if(semantic(mesh,mesh.matrixWorld,budget,near)){hide.push({mesh,late:false});continue;}
+      if(!hasAncestor(mesh,o=>o.userData?.museumExhibit)&&near&&size>1.5&&budget>1){
         if(!cache.has(source))cache.set(source,prepareGeometry(source));bins=cache.get(source);
         for(let cell=2.4;bins?.length>budget&&cell<9;cell*=1.45)bins=prepareGeometry(source,cell);
       }
@@ -174,40 +250,86 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
   const trails=new T.LineSegments(tg,tm);trails.frustumCulled=false;group.add(trails);
   const fire=createVolume({steps:mobile?12:28});group.add(fire.mesh);
   const dust=createVolume({steps:mobile?9:16,dust:true});group.add(dust.mesh);
-  let cinema=null,cinemaFailed=false;
+  let cinema=null,cinemaFailed=false,gravityPass=null,gravityFailed=false;
+  const accretion=createAccretion({parent:group,focus,camera,mobile});
+  const localDust=Array.from({length:mobile?3:6},()=>{const v=createVolume({steps:mobile?7:12,dust:true});group.add(v.mesh);return v;});
+  let gravityTime=IMPLOSION_AT,dustSources=[];
+  function initialPosition(p,when){
+    const age=Math.max(0,when-p.delay),f=ease(age/2.8);
+    return p.pos.clone().addScaledVector(p.out,f*(.45+1.25/(1+p.mass))).addScaledVector(up,-Math.min(2.8,age*age*.10/(1+p.mass*.1)));
+  }
+  function preAnimate(t,soft){
+    if(t<1.25)return;
+    prepare();group.visible=true;
+    const collapse=ease((t-IMPLOSION_AT)/12),fracture=ease((t-.7)/4.7);
+    camera.position.copy(origin).addScaledVector(forward,-3.2*ease((t-IMPLOSION_AT)/9));camera.updateMatrixWorld(true);
+    crack.opacity=(soft?.45:.80)*fracture*(1-ease((t-10)/3));
+    if(!dustSources.length)dustSources=pieces.filter(p=>!p.distant&&p.pos.distanceTo(origin)<13&&p.radius>.5).sort((a,b)=>a.delay-b.delay).slice(0,localDust.length);
+    let consumed=0;
+    for(const p of pieces){
+      const f=ease((t-p.delay)/2.8);
+      p.body.visible=(!p.distant||t>6.8)&&t<23;
+      p.body.position.copy(initialPosition(p,Math.min(t,IMPLOSION_AT)));
+      p.body.quaternion.copy(p.q).multiply(rot.setFromAxisAngle(p.axis,p.spin*f/(1+p.mass*.32)));
+      p.body.scale.copy(p.scale);
+      if(p.side)p.side.visible=f>.025;
+      if(p.solid)p.visual.material[1]=f>.015?cut:hiddenCut;
+      if(p.lines){p.lines.visible=t>.7+(p.delay-3.4)*.45&&t<12;const n=p.lines.geometry.attributes.position.count;p.lines.geometry.setDrawRange(0,Math.floor(n*ease((t-.7-(p.delay-3.4)*.45)/2)/2)*2);}
+      if(t>=IMPLOSION_AT){
+        if(!p.gravity)p.gravity={position:initialPosition(p,IMPLOSION_AT),velocity:p.out.clone().multiplyScalar(.2).addScaledVector(up,-.18),mass:p.mass,radius:p.radius,handed:1};
+        const state=p.gravity;let cursor=gravityTime;
+        while(cursor<t){const step=Math.min(1/45,t-cursor);advanceGravity(state,focus,accretion.axis,cursor,step);cursor+=step;}
+        p.body.position.copy(state.position);
+        p.body.quaternion.copy(p.q).multiply(rot.setFromAxisAngle(p.axis,p.spin*(f+(t-IMPLOSION_AT)*.35)/(1+p.mass*.2)));
+        // Retain full material volume in flight; compress only at the capture surface.
+        const distance=state.position.distanceTo(focus);
+        p.body.scale.copy(p.scale).multiplyScalar(Math.max(.08,Math.min(1,distance/Math.max(.65,p.radius*.5))));
+        if(state.consumed)consumed++;
+        p.body.visible=!state.consumed&&t<23;
+        const delta=p.body.position.clone().sub(camera.position),depth=delta.dot(forward),side=vec(1,0,0).applyQuaternion(camera.quaternion);
+        const x=delta.dot(side),y=delta.dot(up),radius=p.radius*p.body.scale.length()/Math.max(.001,p.scale.length());
+        const corridor=radius*1.12+.95+Math.max(0,depth)*.23;
+        if(depth> -radius&&depth<11+radius&&t<22.9){
+          if(Math.abs(x)>Math.abs(y)&&Math.abs(x)<corridor)p.body.position.addScaledVector(side,(x<0?-1:1)*(corridor-Math.abs(x))*ease((t-11)/.4));
+          else if(Math.abs(y)<corridor)p.body.position.addScaledVector(up,(y<0?-1:1)*(corridor-Math.abs(y))*ease((t-11)/.4));
+        }
+      }
+    }
+    gravityTime=Math.max(gravityTime,t);
+    for(let i=0;i<localDust.length;i++){
+      const source=dustSources[i],age=source?t-source.delay:-1,amount=age>0?ease(age/.55)*(1-ease((age-1)/2.4))*(1-ease((t-10)/3)):0;
+      const center=source?source.pos.clone().addScaledVector(up,-Math.max(0,age)*.24):origin;
+      localDust[i].update(center,1.1+Math.max(0,age)*.65,t,amount*.45);
+    }
+    dust.update(origin.clone().addScaledVector(forward,6).addScaledVector(up,1.7),3+fracture*2.0,t,fracture*(1-ease((t-10)/3))*.22);
+    accretion.update(t,soft,consumed);
+    const hold=ease((t-22.2)/.75),pinRadius=.045+hold*.055;
+    core.visible=t>=22.15;core.scale.set(pinRadius,pinRadius,1);sm.opacity=hold*(soft?.42:.95);
+    halo.visible=false;ring.visible=false;fire.mesh.visible=false;
+    light.intensity=t<11?3.8*fracture:t<22.2?(soft?2:12)*ease((t-11)/3)*(1-ease((t-20)/2)):0;
+    pm.opacity=fracture*(1-ease((t-20)/3))*(soft?.3:.55);particles.visible=t>.8&&t<23;
+    for(let i=0;i<count;i++){
+      const s=seeds[i],age=Math.max(0,t-1-s.delay),p=origin.clone().addScaledVector(forward,5).add(s.offset).addScaledVector(up,-Math.min(4,age*.45));
+      if(t>=11){const radius=1-collapse,theta=(t-11)*(.45+s.r*.25)+collapse*3.8;p.sub(focus).applyAxisAngle(accretion.axis,theta).multiplyScalar(radius).add(focus);}
+      p.toArray(positions,i*3);
+    }
+    pg.attributes.position.needsUpdate=true;
+    chips.visible=t>3&&t<22;
+    if(chips.visible){for(let i=0;i<chips.count;i++){const s=seeds[i];dummy.position.fromArray(positions,i*3);dummy.rotation.set(t*s.phase,t*s.r,t*.4);dummy.scale.setScalar((.7+s.r*2.2)*Math.max(.1,1-collapse));dummy.updateMatrix();chips.setMatrixAt(i,dummy.matrix);}chips.instanceMatrix.needsUpdate=true;}
+    trails.visible=false;
+  }
   const shadows=[];scene.traverse(o=>{if(o.isLight&&o.shadow&&o.castShadow)shadows.push(o);});
   let t=0,last=null,finished=false,lastShadow=-1;
-  function animate(realTime,staticMode,soft){
-    const time=cinematicPhase(realTime);
+  function animate(elapsed,staticMode,soft){
+    if(!staticMode&&elapsed<EXPLOSION_AT){preAnimate(elapsed,soft);return;}
+    accretion.hide();for(const d of localDust)d.mesh.visible=false;for(const p of pieces)p.body.visible=false;
+    const realTime=elapsed-(EXPLOSION_AT-13),time=cinematicPhase(elapsed);
     if(time<.35)return;
     if(staticMode&&!prepared){prepared=true;for(const mesh of meshes)hide.push({mesh,late:false});}else prepare();
     group.visible=true;
     const collapse=ease((time-3)/2.65),burst=Math.max(0,time-6),fracture=ease((time-.35)/1.2);
     camera.position.copy(origin).addScaledVector(forward,-3.2*ease((time-3)/2.4));camera.updateMatrixWorld(true);
     crack.opacity=fracture*(1-ease((time-2.6)/1.5));
-    for(const p of pieces){
-      const f=ease((time-p.delay)/(.75+p.mass*.75)),pull=ease((time-3-p.mass*.38)/Math.max(.5,2.55-p.mass*.38));
-      p.body.visible=!staticMode&&time<5.85;p.body.position.copy(p.pos).addScaledVector(p.out,f);
-      if(pull){const offset=p.body.position.clone().sub(focus).applyAxisAngle(up,pull*(1.8+p.mass*.9)).multiplyScalar(1-pull);p.body.position.copy(focus).add(offset);
-        // Route fragments around the lens using their actual bounding radius,
-        // not just the distance of their pivot from the camera.
-        const toPiece=p.body.position.clone().sub(camera.position);
-        const radius=p.radius*(1-.97*pull);
-        const sideways=vec(1,0,0).applyQuaternion(camera.quaternion);
-        const vertical=vec(0,1,0).applyQuaternion(camera.quaternion);
-        const depth=toPiece.dot(forward),x=toPiece.dot(sideways),y=toPiece.dot(vertical);
-        const corridor=radius+.75+Math.max(0,depth)*.22;
-        if(depth>-radius-1&&depth<6+radius&&pull<.85){
-          const weight=ease((time-3)/.38)*(1-ease((pull-.7)/.15));
-          if(Math.abs(x)>=Math.abs(y)&&Math.abs(x)<corridor)
-            p.body.position.addScaledVector(sideways,(x<0?-1:1)*(corridor-Math.abs(x))*weight);
-          else if(Math.abs(y)<corridor)
-            p.body.position.addScaledVector(vertical,(y<0?-1:1)*(corridor-Math.abs(y))*weight);
-        }}
-      p.body.quaternion.copy(p.q).multiply(rot.setFromAxisAngle(p.axis,p.spin*(f+pull*1.4)));p.body.scale.copy(p.scale).multiplyScalar(1-.97*pull);
-      if(p.side)p.side.visible=f>.035;
-      if(p.lines){p.lines.visible=time>.35+(p.delay-.65)*.3&&time<4;const n=p.lines.geometry.attributes.position.count;p.lines.geometry.setDrawRange(0,Math.floor(n*ease((time-.35-(p.delay-.65)*.3)/.75)/2)*2);}
-    }
     const pin=ease((time-4.9)/.7),flare=time>=6?(soft?.12*ease(burst/.8)*Math.exp(-burst):Math.exp(-burst*6.5)):0;
     const radius=time<6?Math.max(.045,.65*pin*(1-.92*ease((time-5.4)/.45))):.10+flare*1.8+Math.exp(-burst*2)*.55;
     const age=Math.max(0,realTime-13),expand=1-Math.exp(-age*2.1);
@@ -240,18 +362,21 @@ export function createFinale({scene,gl,camera:original,cache,motion,quality,audi
     if(staticMode||muted)audio?.stop();else if(!finished)audio?.tick(t);
     const saved=[],background=scene.background,exposure=gl.toneMappingExposure;
     try{
-      if(t>=.5){
-        for(const {mesh,late} of hide){if(!late||t>8.0){saved.push([mesh,mesh.visible]);mesh.visible=false;}}
-        if(t>8.0)scene.background=dark;
+      if(t>=1.25){
+        for(const {mesh,late} of hide){if(!late||t>11){saved.push([mesh,mesh.visible]);mesh.visible=false;}}
+        if(t>11)scene.background=dark;
       }
-      if(t>=13&&!staticMode&&!soft)gl.toneMappingExposure=exposure*(1+.22*Math.exp(-(t-13)*5));
-      if(!mobile&&t>1&&t<12&&t-lastShadow>.5){for(const o of shadows)o.shadow.needsUpdate=true;lastShadow=t;}
-      if(!mobile&&!staticMode&&t>=.5&&!cinemaFailed){
-        try{cinema??=createCinemaPass(gl,scene,camera,mobile);cinema.render(soft?.08:t>=13&&t<17?.48:.24);}
+      if(t>=EXPLOSION_AT&&!staticMode&&!soft)gl.toneMappingExposure=exposure*(1+.22*Math.exp(-(t-EXPLOSION_AT)*5));
+      if(!mobile&&t>1&&t<23&&t-lastShadow>.5){for(const o of shadows)o.shadow.needsUpdate=true;lastShadow=t;}
+      if(!mobile&&!staticMode&&t>=11&&t<23&&!gravityFailed){
+        try{gravityPass??=createGravityPass(gl,scene,camera,mobile);gravityPass.render(focus,.065*ease((t-11)/3)*(1-ease((t-21)/2)),soft);}
+        catch(error){console.warn("Finale gravity pass unavailable",error);gravityPass?.dispose();gravityPass=null;gravityFailed=true;gl.setRenderTarget(null);gl.render(scene,camera);}
+      }else if(!mobile&&!staticMode&&t>=1.25&&!cinemaFailed){
+        try{cinema??=createCinemaPass(gl,scene,camera,mobile);cinema.render(soft?.08:t>=EXPLOSION_AT&&t<EXPLOSION_AT+4?.48:.24);}
         catch(error){console.warn("Finale HDR pass unavailable",error);cinema?.dispose();cinema=null;cinemaFailed=true;gl.setRenderTarget(null);gl.render(scene,camera);}
       }else gl.render(scene,camera);
     }finally{for(const [mesh,visible] of saved)mesh.visible=visible;scene.background=background;gl.toneMappingExposure=exposure;}
     finished=t>=FINALE_SECONDS;return finished;
   }
-  return {render,dispose(){audio?.stop();scene.remove(group);cinema?.dispose();fire.dispose();dust.dispose();chips.dispose();for(const resource of owned)resource.dispose();group.clear();for(const o of shadows)o.shadow.needsUpdate=true;}};
+  return {render,dispose(){audio?.stop();scene.remove(group);cinema?.dispose();gravityPass?.dispose();accretion.dispose();for(const d of localDust)d.dispose();for(const b of instanceBatches)b.dispose();fire.dispose();dust.dispose();chips.dispose();for(const resource of owned)resource.dispose();group.clear();for(const o of shadows)o.shadow.needsUpdate=true;}};
 }

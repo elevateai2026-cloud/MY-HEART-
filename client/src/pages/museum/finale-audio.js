@@ -34,12 +34,12 @@ export function createFinaleAudio(){
     }
     function stop(){wet.gain.cancelScheduledValues(ctx.currentTime);wet.gain.setValueAtTime(0,ctx.currentTime);for(const s of sources){try{s.stop();}catch{/* already ended */}}sources.clear();phase=-1;}
     return {resume(){void ctx.resume().catch(()=>{});},stop,close(){stop();void ctx.close().catch(()=>{});},tick(t){
-      const next=t<.5?0:t<4?1:t<8?2:t<12?3:t<13?4:t<17?5:t<23?6:7;
+      const next=t<.5?0:t<6?1:t<11?2:t<23?3:t<24?4:t<28?5:t<34?6:7;
       if(next===phase)return;phase=next;
       if(next!==4)wet.gain.setTargetAtTime(.21,ctx.currentTime,.035);
-      if(next===1){noise(.24,.30,2100,0,-.45);noise(.65,.20,800,.24,.6);noise(.8,.18,1600,.55,-.2);resonance(94,.55,.12,.24,-.4,[1,1.73,2.81]);}
-      if(next===2){noise(3.4,.62,400);bass(3.2,.22,65);noise(.45,.5,1400,.2,.65);noise(.85,.4,900,1.1,-.7);noise(.65,.45,650,2.1,.5);resonance(52,1.1,.2,.12,.4,[1,1.48,2.11]);resonance(71,.9,.13,1.1,-.6,[1,1.73,2.81]);}
-      if(next===3){noise(3.75,.4,240);bass(3.7,.32,90);}
+      if(next===1){noise(.24,.30,2100,0,-.45);noise(.65,.20,800,.24,.6);noise(.8,.18,1600,.55,-.2);resonance(94,.55,.12,.24,-.4,[1,1.73,2.81]);noise(3.8,.16,160,.5);noise(.35,.3,1900,2.2,.7);noise(.65,.25,850,3.6,-.5);}
+      if(next===2){noise(3.4,.62,400);bass(3.2,.22,65);noise(.45,.5,1400,.2,.65);noise(.85,.4,900,1.1,-.7);noise(.65,.45,650,2.1,.5);resonance(52,1.1,.2,.12,.4,[1,1.48,2.11]);resonance(71,.9,.13,1.1,-.6,[1,1.73,2.81]);noise(1.35,.5,430,3.2,.2);resonance(44,1.3,.22,3.3,.2,[1,1.48,2.17]);}
+      if(next===3){noise(10.9,.32,240);bass(10.7,.34,90);noise(2.9,.4,620,2.7,-.55);noise(3.2,.42,950,5.2,.55);noise(2.6,.42,1400,8.3,0);resonance(66,4.3,.15,6,0,[1,1.49,2.02]);}
       if(next===4){stop();phase=4;}
       if(next===5){noise(3.4,.8,1000);bass(2.8,.7,105);noise(.65,.5,3400,.07,.7);noise(.9,.42,1900,.12,-.8);resonance(41,2.3,.3,0,0,[1,1.52,2.9]);}
       if(next===6){

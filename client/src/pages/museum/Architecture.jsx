@@ -50,9 +50,9 @@ function Sky(){
   </mesh>;
 }
 function Zone({m,quality,view,id,exhibitTextures,prints,visitorRoom,children}){
-  const model=useMemo(()=>buildZone(m,quality,id),[m,quality,id]);
+  const model=useMemo(()=>{const g=buildZone(m,quality,id);g.userData.museumDetail='near';return g;},[m,quality,id]);
   const root=useRef(),nearModel=useRef(),farModel=useRef();
-  const far=useMemo(()=>['arrival','atrium'].includes(id)?null:buildZone(m,'distant',id),[m,id]);
+  const far=useMemo(()=>{if(['arrival','atrium'].includes(id))return null;const g=buildZone(m,'distant',id);g.userData.museumDetail='far';return g;},[m,id]);
   useEffect(()=>()=>{dispose(model);if(far)dispose(far);},[model,far]);
   useFrame(({camera})=>{
     const visible=view.current.has(id);
@@ -66,7 +66,7 @@ function Zone({m,quality,view,id,exhibitTextures,prints,visitorRoom,children}){
     nearModel.current.visible=!distant;
     farModel.current.visible=distant;
   });
-  return <group ref={root}>
+  return <group ref={root} userData={{museumZone:id}}>
     <primitive ref={nearModel} object={model}/>
     {far&&<primitive ref={farModel} object={far}/>}
     {prints?.filter(e=>e.roomId===id).map(piece=><WallPrint key={piece.id} piece={piece}
